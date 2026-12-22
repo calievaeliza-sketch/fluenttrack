@@ -1,0 +1,64 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Set Your Goals | FluentTrack</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+  <script src="supabase.js" defer></script>
+  <script src="onboarding.js" defer></script>
+</head>
+<body>
+  <main class="dashboard">
+    <section class="hero">
+      <p class="eyebrow">YOUR PERSONAL LEARNING JOURNEY</p>
+      <h1>Let's build your English plan.</h1>
+      <p>Tell us about your goals. Your AI coach will create a learning plan around you.</p>
+    </section>
+
+    <section class="progress-panel">
+      <form id="goalForm">
+        <h2>What is your main goal?</h2>
+
+        <label><input type="radio" name="goal" value="olympiad" required> English Olympiad preparation</label><br>
+        <label><input type="radio" name="goal" value="speaking"> Speak fluently and confidently</label><br>
+        <label><input type="radio" name="goal" value="ielts"> IELTS / Cambridge preparation</label><br>
+        <label><input type="radio" name="goal" value="academic"> Academic English</label><br>
+        <label><input type="radio" name="goal" value="general"> Improve my overall English</label>
+
+        <h2>What is your current level?</h2>
+        <select name="current_level" required>
+          <option value="unknown">I don't know</option>
+          <option value="A1">A1</option>
+          <option value="A2">A2</option>
+          <option value="B1">B1</option>
+          <option value="B2">B2</option>
+          <option value="C1">C1</option>
+          <option value="C2">C2</option>
+        </select>
+
+        <h2>What level do you want to reach?</h2>
+        <select name="target_level" required>
+          <option value="B1">B1</option>
+          <option value="B2" selected>B2</option>
+          <option value="C1">C1</option>
+          <option value="C2">C2</option>
+        </select>
+
+        <h2>How much time can you practise daily?</h2>
+        <select name="daily_minutes" required>
+          <option value="15">15 minutes</option>
+          <option value="30" selected>30 minutes</option>
+          <option value="45">45 minutes</option>
+          <option value="60">1 hour</option>
+        </select>
+
+        <button type="submit" id="saveGoalBtn">Create my learning plan →</button>
+        <p id="formMessage" role="status"></p>
+      </form>
+    </section>
+  </main>
+</body>
+</html>
