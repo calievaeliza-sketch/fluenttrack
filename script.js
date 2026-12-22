@@ -59,9 +59,5 @@ document.getElementById("startBtn").addEventListener("click", () => {
 });
 
 document.getElementById("topicBtn").addEventListener("click", () => {
-  alert(
-    currentLanguage === "en"
-      ? "Your first speaking topic: Expressing and supporting your opinion. More exercises are coming soon!"
-      : "Твоя первая тема: Как выражать и аргументировать своё мнение. Скоро здесь появятся упражнения!"
-  );
+  window.location.href = "speaking.html";
 });
