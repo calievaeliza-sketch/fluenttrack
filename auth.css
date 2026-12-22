@@ -1,0 +1,152 @@
+
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap');
+
+:root {
+  --navy: #172b3a;
+  --navy2: #243e50;
+  --blue: #6d9db5;
+  --cream: #f7f7f3;
+  --white: #ffffff;
+  --text: #243541;
+  --muted: #84919a;
+  --line: #e4e9eb;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  min-height: 100vh;
+  background: var(--cream);
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 30px 18px;
+}
+
+.auth-container {
+  width: 100%;
+  max-width: 440px;
+}
+
+.logo {
+  display: block;
+  text-align: center;
+  margin-bottom: 35px;
+  color: var(--navy);
+  font-family: 'Manrope', sans-serif;
+  font-size: 27px;
+  font-weight: 800;
+  text-decoration: none;
+  letter-spacing: -1px;
+}
+
+.auth-card {
+  background: var(--white);
+  padding: 42px 36px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  box-shadow: 0 12px 40px rgba(23, 43, 58, 0.06);
+}
+
+.auth-card h1 {
+  font-family: 'Manrope', sans-serif;
+  font-size: 29px;
+  color: var(--navy);
+  letter-spacing: -1px;
+  margin-bottom: 10px;
+}
+
+.auth-card > p {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.6;
+  margin-bottom: 28px;
+}
+
+#authForm {
+  display: flex;
+  flex-direction: column;
+}
+
+#authForm label {
+  font-size: 13px;
+  font-weight: 700;
+  margin-bottom: 8px;
+  color: var(--navy2);
+}
+
+#authForm input {
+  width: 100%;
+  padding: 14px 15px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  outline: none;
+  font: inherit;
+  font-size: 14px;
+  margin-bottom: 21px;
+  background: #fff;
+  color: var(--text);
+}
+
+#authForm input:focus {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px rgba(109, 157, 181, 0.12);
+}
+
+#authButton {
+  width: 100%;
+  padding: 15px;
+  border: none;
+  border-radius: 9px;
+  background: var(--navy);
+  color: white;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  margin-top: 5px;
+  transition: background 0.2s;
+}
+
+#authButton:hover {
+  background: var(--navy2);
+}
+
+.switch-text {
+  text-align: center;
+  margin-top: 24px;
+  margin-bottom: 0 !important;
+  font-size: 13px !important;
+}
+
+#switchButton {
+  border: none;
+  background: none;
+  color: var(--blue);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  margin-left: 4px;
+}
+
+#authMessage {
+  margin-top: 17px;
+  font-size: 13px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+@media (max-width: 480px) {
+  .auth-card {
+    padding: 32px 23px;
+  }
+
+  .auth-card h1 {
+    font-size: 25px;
+  }
+}
