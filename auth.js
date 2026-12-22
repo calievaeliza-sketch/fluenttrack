@@ -1,4 +1,5 @@
 
+const authClient = window.supabaseClient;
 const authForm = document.getElementById("authForm");
 const authTitle = document.getElementById("authTitle");
 const authDescription = document.getElementById("authDescription");
@@ -9,7 +10,7 @@ const switchDescription = document.getElementById("switchDescription");
 
 let isSignUp = false;
 
-const supabase = window.supabaseClient;
+const authClient = window.supabaseClient;
 
 function showMessage(message, success = false) {
   authMessage.textContent = message;
@@ -69,7 +70,7 @@ authForm.addEventListener("submit", async (event) => {
 
   try {
     if (isSignUp) {
-      const { data, error } = await supabase.auth.signUp({
+      const { data, error } = await authClient.auth.signUp({
         email,
         password
       });
@@ -89,7 +90,7 @@ authForm.addEventListener("submit", async (event) => {
       }
 
     } else {
-      const { data, error } = await supabase.auth.signInWithPassword({
+      const { data, error } = await authClient.auth.signInWithPassword({
         email,
         password
       });
