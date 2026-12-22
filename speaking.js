@@ -1,7 +1,8 @@
 
 const client = window.supabaseClient;
 
-// Elements
+const AI_URL = "https://fluenttrack-ai.calievaeliza.workers.dev/";
+
 const timer = document.getElementById("timer");
 const startBtn = document.getElementById("startBtn");
 const stopBtn = document.getElementById("stopBtn");
@@ -33,7 +34,6 @@ if (!analyzeBtn) {
   stopBtn.parentElement.appendChild(analyzeBtn);
 }
 
-// Timer display
 function updateTimer() {
   const minutes = Math.floor(remainingSeconds / 60);
   const seconds = remainingSeconds % 60;
@@ -44,14 +44,12 @@ function updateTimer() {
     String(seconds).padStart(2, "0");
 }
 
-// Word counter
 function countWords() {
   const text = transcript.value.trim();
   const words = text ? text.split(/\s+/).length : 0;
   wordCount.textContent = words;
 }
 
-// Timer
 function startTimer() {
   clearInterval(timerInterval);
 
@@ -67,7 +65,6 @@ function startTimer() {
   }, 1000);
 }
 
-// Speech recognition
 function startSpeechRecognition() {
   const SpeechRecognition =
     window.SpeechRecognition ||
@@ -75,7 +72,7 @@ function startSpeechRecognition() {
 
   if (!SpeechRecognition) {
     result.textContent =
-      "Speech recognition is not supported in this browser. You can type your answer manually.";
+      "Speech recognition is not supported. You can type your answer manually.";
     return;
   }
 
@@ -112,11 +109,10 @@ function startSpeechRecognition() {
   try {
     recognition.start();
   } catch (error) {
-    console.error("Could not start speech recognition:", error);
+    console.error("Could not start recognition:", error);
   }
 }
 
-// Start recording
 async function startRecording() {
   if (isRecording) return;
 
@@ -146,17 +142,22 @@ async function startRecording() {
 
     result.textContent = "Recording started...";
 
+    const oldAnalysis =
+      document.getElementById("analysisDetails");
+
+    if (oldAnalysis) oldAnalysis.remove();
+
     startSpeechRecognition();
     startTimer();
 
   } catch (error) {
     console.error("Recording error:", error);
+
     result.textContent =
-      "Microphone access was unavailable. Please check your browser permissions.";
+      "Microphone access unavailable. Check browser permissions.";
   }
 }
 
-// Stop recording
 function stopRecording() {
   if (!isRecording) return;
 
@@ -167,14 +168,11 @@ function stopRecording() {
     try {
       recognition.stop();
     } catch (error) {
-      console.error("Recognition stop error:", error);
+      console.error(error);
     }
   }
 
-  if (
-    mediaRecorder &&
-    mediaRecorder.state !== "inactive"
-  ) {
+  if (mediaRecorder && mediaRecorder.state !== "inactive") {
     mediaRecorder.stop();
   }
 
@@ -194,15 +192,10 @@ function stopRecording() {
   countWords();
 }
 
-// Save session to Supabase
 async function saveSpeakingSession(session) {
-  if (sessionSaved) {
-    console.log("This session has already been saved.");
-    return false;
-  }
+  if (sessionSaved) return false;
 
   if (!client) {
-    console.error("Supabase client not found.");
     result.textContent = "Supabase connection is unavailable.";
     return false;
   }
@@ -213,8 +206,8 @@ async function saveSpeakingSession(session) {
   } = await client.auth.getUser();
 
   if (userError || !userData.user) {
-    console.error("User authentication error:", userError);
-    result.textContent = "Please log in before saving your session.";
+    result.textContent =
+      "Please log in before saving your session.";
     return false;
   }
 
@@ -226,23 +219,167 @@ async function saveSpeakingSession(session) {
     });
 
   if (error) {
-    console.error("Saving session failed:", error);
+    console.error("Saving failed:", error);
     result.textContent =
-      "Analysis is ready, but saving failed. Please try again.";
+      "AI analysis is ready, but saving failed.";
     return false;
   }
 
   sessionSaved = true;
-  console.log("Speaking session saved!");
-
   return true;
 }
 
-// Analyze answer
-async function analyzeAnswer() {
-  if (sessionSaved || isAnalyzing) {
+function addText(parent, tag, content) {
+  const element = document.createElement(tag);
+  element.textContent = content || "No feedback provided.";
+  parent.appendChild(element);
+  return element;
+}
+
+function addList(parent, title, items) {
+  addText(parent, "h3", title);
+
+  if (!Array.isArray(items) || items.length === 0) {
+    addText(parent, "p", "No suggestions.");
     return;
   }
+
+  const list = document.createElement("ul");
+
+  items.forEach(item => {
+    const li = document.createElement("li");
+    li.textContent = String(item);
+    list.appendChild(li);
+  });
+
+  parent.appendChild(list);
+}
+
+function displayAIAnalysis(feedback, words, speed) {
+  const oldAnalysis =
+    document.getElementById("analysisDetails");
+
+  if (oldAnalysis) oldAnalysis.remove();
+
+  const analysis = document.createElement("div");
+  analysis.id = "analysisDetails";
+  analysis.className = "analysis-details";
+
+  addText(analysis, "h2", "AI Speaking Analysis");
+
+  addText(
+    analysis,
+    "h3",
+    "Overall score: " +
+      (feedback.overall_score ?? "N/A") +
+      "/10"
+  );
+
+  addText(
+    analysis,
+    "p",
+    feedback.overall_feedback
+  );
+
+  addText(analysis, "h3", "Speaking statistics");
+  addText(analysis, "p", "Word count: " + words);
+  addText(
+    analysis,
+    "p",
+    "Speaking time: " + elapsedSeconds + " seconds"
+  );
+  addText(
+    analysis,
+    "p",
+    "Estimated speed: " +
+      (speed === null ? "N/A" : speed + " words/min")
+  );
+
+  const sections = [
+    ["Grammar", feedback.grammar],
+    ["Vocabulary", feedback.vocabulary],
+    ["Arguments", feedback.arguments],
+    ["Examples", feedback.examples],
+    ["Coherence", feedback.coherence],
+    ["Fluency", feedback.fluency]
+  ];
+
+  sections.forEach(([title, section]) => {
+    if (!section) return;
+
+    addText(
+      analysis,
+      "h3",
+      title + " — " + (section.score ?? "N/A") + "/10"
+    );
+
+    addText(analysis, "p", section.feedback);
+
+    if (title === "Grammar" && Array.isArray(section.corrections)) {
+      section.corrections.forEach(correction => {
+        addText(
+          analysis,
+          "p",
+          "Original: " + correction.original
+        );
+
+        addText(
+          analysis,
+          "p",
+          "Corrected: " + correction.corrected
+        );
+
+        addText(
+          analysis,
+          "p",
+          "Explanation: " + correction.explanation
+        );
+      });
+    }
+
+    if (title === "Vocabulary") {
+      addList(
+        analysis,
+        "Vocabulary suggestions",
+        section.suggestions
+      );
+    }
+
+    if (title === "Arguments") {
+      addList(
+        analysis,
+        "How to improve your arguments",
+        section.improvements
+      );
+    }
+  });
+
+  addList(
+    analysis,
+    "Stronger arguments",
+    feedback.stronger_arguments
+  );
+
+  addText(analysis, "h3", "Improved answer");
+  addText(analysis, "p", feedback.improved_answer);
+
+  addList(
+    analysis,
+    "Your next steps",
+    feedback.next_steps
+  );
+
+  addText(
+    analysis,
+    "p",
+    "Pronunciation and intonation are not assessed by this text-based analysis."
+  );
+
+  result.parentElement.appendChild(analysis);
+}
+
+async function analyzeAnswer() {
+  if (sessionSaved || isAnalyzing) return;
 
   const text = transcript.value.trim();
 
@@ -254,7 +391,7 @@ async function analyzeAnswer() {
 
   isAnalyzing = true;
   analyzeBtn.disabled = true;
-  analyzeBtn.textContent = "Analyzing...";
+  analyzeBtn.textContent = "AI is analyzing...";
 
   try {
     const words = text.split(/\s+/).length;
@@ -263,167 +400,61 @@ async function analyzeAnswer() {
       ? Math.round(words / (elapsedSeconds / 60))
       : null;
 
-    const lowerText = text.toLowerCase();
+    result.textContent =
+      "Sending your answer to FluentTrack AI...";
 
-    const linkingWords = [
-      "however",
-      "moreover",
-      "furthermore",
-      "therefore",
-      "because",
-      "although",
-      "for example",
-      "for instance",
-      "in addition",
-      "on the other hand",
-      "as a result"
-    ];
-
-    const foundLinkingWords =
-      linkingWords.filter(word =>
-        lowerText.includes(word)
-      );
-
-    const opinion = [
-      "i think",
-      "in my opinion",
-      "i believe",
-      "from my perspective"
-    ].some(phrase => lowerText.includes(phrase));
-
-    const reasons = [
-      "because",
-      "one reason",
-      "firstly",
-      "first of all",
-      "secondly",
-      "another reason"
-    ].some(phrase => lowerText.includes(phrase));
-
-    const examples = [
-      "for example",
-      "for instance",
-      "such as",
-      "to illustrate"
-    ].some(phrase => lowerText.includes(phrase));
-
-    const conclusion = [
-      "in conclusion",
-      "to sum up",
-      "overall",
-      "to conclude",
-      "all in all"
-    ].some(phrase => lowerText.includes(phrase));
-
-    const structure = [
-      ["Opinion", opinion],
-      ["Arguments", reasons],
-      ["Examples", examples],
-      ["Conclusion", conclusion]
-    ];
-
-    const completedParts =
-      structure.filter(item => item[1]).length;
-
-    const oldAnalysis =
-      document.getElementById("analysisDetails");
-
-    if (oldAnalysis) oldAnalysis.remove();
-
-    const analysis = document.createElement("div");
-    analysis.id = "analysisDetails";
-    analysis.className = "analysis-details";
-
-    function addMetric(label, value) {
-      const item = document.createElement("div");
-      item.className = "analysis-metric";
-
-      const heading = document.createElement("span");
-      heading.textContent = label;
-
-      const data = document.createElement("strong");
-      data.textContent = value;
-
-      item.append(heading, data);
-      analysis.appendChild(item);
-    }
-
-    addMetric("Word count", words);
-    addMetric("Speaking time", elapsedSeconds + " sec");
-    addMetric(
-      "Speaking speed",
-      speed === null ? "Not available" : speed + " words/min"
-    );
-    addMetric("Linking expressions", foundLinkingWords.length);
-    addMetric("Answer structure", completedParts + "/4 parts");
-
-    const structureTitle = document.createElement("h3");
-    structureTitle.textContent = "Your answer structure";
-    analysis.appendChild(structureTitle);
-
-    structure.forEach(([label, completed]) => {
-      const line = document.createElement("p");
-
-      line.textContent =
-        (completed ? "✓ " : "○ ") +
-        label +
-        ": " +
-        (completed ? "Detected" : "Not detected");
-
-      analysis.appendChild(line);
+    const response = await fetch(AI_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        transcript: text,
+        topic: TOPIC,
+        duration_seconds: elapsedSeconds
+      })
     });
 
-    const linkingTitle = document.createElement("h3");
-    linkingTitle.textContent = "Linking expressions";
-    analysis.appendChild(linkingTitle);
+    const data = await response.json();
 
-    const linkingText = document.createElement("p");
+    if (!response.ok || !data.success || !data.feedback) {
+      throw new Error(
+        data.error || "AI analysis failed. Please try again."
+      );
+    }
 
-    linkingText.textContent =
-      foundLinkingWords.length
-        ? foundLinkingWords.join(", ")
-        : "No common linking expressions detected.";
+    const feedback = data.feedback;
 
-    analysis.appendChild(linkingText);
+    displayAIAnalysis(feedback, words, speed);
 
-    const note = document.createElement("p");
-    note.textContent =
-      "This is a basic text-based check. It does not assess grammar accuracy, argument quality, pronunciation or intonation.";
-
-    analysis.appendChild(note);
-
-    result.parentElement.appendChild(analysis);
+    result.textContent = "AI analysis completed. Saving your session...";
 
     const saved = await saveSpeakingSession({
       topic: TOPIC,
       transcript: text,
       duration_seconds: elapsedSeconds,
-      score: completedParts,
+      score: Number(feedback.overall_score) || 0,
       feedback: {
+        ...feedback,
         word_count: words,
-        speaking_speed: speed,
-        linking_expressions: foundLinkingWords,
-        structure: {
-          opinion,
-          reasons,
-          examples,
-          conclusion
-        }
+        speaking_speed: speed
       }
     });
 
     if (saved) {
       result.textContent =
-        "Your analysis is ready. Session saved successfully!";
+        "AI analysis completed. Session saved successfully!";
       analyzeBtn.textContent = "Session saved";
     } else {
       analyzeBtn.textContent = "Try saving again";
     }
 
   } catch (error) {
-    console.error("Analysis error:", error);
+    console.error("AI analysis error:", error);
+
     result.textContent =
-      "Something went wrong during analysis. Please try again.";
+      "Error: " + error.message;
+
     analyzeBtn.textContent = "Analyze my answer";
   } finally {
     isAnalyzing = false;
@@ -431,7 +462,6 @@ async function analyzeAnswer() {
   }
 }
 
-// Reset session
 function resetSession() {
   if (isRecording) {
     stopRecording();
@@ -462,13 +492,11 @@ function resetSession() {
   analyzeBtn.textContent = "Analyze my answer";
 }
 
-// Event listeners
 startBtn.addEventListener("click", startRecording);
 stopBtn.addEventListener("click", stopRecording);
 resetBtn.addEventListener("click", resetSession);
 analyzeBtn.addEventListener("click", analyzeAnswer);
 
-// Initial state
 stopBtn.disabled = true;
 analyzeBtn.disabled = true;
 
