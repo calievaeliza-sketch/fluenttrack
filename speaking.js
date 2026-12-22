@@ -1,70 +1,86 @@
 
-const timerDisplay = document.getElementById("timer");
+const client = window.supabaseClient;
+
+// Elements
+const timer = document.getElementById("timer");
 const startBtn = document.getElementById("startBtn");
 const stopBtn = document.getElementById("stopBtn");
 const resetBtn = document.getElementById("resetBtn");
-const statusDisplay = document.getElementById("status");
 const transcript = document.getElementById("transcript");
 const wordCount = document.getElementById("wordCount");
 const result = document.getElementById("result");
 
-let seconds = 120;
-let timer = null;
-let mediaRecorder = null;
-let recognition = null;
-let stream = null;
-let recording = false;
-let finalTranscript = "";
+// Settings
+const TOTAL_TIME = 120;
+const TOPIC = "Should students have homework every day?";
+
+let remainingSeconds = TOTAL_TIME;
 let elapsedSeconds = 0;
+let timerInterval = null;
+let mediaRecorder = null;
+let audioStream = null;
+let recognition = null;
+let isRecording = false;
+let sessionSaved = false;
 
-// Create analysis button
-const analyzeBtn = document.createElement("button");
-analyzeBtn.textContent = "Analyze my answer";
-analyzeBtn.className = "primary-btn";
-analyzeBtn.style.marginTop = "15px";
+// Create Analyze button if it does not exist
+let analyzeBtn = document.getElementById("analyzeBtn");
 
-transcript.parentElement.appendChild(analyzeBtn);
+if (!analyzeBtn) {
+  analyzeBtn = document.createElement("button");
+  analyzeBtn.id = "analyzeBtn";
+  analyzeBtn.textContent = "Analyze my answer";
+  analyzeBtn.disabled = true;
+  stopBtn.parentElement.appendChild(analyzeBtn);
+}
 
+// Timer display
 function updateTimer() {
-  const minutes = Math.floor(seconds / 60);
-  const remaining = seconds % 60;
+  const minutes = Math.floor(remainingSeconds / 60);
+  const seconds = remainingSeconds % 60;
 
-  timerDisplay.textContent =
+  timer.textContent =
     String(minutes).padStart(2, "0") +
     ":" +
-    String(remaining).padStart(2, "0");
+    String(seconds).padStart(2, "0");
 }
 
+// Word counter
 function countWords() {
   const text = transcript.value.trim();
-  const words = text ? text.split(/\s+/).length : 0;
 
-  wordCount.textContent = `${words} words`;
+  const words = text
+    ? text.split(/\s+/).length
+    : 0;
+
+  wordCount.textContent = words;
 }
 
-transcript.addEventListener("input", countWords);
+// Timer
+function startTimer() {
+  clearInterval(timerInterval);
 
-function startCountdown() {
-  if (timer) return;
-
-  timer = setInterval(() => {
-    if (seconds > 0) {
-      seconds--;
-      elapsedSeconds++;
-      updateTimer();
-    } else {
-      stopRecording(true);
+  timerInterval = setInterval(() => {
+    if (remainingSeconds <= 0) {
+      stopRecording();
+      return;
     }
+
+    remainingSeconds--;
+    elapsedSeconds++;
+    updateTimer();
   }, 1000);
 }
 
-function setupSpeechRecognition() {
+// Speech recognition
+function startSpeechRecognition() {
   const SpeechRecognition =
     window.SpeechRecognition ||
     window.webkitSpeechRecognition;
 
   if (!SpeechRecognition) {
-    statusDisplay.textContent = "Transcription unavailable";
+    result.textContent =
+      "Speech recognition is not supported in this browser. You can type your answer manually.";
     return;
   }
 
@@ -74,123 +90,177 @@ function setupSpeechRecognition() {
   recognition.interimResults = true;
 
   recognition.onresult = (event) => {
-    let temporaryText = "";
+    let finalText = "";
+    let interimText = "";
 
-    for (let i = event.resultIndex; i < event.results.length; i++) {
-      const text = event.results[i][0].transcript;
+    for (
+      let i = 0;
+      i < event.results.length;
+      i++
+    ) {
+      const item = event.results[i];
 
-      if (event.results[i].isFinal) {
-        finalTranscript += text + " ";
+      if (item.isFinal) {
+        finalText += item[0].transcript + " ";
       } else {
-        temporaryText += text;
+        interimText += item[0].transcript;
       }
     }
 
-    transcript.value = finalTranscript + temporaryText;
+    transcript.value =
+      finalText.trim() +
+      (interimText ? " " + interimText : "");
+
     countWords();
   };
 
-  recognition.onerror = () => {
-    statusDisplay.textContent = "Transcription issue";
+  recognition.onerror = (event) => {
+    console.error("Speech recognition error:", event.error);
   };
+
+  recognition.start();
 }
 
+// Start recording
 async function startRecording() {
-  if (recording) return;
+  if (isRecording) return;
 
   try {
-    stream = await navigator.mediaDevices.getUserMedia({
-      audio: true
-    });
+    audioStream =
+      await navigator.mediaDevices.getUserMedia({
+        audio: true
+      });
 
-    finalTranscript = transcript.value.trim();
-
-    if (finalTranscript) {
-      finalTranscript += " ";
-    }
-
-    mediaRecorder = new MediaRecorder(stream);
-
-    mediaRecorder.onstop = () => {
-      stream.getTracks().forEach(track => track.stop());
-      stream = null;
-    };
+    mediaRecorder = new MediaRecorder(audioStream);
 
     mediaRecorder.start();
 
-    setupSpeechRecognition();
+    transcript.value = "";
+    countWords();
 
-    if (recognition) {
-      try {
-        recognition.start();
-      } catch (error) {
-        console.log("Recognition could not start:", error);
-      }
-    }
+    remainingSeconds = TOTAL_TIME;
+    elapsedSeconds = 0;
+    sessionSaved = false;
 
-    recording = true;
+    isRecording = true;
 
     startBtn.disabled = true;
     stopBtn.disabled = false;
+    resetBtn.disabled = true;
+    analyzeBtn.disabled = true;
 
-    statusDisplay.textContent = "Recording";
-    result.textContent = "Your session is in progress.";
+    result.textContent = "Recording started...";
 
-    startCountdown();
+    startSpeechRecognition();
+    startTimer();
 
   } catch (error) {
-    statusDisplay.textContent = "Microphone unavailable";
+    console.error("Recording error:", error);
     result.textContent =
-      "Please allow microphone access and try again.";
+      "Microphone access was unavailable. Please check your browser permissions.";
   }
 }
 
-function stopRecording(timeCompleted = false) {
-  if (!recording) return;
+// Stop recording
+function stopRecording() {
+  if (!isRecording) return;
 
-  recording = false;
+  isRecording = false;
 
-  if (timer) {
-    clearInterval(timer);
-    timer = null;
+  clearInterval(timerInterval);
+
+  if (
+    recognition &&
+    recognition.abort
+  ) {
+    recognition.abort();
   }
 
-  if (recognition) {
-    try {
-      recognition.stop();
-    } catch (error) {
-      console.log("Recognition already stopped.");
-    }
-  }
-
-  if (mediaRecorder && mediaRecorder.state !== "inactive") {
+  if (
+    mediaRecorder &&
+    mediaRecorder.state !== "inactive"
+  ) {
     mediaRecorder.stop();
-  } else if (stream) {
-    stream.getTracks().forEach(track => track.stop());
-    stream = null;
+  }
+
+  if (audioStream) {
+    audioStream.getTracks().forEach(track => track.stop());
   }
 
   startBtn.disabled = false;
   stopBtn.disabled = true;
+  resetBtn.disabled = false;
+  analyzeBtn.disabled = false;
 
-  statusDisplay.textContent = timeCompleted
-    ? "Time completed"
-    : "Completed";
+  result.textContent = "Recording finished. Analyze your answer.";
 
-  analyzeAnswer();
+  countWords();
 }
 
-function analyzeAnswer() {
+// Save session to Supabase
+async function saveSpeakingSession(session) {
+  if (sessionSaved) {
+    console.log("This session has already been saved.");
+    return;
+  }
+
+  if (!client) {
+    console.error("Supabase client not found.");
+    result.textContent =
+      "Supabase connection is unavailable.";
+    return;
+  }
+
+  const {
+    data: userData,
+    error: userError
+  } = await client.auth.getUser();
+
+  if (userError || !userData.user) {
+    console.error("User authentication error:", userError);
+    result.textContent =
+      "Please log in before saving your session.";
+    return;
+  }
+
+  const { error } = await client
+    .from("speaking_sessions")
+    .insert({
+      user_id: userData.user.id,
+      ...session
+    });
+
+  if (error) {
+    console.error("Saving session failed:", error);
+    result.textContent =
+      "Your analysis is ready, but saving failed.";
+    return;
+  }
+
+  sessionSaved = true;
+
+  console.log("Speaking session saved!");
+  result.textContent =
+    "Your analysis is ready. Session saved successfully!";
+}
+
+// Analyze answer
+async function analyzeAnswer() {
   const text = transcript.value.trim();
-  const lowerText = text.toLowerCase();
 
-  const words = text ? text.split(/\s+/).length : 0;
+  if (!text) {
+    result.textContent =
+      "Please record or type an answer first.";
+    return;
+  }
 
-  const minutes = elapsedSeconds / 60;
+  const words = text.split(/\s+/).length;
 
-  const speed = minutes > 0
-    ? Math.round(words / minutes)
+  const speed = elapsedSeconds > 0
+    ? Math.round(words / (elapsedSeconds / 60))
     : null;
+
+  const lowerText = text.toLowerCase();
 
   const linkingWords = [
     "however",
@@ -206,9 +276,10 @@ function analyzeAnswer() {
     "as a result"
   ];
 
-  const foundLinkingWords = linkingWords.filter(word =>
-    lowerText.includes(word)
-  );
+  const foundLinkingWords =
+    linkingWords.filter(word =>
+      lowerText.includes(word)
+    );
 
   const opinion = [
     "i think",
@@ -248,32 +319,13 @@ function analyzeAnswer() {
     ["Conclusion", conclusion]
   ];
 
-  const completedParts = structure.filter(item => item[1]).length;
+  const completedParts =
+    structure.filter(item => item[1]).length;
 
-  result.textContent = "Your speaking analysis is ready.";
-  saveSpeakingSession({
-  topic: "Should students have homework every day?",
-  transcript: text,
-  duration_seconds: elapsedSeconds,
-  score: completedParts,
-  feedback: {
-    word_count: words,
-    speaking_speed: speed,
-    linking_expressions: foundLinkingWords,
-    structure: {
-      opinion,
-      reasons,
-      examples,
-      conclusion
-    }
-  }
-});
+  const oldAnalysis =
+    document.getElementById("analysisDetails");
 
-  const oldAnalysis = document.getElementById("analysisDetails");
-
-  if (oldAnalysis) {
-    oldAnalysis.remove();
-  }
+  if (oldAnalysis) oldAnalysis.remove();
 
   const analysis = document.createElement("div");
   analysis.id = "analysisDetails";
@@ -294,10 +346,10 @@ function analyzeAnswer() {
   }
 
   addMetric("Word count", words);
-  addMetric("Speaking time", `${elapsedSeconds} sec`);
+  addMetric("Speaking time", elapsedSeconds + " sec");
   addMetric(
     "Speaking speed",
-    speed === null ? "Not available" : `${speed} words/min`
+    speed === null ? "Not available" : speed + " words/min"
   );
   addMetric(
     "Linking expressions",
@@ -305,10 +357,12 @@ function analyzeAnswer() {
   );
   addMetric(
     "Answer structure",
-    `${completedParts}/4 parts`
+    completedParts + "/4 parts"
   );
 
-  const structureTitle = document.createElement("h3");
+  const structureTitle =
+    document.createElement("h3");
+
   structureTitle.textContent = "Your answer structure";
   analysis.appendChild(structureTitle);
 
@@ -316,117 +370,96 @@ function analyzeAnswer() {
     const line = document.createElement("p");
 
     line.textContent =
-      `${completed ? "✓" : "○"} ${label}: ` +
+      (completed ? "✓ " : "○ ") +
+      label +
+      ": " +
       (completed ? "Detected" : "Not detected");
 
-    line.className = completed ? "analysis-good" : "analysis-missing";
     analysis.appendChild(line);
   });
 
-  const linkingTitle = document.createElement("h3");
+  const linkingTitle =
+    document.createElement("h3");
+
   linkingTitle.textContent = "Linking expressions";
   analysis.appendChild(linkingTitle);
 
-  const linkingText = document.createElement("p");
+  const linkingText =
+    document.createElement("p");
 
-  linkingText.textContent = foundLinkingWords.length
-    ? foundLinkingWords.join(", ")
-    : "No common linking expressions detected.";
+  linkingText.textContent =
+    foundLinkingWords.length
+      ? foundLinkingWords.join(", ")
+      : "No common linking expressions detected.";
 
   analysis.appendChild(linkingText);
 
   const note = document.createElement("p");
-  note.className = "analysis-note";
+
   note.textContent =
-    "This is an automatic text-based check. It does not assess " +
-    "pronunciation, grammar accuracy or the quality of your arguments.";
+    "This is a basic text-based check. It does not assess grammar accuracy, argument quality, pronunciation or intonation.";
 
   analysis.appendChild(note);
 
   result.parentElement.appendChild(analysis);
+
+  await saveSpeakingSession({
+    topic: TOPIC,
+    transcript: text,
+    duration_seconds: elapsedSeconds,
+    score: completedParts,
+    feedback: {
+      word_count: words,
+      speaking_speed: speed,
+      linking_expressions: foundLinkingWords,
+      structure: {
+        opinion,
+        reasons,
+        examples,
+        conclusion
+      }
+    }
+  });
 }
 
+// Reset session
 function resetSession() {
-  if (recording) {
+  if (isRecording) {
     stopRecording();
   }
 
-  if (timer) {
-    clearInterval(timer);
-    timer = null;
-  }
+  clearInterval(timerInterval);
 
-  if (recognition) {
-    try {
-      recognition.stop();
-    } catch (error) {
-      console.log("Recognition already stopped.");
-    }
-  }
-
-  if (stream) {
-    stream.getTracks().forEach(track => track.stop());
-    stream = null;
-  }
-
-  if (mediaRecorder && mediaRecorder.state !== "inactive") {
-    mediaRecorder.stop();
-  }
-
-  seconds = 120;
+  remainingSeconds = TOTAL_TIME;
   elapsedSeconds = 0;
-  recording = false;
-  finalTranscript = "";
+  sessionSaved = false;
 
   transcript.value = "";
-
-  const oldAnalysis = document.getElementById("analysisDetails");
-  if (oldAnalysis) oldAnalysis.remove();
-
-  updateTimer();
   countWords();
+  updateTimer();
+
+  result.textContent = "";
+
+  const oldAnalysis =
+    document.getElementById("analysisDetails");
+
+  if (oldAnalysis) oldAnalysis.remove();
 
   startBtn.disabled = false;
   stopBtn.disabled = true;
-
-  statusDisplay.textContent = "Ready";
-  result.textContent =
-    "Complete your speaking session to see your results.";
+  resetBtn.disabled = false;
+  analyzeBtn.disabled = true;
 }
 
+// Event listeners
 startBtn.addEventListener("click", startRecording);
-stopBtn.addEventListener("click", () => stopRecording());
+stopBtn.addEventListener("click", stopRecording);
 resetBtn.addEventListener("click", resetSession);
 analyzeBtn.addEventListener("click", analyzeAnswer);
 
+// Initial state
+stopBtn.disabled = true;
+analyzeBtn.disabled = true;
+
 updateTimer();
 countWords();
-async function saveSpeakingSession(session) {
-  const client = window.supabaseClient;
-
-  if (!client) {
-    console.error("Supabase client not found.");
-    return;
-  }
-
-  const { data: userData, error: userError } =
-    await client.auth.getUser();
-
-  if (userError || !userData.user) {
-    console.error("User not authenticated.");
-    return;
-  }
-
-  const { error } = await client
-    .from("speaking_sessions")
-    .insert({
-      user_id: userData.user.id,
-      ...session
-    });
-
-  if (error) {
-    console.error("Saving session failed:", error);
-  } else {
-    console.log("Speaking session saved!");
-  }
-}
