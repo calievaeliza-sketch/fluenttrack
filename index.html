@@ -1,39 +1,238 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>FluentTrack</title>
+  <meta name="theme-color" content="#f5f0e6">
+  <title>FluentTrack — Speak with confidence</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
-  <script type="module" src="script.js"></script>
+
+  <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+  <script src="supabase.js" defer></script>
+  <script src="script.js" defer></script>
 </head>
+
 <body>
-  <header>
-    <h2>FluentTrack</h2>
-    <a href="auth.html" class="account-link">Sign In</a>
-    <button id="languageBtn">RU</button>
+  <header class="site-header">
+    <a class="brand" href="index.html">
+      <span class="brand-mark">F</span>
+      <span>FluentTrack</span>
+    </a>
+
+    <nav class="main-nav">
+      <a class="nav-link active" href="index.html" data-en="Dashboard" data-ru="Главная">Dashboard</a>
+      <a class="nav-link" href="speaking.html" data-en="Speaking Studio" data-ru="Практика речи">Speaking Studio</a>
+      <a class="nav-link" href="history.html" data-en="History" data-ru="История">History</a>
+      <a class="nav-link" href="#progress" data-en="Progress" data-ru="Прогресс">Progress</a>
+      <a class="nav-link" href="speaking.html" data-en="AI Coach" data-ru="AI-тренер">AI Coach</a>
+    </nav>
+
+    <div class="header-actions">
+      <a href="auth.html" class="account-link" id="accountLink">Sign in</a>
+      <button id="languageBtn" class="language-button" type="button">RU</button>
+    </div>
   </header>
 
-  <main>
-    <section class="welcome">
-      <p class="tag">YOUR ENGLISH SPEAKING JOURNEY</p>
-      <h1>Speak with confidence.</h1>
-      <p>Build fluency, improve pronunciation and prepare for English Olympiads.</p>
-      <button id="startBtn">Start practicing →</button>
+  <main class="dashboard">
+    <section class="hero">
+      <div class="hero-content">
+        <p class="eyebrow" data-en="YOUR ENGLISH SPEAKING JOURNEY" data-ru="ТВОЙ ПУТЬ К СВОБОДНОМУ АНГЛИЙСКОМУ">
+          YOUR ENGLISH SPEAKING JOURNEY
+        </p>
+
+        <h1 data-en="Speak with confidence." data-ru="Говори уверенно.">
+          Speak with confidence.
+        </h1>
+
+        <p class="hero-description"
+           data-en="Build fluency, strengthen your arguments and prepare for English Olympiads — one practice at a time."
+           data-ru="Развивай беглость речи, учись уверенно аргументировать и готовься к олимпиадам по английскому — шаг за шагом.">
+          Build fluency, strengthen your arguments and prepare for English Olympiads — one practice at a time.
+        </p>
+
+        <div class="hero-actions">
+          <a href="speaking.html" class="primary-button" id="startBtn"
+             data-en="Start practicing →" data-ru="Начать практику →">
+            Start practicing →
+          </a>
+          <a href="#progress" class="secondary-button"
+             data-en="View my progress" data-ru="Мой прогресс">
+            View my progress
+          </a>
+        </div>
+
+        <div class="hero-note">
+          <span class="note-dot"></span>
+          <span data-en="A little practice every day makes a difference."
+                data-ru="Даже небольшая ежедневная практика даёт результат.">
+            A little practice every day makes a difference.
+          </span>
+        </div>
+      </div>
+
+      <div class="hero-art" aria-hidden="true">
+        <div class="art-circle"></div>
+        <div class="art-card">
+          <span class="art-small">FLUENTTRACK · DAILY NOTE</span>
+          <span class="art-serif">Find your<br>own voice.</span>
+          <span class="art-line"></span>
+          <span class="art-caption">PRACTICE · REFLECT · GROW</span>
+        </div>
+        <span class="art-leaf leaf-one">❧</span>
+        <span class="art-leaf leaf-two">❧</span>
+        <span class="art-star">✳</span>
+      </div>
     </section>
 
-    <section class="stats">
-      <div><strong>0</strong><span>Practice sessions</span></div>
-      <div><strong>0</strong><span>Minutes practiced</span></div>
-      <div><strong>B2</strong><span>Your current level</span></div>
+    <section class="section-heading">
+      <div>
+        <p class="eyebrow" data-en="YOUR OVERVIEW" data-ru="ТВОИ РЕЗУЛЬТАТЫ">YOUR OVERVIEW</p>
+        <h2 data-en="Your learning at a glance" data-ru="Твой прогресс в цифрах">Your learning at a glance</h2>
+      </div>
+      <a href="history.html" class="text-link"
+         data-en="Full history ↗" data-ru="Вся история ↗">Full history ↗</a>
     </section>
 
-    <section class="practice">
-      <h2>Today's practice</h2>
-      <p>Expressing and supporting your opinion</p>
-      <button id="topicBtn">Explore topic →</button>
+    <section class="stats-grid">
+      <article class="stat-card">
+        <span class="stat-icon">✳</span>
+        <p class="stat-label" data-en="Practice sessions" data-ru="Практических занятий">Practice sessions</p>
+        <strong id="sessionsCount">—</strong>
+        <span class="stat-foot" data-en="Completed sessions" data-ru="Завершённых занятий">Completed sessions</span>
+      </article>
+
+      <article class="stat-card">
+        <span class="stat-icon">◷</span>
+        <p class="stat-label" data-en="Minutes practiced" data-ru="Минут практики">Minutes practiced</p>
+        <strong id="minutesCount">—</strong>
+        <span class="stat-foot" data-en="Total speaking time" data-ru="Общее время практики">Total speaking time</span>
+      </article>
+
+      <article class="stat-card">
+        <span class="stat-icon">↗</span>
+        <p class="stat-label" data-en="Average AI score" data-ru="Средний балл AI">Average AI score</p>
+        <strong id="averageScore">—</strong>
+        <span class="stat-foot" data-en="Based on your analyses" data-ru="По результатам анализа ответов">Based on your analyses</span>
+      </article>
+
+      <article class="stat-card level-card">
+        <span class="stat-icon">✧</span>
+        <p class="stat-label" data-en="Current target" data-ru="Текущая цель">Current target</p>
+        <strong>B2+</strong>
+        <span class="stat-foot" data-en="Building towards C1" data-ru="Движение к уровню C1">Building towards C1</span>
+      </article>
     </section>
+
+    <section class="content-grid">
+      <article class="today-card">
+        <div class="today-top">
+          <span class="small-label" data-en="TODAY'S PRACTICE" data-ru="ПРАКТИКА НА СЕГОДНЯ">TODAY'S PRACTICE</span>
+          <span class="today-number">01 / 01</span>
+        </div>
+
+        <div class="today-decoration">❧</div>
+
+        <h2 data-en="Make your opinion matter."
+            data-ru="Научись убедительно выражать своё мнение.">
+          Make your opinion matter.
+        </h2>
+
+        <p data-en="Today's focus: express a clear opinion, support it with strong reasons and develop your examples."
+           data-ru="Сегодня учимся чётко выражать мнение, подкреплять его аргументами и раскрывать примеры.">
+          Today's focus: express a clear opinion, support it with strong reasons and develop your examples.
+        </p>
+
+        <a href="speaking.html" class="primary-button" id="topicBtn"
+           data-en="Explore topic →" data-ru="Открыть тему →">
+          Explore topic →
+        </a>
+      </article>
+
+      <article class="tip-card">
+        <p class="eyebrow" data-en="A NOTE FOR YOUR PRACTICE" data-ru="СОВЕТ ДЛЯ ПРАКТИКИ">
+          A NOTE FOR YOUR PRACTICE
+        </p>
+        <span class="tip-quote">“</span>
+        <h3 data-en="Don't just give an answer. Develop it."
+            data-ru="Не просто отвечай. Развивай свою мысль.">
+          Don't just give an answer. Develop it.
+        </h3>
+        <p data-en="Try to explain why your point matters, add a specific example and connect it to your main idea."
+           data-ru="Объясни, почему твоя мысль важна, приведи конкретный пример и свяжи его с основной идеей.">
+          Try to explain why your point matters, add a specific example and connect it to your main idea.
+        </p>
+        <span class="tip-signature">FluentTrack</span>
+      </article>
+    </section>
+
+    <section class="progress-section" id="progress">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow" data-en="KEEP MOVING FORWARD" data-ru="ПРОДОЛЖАЙ ДВИГАТЬСЯ ВПЕРЁД">
+            KEEP MOVING FORWARD
+          </p>
+          <h2 data-en="Your progress" data-ru="Твой прогресс">Your progress</h2>
+        </div>
+        <a href="history.html" class="text-link"
+           data-en="View history ↗" data-ru="Посмотреть историю ↗">View history ↗</a>
+      </div>
+
+      <div class="progress-panel">
+        <div class="progress-message">
+          <span class="progress-symbol">✧</span>
+          <div>
+            <h3 data-en="Every session counts." data-ru="Каждое занятие имеет значение.">
+              Every session counts.
+            </h3>
+            <p id="progressMessage"
+               data-en="Complete your first speaking session to start tracking your progress."
+               data-ru="Заверши первое занятие, чтобы начать отслеживать свой прогресс.">
+              Complete your first speaking session to start tracking your progress.
+            </p>
+          </div>
+        </div>
+        <a href="speaking.html" class="outline-button"
+           data-en="Practice now" data-ru="Начать практику">Practice now</a>
+      </div>
+    </section>
+
+    <section class="recent-section">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow" data-en="YOUR RECENT WORK" data-ru="ТВОИ ПОСЛЕДНИЕ ЗАНЯТИЯ">
+            YOUR RECENT WORK
+          </p>
+          <h2 data-en="Recent sessions" data-ru="Последние занятия">Recent sessions</h2>
+        </div>
+        <a href="history.html" class="text-link"
+           data-en="See all ↗" data-ru="Все занятия ↗">See all ↗</a>
+      </div>
+
+      <div class="recent-list" id="recentSessions">
+        <div class="empty-state">
+          <span>❧</span>
+          <p data-en="Your completed speaking sessions will appear here."
+             data-ru="Здесь будут отображаться завершённые занятия.">
+            Your completed speaking sessions will appear here.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <footer class="site-footer">
+      <a class="brand footer-brand" href="index.html">
+        <span class="brand-mark">F</span>
+        <span>FluentTrack</span>
+      </a>
+      <p data-en="A thoughtful way to grow your English voice."
+         data-ru="Осознанный путь к уверенному английскому.">
+        A thoughtful way to grow your English voice.
+      </p>
+      <span>© 2026 FluentTrack</span>
+    </footer>
   </main>
 </body>
 </html>
