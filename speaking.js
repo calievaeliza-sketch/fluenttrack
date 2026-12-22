@@ -10,7 +10,6 @@ const transcript = document.getElementById("transcript");
 const wordCount = document.getElementById("wordCount");
 const result = document.getElementById("result");
 
-// Settings
 const TOTAL_TIME = 120;
 const TOPIC = "Should students have homework every day?";
 
@@ -22,8 +21,8 @@ let audioStream = null;
 let recognition = null;
 let isRecording = false;
 let sessionSaved = false;
+let isAnalyzing = false;
 
-// Create Analyze button if it does not exist
 let analyzeBtn = document.getElementById("analyzeBtn");
 
 if (!analyzeBtn) {
@@ -48,11 +47,7 @@ function updateTimer() {
 // Word counter
 function countWords() {
   const text = transcript.value.trim();
-
-  const words = text
-    ? text.split(/\s+/).length
-    : 0;
-
+  const words = text ? text.split(/\s+/).length : 0;
   wordCount.textContent = words;
 }
 
@@ -93,11 +88,7 @@ function startSpeechRecognition() {
     let finalText = "";
     let interimText = "";
 
-    for (
-      let i = 0;
-      i < event.results.length;
-      i++
-    ) {
+    for (let i = 0; i < event.results.length; i++) {
       const item = event.results[i];
 
       if (item.isFinal) {
@@ -118,7 +109,11 @@ function startSpeechRecognition() {
     console.error("Speech recognition error:", event.error);
   };
 
-  recognition.start();
+  try {
+    recognition.start();
+  } catch (error) {
+    console.error("Could not start speech recognition:", error);
+  }
 }
 
 // Start recording
@@ -132,7 +127,6 @@ async function startRecording() {
       });
 
     mediaRecorder = new MediaRecorder(audioStream);
-
     mediaRecorder.start();
 
     transcript.value = "";
@@ -141,6 +135,7 @@ async function startRecording() {
     remainingSeconds = TOTAL_TIME;
     elapsedSeconds = 0;
     sessionSaved = false;
+    isAnalyzing = false;
 
     isRecording = true;
 
@@ -166,14 +161,14 @@ function stopRecording() {
   if (!isRecording) return;
 
   isRecording = false;
-
   clearInterval(timerInterval);
 
-  if (
-    recognition &&
-    recognition.abort
-  ) {
-    recognition.abort();
+  if (recognition) {
+    try {
+      recognition.stop();
+    } catch (error) {
+      console.error("Recognition stop error:", error);
+    }
   }
 
   if (
@@ -185,6 +180,7 @@ function stopRecording() {
 
   if (audioStream) {
     audioStream.getTracks().forEach(track => track.stop());
+    audioStream = null;
   }
 
   startBtn.disabled = false;
@@ -192,7 +188,8 @@ function stopRecording() {
   resetBtn.disabled = false;
   analyzeBtn.disabled = false;
 
-  result.textContent = "Recording finished. Analyze your answer.";
+  result.textContent =
+    "Recording finished. Analyze your answer.";
 
   countWords();
 }
@@ -201,14 +198,13 @@ function stopRecording() {
 async function saveSpeakingSession(session) {
   if (sessionSaved) {
     console.log("This session has already been saved.");
-    return;
+    return false;
   }
 
   if (!client) {
     console.error("Supabase client not found.");
-    result.textContent =
-      "Supabase connection is unavailable.";
-    return;
+    result.textContent = "Supabase connection is unavailable.";
+    return false;
   }
 
   const {
@@ -218,9 +214,8 @@ async function saveSpeakingSession(session) {
 
   if (userError || !userData.user) {
     console.error("User authentication error:", userError);
-    result.textContent =
-      "Please log in before saving your session.";
-    return;
+    result.textContent = "Please log in before saving your session.";
+    return false;
   }
 
   const { error } = await client
@@ -233,19 +228,22 @@ async function saveSpeakingSession(session) {
   if (error) {
     console.error("Saving session failed:", error);
     result.textContent =
-      "Your analysis is ready, but saving failed.";
-    return;
+      "Analysis is ready, but saving failed. Please try again.";
+    return false;
   }
 
   sessionSaved = true;
-
   console.log("Speaking session saved!");
-  result.textContent =
-    "Your analysis is ready. Session saved successfully!";
+
+  return true;
 }
 
 // Analyze answer
 async function analyzeAnswer() {
+  if (sessionSaved || isAnalyzing) {
+    return;
+  }
+
   const text = transcript.value.trim();
 
   if (!text) {
@@ -254,172 +252,183 @@ async function analyzeAnswer() {
     return;
   }
 
-  const words = text.split(/\s+/).length;
+  isAnalyzing = true;
+  analyzeBtn.disabled = true;
+  analyzeBtn.textContent = "Analyzing...";
 
-  const speed = elapsedSeconds > 0
-    ? Math.round(words / (elapsedSeconds / 60))
-    : null;
+  try {
+    const words = text.split(/\s+/).length;
 
-  const lowerText = text.toLowerCase();
+    const speed = elapsedSeconds > 0
+      ? Math.round(words / (elapsedSeconds / 60))
+      : null;
 
-  const linkingWords = [
-    "however",
-    "moreover",
-    "furthermore",
-    "therefore",
-    "because",
-    "although",
-    "for example",
-    "for instance",
-    "in addition",
-    "on the other hand",
-    "as a result"
-  ];
+    const lowerText = text.toLowerCase();
 
-  const foundLinkingWords =
-    linkingWords.filter(word =>
-      lowerText.includes(word)
-    );
+    const linkingWords = [
+      "however",
+      "moreover",
+      "furthermore",
+      "therefore",
+      "because",
+      "although",
+      "for example",
+      "for instance",
+      "in addition",
+      "on the other hand",
+      "as a result"
+    ];
 
-  const opinion = [
-    "i think",
-    "in my opinion",
-    "i believe",
-    "from my perspective"
-  ].some(phrase => lowerText.includes(phrase));
+    const foundLinkingWords =
+      linkingWords.filter(word =>
+        lowerText.includes(word)
+      );
 
-  const reasons = [
-    "because",
-    "one reason",
-    "firstly",
-    "first of all",
-    "secondly",
-    "another reason"
-  ].some(phrase => lowerText.includes(phrase));
+    const opinion = [
+      "i think",
+      "in my opinion",
+      "i believe",
+      "from my perspective"
+    ].some(phrase => lowerText.includes(phrase));
 
-  const examples = [
-    "for example",
-    "for instance",
-    "such as",
-    "to illustrate"
-  ].some(phrase => lowerText.includes(phrase));
+    const reasons = [
+      "because",
+      "one reason",
+      "firstly",
+      "first of all",
+      "secondly",
+      "another reason"
+    ].some(phrase => lowerText.includes(phrase));
 
-  const conclusion = [
-    "in conclusion",
-    "to sum up",
-    "overall",
-    "to conclude",
-    "all in all"
-  ].some(phrase => lowerText.includes(phrase));
+    const examples = [
+      "for example",
+      "for instance",
+      "such as",
+      "to illustrate"
+    ].some(phrase => lowerText.includes(phrase));
 
-  const structure = [
-    ["Opinion", opinion],
-    ["Arguments", reasons],
-    ["Examples", examples],
-    ["Conclusion", conclusion]
-  ];
+    const conclusion = [
+      "in conclusion",
+      "to sum up",
+      "overall",
+      "to conclude",
+      "all in all"
+    ].some(phrase => lowerText.includes(phrase));
 
-  const completedParts =
-    structure.filter(item => item[1]).length;
+    const structure = [
+      ["Opinion", opinion],
+      ["Arguments", reasons],
+      ["Examples", examples],
+      ["Conclusion", conclusion]
+    ];
 
-  const oldAnalysis =
-    document.getElementById("analysisDetails");
+    const completedParts =
+      structure.filter(item => item[1]).length;
 
-  if (oldAnalysis) oldAnalysis.remove();
+    const oldAnalysis =
+      document.getElementById("analysisDetails");
 
-  const analysis = document.createElement("div");
-  analysis.id = "analysisDetails";
-  analysis.className = "analysis-details";
+    if (oldAnalysis) oldAnalysis.remove();
 
-  function addMetric(label, value) {
-    const item = document.createElement("div");
-    item.className = "analysis-metric";
+    const analysis = document.createElement("div");
+    analysis.id = "analysisDetails";
+    analysis.className = "analysis-details";
 
-    const heading = document.createElement("span");
-    heading.textContent = label;
+    function addMetric(label, value) {
+      const item = document.createElement("div");
+      item.className = "analysis-metric";
 
-    const data = document.createElement("strong");
-    data.textContent = value;
+      const heading = document.createElement("span");
+      heading.textContent = label;
 
-    item.append(heading, data);
-    analysis.appendChild(item);
-  }
+      const data = document.createElement("strong");
+      data.textContent = value;
 
-  addMetric("Word count", words);
-  addMetric("Speaking time", elapsedSeconds + " sec");
-  addMetric(
-    "Speaking speed",
-    speed === null ? "Not available" : speed + " words/min"
-  );
-  addMetric(
-    "Linking expressions",
-    foundLinkingWords.length
-  );
-  addMetric(
-    "Answer structure",
-    completedParts + "/4 parts"
-  );
-
-  const structureTitle =
-    document.createElement("h3");
-
-  structureTitle.textContent = "Your answer structure";
-  analysis.appendChild(structureTitle);
-
-  structure.forEach(([label, completed]) => {
-    const line = document.createElement("p");
-
-    line.textContent =
-      (completed ? "✓ " : "○ ") +
-      label +
-      ": " +
-      (completed ? "Detected" : "Not detected");
-
-    analysis.appendChild(line);
-  });
-
-  const linkingTitle =
-    document.createElement("h3");
-
-  linkingTitle.textContent = "Linking expressions";
-  analysis.appendChild(linkingTitle);
-
-  const linkingText =
-    document.createElement("p");
-
-  linkingText.textContent =
-    foundLinkingWords.length
-      ? foundLinkingWords.join(", ")
-      : "No common linking expressions detected.";
-
-  analysis.appendChild(linkingText);
-
-  const note = document.createElement("p");
-
-  note.textContent =
-    "This is a basic text-based check. It does not assess grammar accuracy, argument quality, pronunciation or intonation.";
-
-  analysis.appendChild(note);
-
-  result.parentElement.appendChild(analysis);
-
-  await saveSpeakingSession({
-    topic: TOPIC,
-    transcript: text,
-    duration_seconds: elapsedSeconds,
-    score: completedParts,
-    feedback: {
-      word_count: words,
-      speaking_speed: speed,
-      linking_expressions: foundLinkingWords,
-      structure: {
-        opinion,
-        reasons,
-        examples,
-        conclusion
-      }
+      item.append(heading, data);
+      analysis.appendChild(item);
     }
-  });
+
+    addMetric("Word count", words);
+    addMetric("Speaking time", elapsedSeconds + " sec");
+    addMetric(
+      "Speaking speed",
+      speed === null ? "Not available" : speed + " words/min"
+    );
+    addMetric("Linking expressions", foundLinkingWords.length);
+    addMetric("Answer structure", completedParts + "/4 parts");
+
+    const structureTitle = document.createElement("h3");
+    structureTitle.textContent = "Your answer structure";
+    analysis.appendChild(structureTitle);
+
+    structure.forEach(([label, completed]) => {
+      const line = document.createElement("p");
+
+      line.textContent =
+        (completed ? "✓ " : "○ ") +
+        label +
+        ": " +
+        (completed ? "Detected" : "Not detected");
+
+      analysis.appendChild(line);
+    });
+
+    const linkingTitle = document.createElement("h3");
+    linkingTitle.textContent = "Linking expressions";
+    analysis.appendChild(linkingTitle);
+
+    const linkingText = document.createElement("p");
+
+    linkingText.textContent =
+      foundLinkingWords.length
+        ? foundLinkingWords.join(", ")
+        : "No common linking expressions detected.";
+
+    analysis.appendChild(linkingText);
+
+    const note = document.createElement("p");
+    note.textContent =
+      "This is a basic text-based check. It does not assess grammar accuracy, argument quality, pronunciation or intonation.";
+
+    analysis.appendChild(note);
+
+    result.parentElement.appendChild(analysis);
+
+    const saved = await saveSpeakingSession({
+      topic: TOPIC,
+      transcript: text,
+      duration_seconds: elapsedSeconds,
+      score: completedParts,
+      feedback: {
+        word_count: words,
+        speaking_speed: speed,
+        linking_expressions: foundLinkingWords,
+        structure: {
+          opinion,
+          reasons,
+          examples,
+          conclusion
+        }
+      }
+    });
+
+    if (saved) {
+      result.textContent =
+        "Your analysis is ready. Session saved successfully!";
+      analyzeBtn.textContent = "Session saved";
+    } else {
+      analyzeBtn.textContent = "Try saving again";
+    }
+
+  } catch (error) {
+    console.error("Analysis error:", error);
+    result.textContent =
+      "Something went wrong during analysis. Please try again.";
+    analyzeBtn.textContent = "Analyze my answer";
+  } finally {
+    isAnalyzing = false;
+    analyzeBtn.disabled = sessionSaved;
+  }
 }
 
 // Reset session
@@ -433,6 +442,7 @@ function resetSession() {
   remainingSeconds = TOTAL_TIME;
   elapsedSeconds = 0;
   sessionSaved = false;
+  isAnalyzing = false;
 
   transcript.value = "";
   countWords();
@@ -449,6 +459,7 @@ function resetSession() {
   stopBtn.disabled = true;
   resetBtn.disabled = false;
   analyzeBtn.disabled = true;
+  analyzeBtn.textContent = "Analyze my answer";
 }
 
 // Event listeners
