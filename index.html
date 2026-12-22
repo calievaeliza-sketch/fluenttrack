@@ -1,13 +1,16 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#f5f0e6">
-  <title>FluentTrack — Speak with confidence</title>
+  <title>FluentTrack — Your English, your progress</title>
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap" rel="stylesheet">
+
   <link rel="stylesheet" href="styles.css">
 
   <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
@@ -19,15 +22,14 @@
   <header class="site-header">
     <a class="brand" href="index.html">
       <span class="brand-mark">F</span>
-      <span>FluentTrack</span>
+      <span>FluentTrack<span class="brand-period">.</span></span>
     </a>
 
     <nav class="main-nav">
-      <a class="nav-link active" href="index.html" data-en="Dashboard" data-ru="Главная">Dashboard</a>
+      <a class="nav-link active" href="index.html" data-en="Overview" data-ru="Главная">Overview</a>
       <a class="nav-link" href="speaking.html" data-en="Speaking Studio" data-ru="Практика речи">Speaking Studio</a>
       <a class="nav-link" href="history.html" data-en="History" data-ru="История">History</a>
       <a class="nav-link" href="#progress" data-en="Progress" data-ru="Прогресс">Progress</a>
-      <a class="nav-link" href="speaking.html" data-en="AI Coach" data-ru="AI-тренер">AI Coach</a>
     </nav>
 
     <div class="header-actions">
@@ -37,185 +39,207 @@
   </header>
 
   <main class="dashboard">
+
+    <section class="welcome-row">
+      <div>
+        <p class="eyebrow" data-en="YOUR PERSONAL LEARNING SPACE" data-ru="ТВОЁ ЛИЧНОЕ ПРОСТРАНСТВО ДЛЯ ОБУЧЕНИЯ">YOUR PERSONAL LEARNING SPACE</p>
+        <h1 data-en="Your English journey, <em>beautifully</em in progress." data-ru="Твой путь к английскому <em>только начинается.</em>">
+          Your English journey, <em>beautifully</em> in progress.
+        </h1>
+        <p class="welcome-description" data-en="A place to practise, reflect and become a more confident speaker — one session at a time." data-ru="Место, где ты практикуешься, анализируешь свои ответы и становишься увереннее — шаг за шагом.">
+          A place to practise, reflect and become a more confident speaker — one session at a time.
+        </p>
+      </div>
+
+      <div class="welcome-stamp">
+        <span class="stamp-flower">✳</span>
+        <span class="stamp-small">EST.</span>
+        <strong>2026</strong>
+        <span class="stamp-caption">LEARN · GROW</span>
+      </div>
+    </section>
+
     <section class="hero">
       <div class="hero-content">
-        <p class="eyebrow" data-en="YOUR ENGLISH SPEAKING JOURNEY" data-ru="ТВОЙ ПУТЬ К СВОБОДНОМУ АНГЛИЙСКОМУ">
-          YOUR ENGLISH SPEAKING JOURNEY
-        </p>
+        <div class="hero-kicker">
+          <span class="live-dot"></span>
+          <span data-en="YOUR NEXT CHAPTER STARTS HERE" data-ru="ТВОЯ СЛЕДУЮЩАЯ ГЛАВА НАЧИНАЕТСЯ ЗДЕСЬ">YOUR NEXT CHAPTER STARTS HERE</span>
+        </div>
 
-        <h1 data-en="Speak with confidence." data-ru="Говори уверенно.">
-          Speak with confidence.
-        </h1>
+        <h2 data-en="Find your voice.<br><em>Own your words.</em>" data-ru="Найди свой голос.<br><em>Уверенно выражай мысли.</em>">
+          Find your voice.<br><em>Own your words.</em>
+        </h2>
 
-        <p class="hero-description"
-           data-en="Build fluency, strengthen your arguments and prepare for English Olympiads — one practice at a time."
-           data-ru="Развивай беглость речи, учись уверенно аргументировать и готовься к олимпиадам по английскому — шаг за шагом.">
-          Build fluency, strengthen your arguments and prepare for English Olympiads — one practice at a time.
+        <p data-en="Build fluency, develop stronger arguments and prepare for English Olympiads with a coach that helps you understand how to improve." data-ru="Развивай беглость речи, учись аргументировать и готовься к олимпиадам с тренером, который помогает понять, как стать лучше.">
+          Build fluency, develop stronger arguments and prepare for English Olympiads with a coach that helps you understand how to improve.
         </p>
 
         <div class="hero-actions">
-          <a href="speaking.html" class="primary-button" id="startBtn"
-             data-en="Start practicing →" data-ru="Начать практику →">
-            Start practicing →
-          </a>
-          <a href="#progress" class="secondary-button"
-             data-en="View my progress" data-ru="Мой прогресс">
-            View my progress
-          </a>
+          <a href="speaking.html" class="primary-button" id="startBtn" data-en="Start a speaking session ↗" data-ru="Начать занятие ↗">Start a speaking session ↗</a>
+          <a href="#diagnostic" class="hero-text-link" data-en="Discover my level" data-ru="Узнать свой уровень">Discover my level ↓</a>
         </div>
 
-        <div class="hero-note">
-          <span class="note-dot"></span>
-          <span data-en="A little practice every day makes a difference."
-                data-ru="Даже небольшая ежедневная практика даёт результат.">
-            A little practice every day makes a difference.
-          </span>
+        <div class="hero-bottom-note">
+          <span>01</span>
+          <span data-en="PRACTICE WITH PURPOSE" data-ru="ОСОЗНАННАЯ ПРАКТИКА">PRACTICE WITH PURPOSE</span>
+          <span class="hero-note-line"></span>
+          <span data-en="GROW WITH CONFIDENCE" data-ru="РАСТИ С УВЕРЕННОСТЬЮ">GROW WITH CONFIDENCE</span>
         </div>
       </div>
 
-      <div class="hero-art" aria-hidden="true">
-        <div class="art-circle"></div>
-        <div class="art-card">
-          <span class="art-small">FLUENTTRACK · DAILY NOTE</span>
-          <span class="art-serif">Find your<br>own voice.</span>
-          <span class="art-line"></span>
-          <span class="art-caption">PRACTICE · REFLECT · GROW</span>
+      <div class="hero-visual" aria-hidden="true">
+        <div class="visual-orbit orbit-one"></div>
+        <div class="visual-orbit orbit-two"></div>
+
+        <div class="visual-paper">
+          <span class="paper-topline">FLUENTTRACK / FIELD NOTES</span>
+          <div class="paper-flower">❀</div>
+          <p class="paper-quote">"The more<br>you speak,<br><em>the more</em><br>you become."</p>
+          <span class="paper-rule"></span>
+          <span class="paper-bottom">A NOTE TO YOUR FUTURE SELF</span>
         </div>
-        <span class="art-leaf leaf-one">❧</span>
-        <span class="art-leaf leaf-two">❧</span>
-        <span class="art-star">✳</span>
+
+        <span class="visual-leaf leaf-a">❧</span>
+        <span class="visual-leaf leaf-b">❧</span>
+        <span class="visual-spark spark-a">✳</span>
+        <span class="visual-spark spark-b">✧</span>
+
+        <div class="visual-tag">
+          <span class="tag-icon">↗</span>
+          <span>YOUR GROWTH<br>STARTS TODAY</span>
+        </div>
       </div>
     </section>
 
-    <section class="section-heading">
-      <div>
-        <p class="eyebrow" data-en="YOUR OVERVIEW" data-ru="ТВОИ РЕЗУЛЬТАТЫ">YOUR OVERVIEW</p>
-        <h2 data-en="Your learning at a glance" data-ru="Твой прогресс в цифрах">Your learning at a glance</h2>
+    <section class="diagnostic-section" id="diagnostic">
+      <div class="diagnostic-copy">
+        <p class="eyebrow" data-en="A GOOD PLACE TO BEGIN" data-ru="ХОРОШЕЕ МЕСТО ДЛЯ СТАРТА">A GOOD PLACE TO BEGIN</p>
+        <h2 data-en="First, let's discover your <em>English level.</em>" data-ru="Сначала узнаем твой <em>уровень английского.</em>">
+          First, let's discover your <em>English level.</em>
+        </h2>
+        <p data-en="Take a diagnostic assessment to understand your strengths, identify areas to improve and receive a learning plan built around your goals." data-ru="Пройди диагностический тест, чтобы узнать свои сильные стороны, определить пробелы и получить план обучения под свои цели.">
+          Take a diagnostic assessment to understand your strengths, identify areas to improve and receive a learning plan built around your goals.
+        </p>
+        <a href="diagnostic.html" class="diagnostic-button" data-en="Take the diagnostic test ↗" data-ru="Пройти диагностику ↗">Take the diagnostic test ↗</a>
+        <span class="diagnostic-note" data-en="Grammar · Vocabulary · Reading · Speaking" data-ru="Грамматика · Словарный запас · Чтение · Говорение">Grammar · Vocabulary · Reading · Speaking</span>
       </div>
-      <a href="history.html" class="text-link"
-         data-en="Full history ↗" data-ru="Вся история ↗">Full history ↗</a>
+
+      <div class="level-preview">
+        <div class="level-preview-top">
+          <span data-en="YOUR LEVEL" data-ru="ТВОЙ УРОВЕНЬ">YOUR LEVEL</span>
+          <span class="level-star">✳</span>
+        </div>
+        <div class="level-placeholder" id="currentLevel">—</div>
+        <p id="levelFoot" data-en="Not assessed yet" data-ru="Пока не определён">Not assessed yet</p>
+        <div class="level-divider"></div>
+        <div class="level-preview-bottom">
+          <span data-en="Your starting point" data-ru="Твоя отправная точка">Your starting point</span>
+          <span>01 / 04</span>
+        </div>
+      </div>
     </section>
 
-    <section class="stats-grid">
-      <article class="stat-card">
-        <span class="stat-icon">✳</span>
-        <p class="stat-label" data-en="Practice sessions" data-ru="Практических занятий">Practice sessions</p>
-        <strong id="sessionsCount">—</strong>
-        <span class="stat-foot" data-en="Completed sessions" data-ru="Завершённых занятий">Completed sessions</span>
-      </article>
+    <section class="overview-section">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow" data-en="YOUR OVERVIEW" data-ru="ТВОЯ СТАТИСТИКА">YOUR OVERVIEW</p>
+          <h2 data-en="Small steps. Real progress." data-ru="Маленькие шаги. Настоящий прогресс.">Small steps. Real progress.</h2>
+        </div>
+        <a href="history.html" class="text-link" data-en="Full history ↗" data-ru="Вся история ↗">Full history ↗</a>
+      </div>
 
-      <article class="stat-card">
-        <span class="stat-icon">◷</span>
-        <p class="stat-label" data-en="Minutes practiced" data-ru="Минут практики">Minutes practiced</p>
-        <strong id="minutesCount">—</strong>
-        <span class="stat-foot" data-en="Total speaking time" data-ru="Общее время практики">Total speaking time</span>
-      </article>
+      <div class="stats-grid">
+        <article class="stat-card stat-card-dark">
+          <span class="stat-icon">✳</span>
+          <p class="stat-label" data-en="Practice sessions" data-ru="Практических занятий">Practice sessions</p>
+          <strong id="sessionsCount">—</strong>
+          <span class="stat-foot" data-en="Sessions completed" data-ru="Завершено занятий">Sessions completed</span>
+        </article>
 
-      <article class="stat-card">
-        <span class="stat-icon">↗</span>
-        <p class="stat-label" data-en="Average AI score" data-ru="Средний балл AI">Average AI score</p>
-        <strong id="averageScore">—</strong>
-        <span class="stat-foot" data-en="Based on your analyses" data-ru="По результатам анализа ответов">Based on your analyses</span>
-      </article>
+        <article class="stat-card">
+          <span class="stat-icon">◷</span>
+          <p class="stat-label" data-en="Minutes practised" data-ru="Минут практики">Minutes practised</p>
+          <strong id="minutesCount">—</strong>
+          <span class="stat-foot" data-en="Total speaking time" data-ru="Общее время практики">Total speaking time</span>
+        </article>
 
-      <article class="stat-card level-card">
-        <span class="stat-icon">✧</span>
-        <p class="stat-label" data-en="Current target" data-ru="Текущая цель">Current target</p>
-        <strong>B2+</strong>
-        <span class="stat-foot" data-en="Building towards C1" data-ru="Движение к уровню C1">Building towards C1</span>
-      </article>
+        <article class="stat-card">
+          <span class="stat-icon">↗</span>
+          <p class="stat-label" data-en="Average AI score" data-ru="Средний балл AI">Average AI score</p>
+          <strong id="averageScore">—</strong>
+          <span class="stat-foot" data-en="Based on your analyses" data-ru="По результатам анализа">Based on your analyses</span>
+        </article>
+      </div>
     </section>
 
     <section class="content-grid">
       <article class="today-card">
         <div class="today-top">
-          <span class="small-label" data-en="TODAY'S PRACTICE" data-ru="ПРАКТИКА НА СЕГОДНЯ">TODAY'S PRACTICE</span>
-          <span class="today-number">01 / 01</span>
+          <span class="small-label" data-en="YOUR DAILY PRACTICE" data-ru="ТВОЯ ЕЖЕДНЕВНАЯ ПРАКТИКА">YOUR DAILY PRACTICE</span>
+          <span class="today-number">01 — 01</span>
         </div>
 
         <div class="today-decoration">❧</div>
 
-        <h2 data-en="Make your opinion matter."
-            data-ru="Научись убедительно выражать своё мнение.">
-          Make your opinion matter.
-        </h2>
-
-        <p data-en="Today's focus: express a clear opinion, support it with strong reasons and develop your examples."
-           data-ru="Сегодня учимся чётко выражать мнение, подкреплять его аргументами и раскрывать примеры.">
-          Today's focus: express a clear opinion, support it with strong reasons and develop your examples.
+        <p class="today-overline" data-en="TODAY'S FOCUS" data-ru="ФОКУС СЕГОДНЯ">TODAY'S FOCUS</p>
+        <h2 data-en="Make your opinion matter." data-ru="Научись убедительно выражать своё мнение.">Make your opinion matter.</h2>
+        <p data-en="Express a clear opinion, support it with strong reasons and develop your examples." data-ru="Чётко выражай мнение, подкрепляй его аргументами и раскрывай примеры.">
+          Express a clear opinion, support it with strong reasons and develop your examples.
         </p>
-
-        <a href="speaking.html" class="primary-button" id="topicBtn"
-           data-en="Explore topic →" data-ru="Открыть тему →">
-          Explore topic →
-        </a>
+        <a href="speaking.html" class="primary-button" id="topicBtn" data-en="Explore today's topic ↗" data-ru="Открыть тему ↗">Explore today's topic ↗</a>
       </article>
 
       <article class="tip-card">
-        <p class="eyebrow" data-en="A NOTE FOR YOUR PRACTICE" data-ru="СОВЕТ ДЛЯ ПРАКТИКИ">
-          A NOTE FOR YOUR PRACTICE
-        </p>
+        <div class="tip-topline">
+          <span class="eyebrow" data-en="A LITTLE REMINDER" data-ru="НЕБОЛЬШОЕ НАПОМИНАНИЕ">A LITTLE REMINDER</span>
+          <span>✧</span>
+        </div>
         <span class="tip-quote">“</span>
-        <h3 data-en="Don't just give an answer. Develop it."
-            data-ru="Не просто отвечай. Развивай свою мысль.">
-          Don't just give an answer. Develop it.
-        </h3>
-        <p data-en="Try to explain why your point matters, add a specific example and connect it to your main idea."
-           data-ru="Объясни, почему твоя мысль важна, приведи конкретный пример и свяжи его с основной идеей.">
-          Try to explain why your point matters, add a specific example and connect it to your main idea.
+        <h3 data-en="Don't just give an answer. Develop it." data-ru="Не просто отвечай. Развивай свою мысль.">Don't just give an answer. Develop it.</h3>
+        <p data-en="Explain why your point matters. Add a specific example. Connect it to your main idea." data-ru="Объясни, почему твоя мысль важна. Добавь конкретный пример. Свяжи его с основной идеей.">
+          Explain why your point matters. Add a specific example. Connect it to your main idea.
         </p>
-        <span class="tip-signature">FluentTrack</span>
+        <span class="tip-signature">A thought by FluentTrack</span>
+        <span class="tip-flower">❀</span>
       </article>
     </section>
 
     <section class="progress-section" id="progress">
       <div class="section-heading">
         <div>
-          <p class="eyebrow" data-en="KEEP MOVING FORWARD" data-ru="ПРОДОЛЖАЙ ДВИГАТЬСЯ ВПЕРЁД">
-            KEEP MOVING FORWARD
-          </p>
+          <p class="eyebrow" data-en="THE JOURNEY SO FAR" data-ru="ТВОЙ ПУТЬ">THE JOURNEY SO FAR</p>
           <h2 data-en="Your progress" data-ru="Твой прогресс">Your progress</h2>
         </div>
-        <a href="history.html" class="text-link"
-           data-en="View history ↗" data-ru="Посмотреть историю ↗">View history ↗</a>
+        <a href="history.html" class="text-link" data-en="View history ↗" data-ru="Посмотреть историю ↗">View history ↗</a>
       </div>
 
       <div class="progress-panel">
         <div class="progress-message">
-          <span class="progress-symbol">✧</span>
+          <span class="progress-symbol">✳</span>
           <div>
-            <h3 data-en="Every session counts." data-ru="Каждое занятие имеет значение.">
-              Every session counts.
-            </h3>
-            <p id="progressMessage"
-               data-en="Complete your first speaking session to start tracking your progress."
-               data-ru="Заверши первое занятие, чтобы начать отслеживать свой прогресс.">
+            <h3 data-en="Every session counts." data-ru="Каждое занятие имеет значение.">Every session counts.</h3>
+            <p id="progressMessage" data-en="Complete your first speaking session to start tracking your progress." data-ru="Заверши первое занятие, чтобы начать отслеживать свой прогресс.">
               Complete your first speaking session to start tracking your progress.
             </p>
           </div>
         </div>
-        <a href="speaking.html" class="outline-button"
-           data-en="Practice now" data-ru="Начать практику">Practice now</a>
+        <a href="speaking.html" class="outline-button" data-en="Practice now ↗" data-ru="Начать практику ↗">Practice now ↗</a>
       </div>
     </section>
 
     <section class="recent-section">
       <div class="section-heading">
         <div>
-          <p class="eyebrow" data-en="YOUR RECENT WORK" data-ru="ТВОИ ПОСЛЕДНИЕ ЗАНЯТИЯ">
-            YOUR RECENT WORK
-          </p>
+          <p class="eyebrow" data-en="YOUR RECENT WORK" data-ru="ТВОИ ПОСЛЕДНИЕ ЗАНЯТИЯ">YOUR RECENT WORK</p>
           <h2 data-en="Recent sessions" data-ru="Последние занятия">Recent sessions</h2>
         </div>
-        <a href="history.html" class="text-link"
-           data-en="See all ↗" data-ru="Все занятия ↗">See all ↗</a>
+        <a href="history.html" class="text-link" data-en="See all ↗" data-ru="Все занятия ↗">See all ↗</a>
       </div>
 
       <div class="recent-list" id="recentSessions">
         <div class="empty-state">
           <span>❧</span>
-          <p data-en="Your completed speaking sessions will appear here."
-             data-ru="Здесь будут отображаться завершённые занятия.">
+          <p data-en="Your completed speaking sessions will appear here." data-ru="Здесь будут отображаться завершённые занятия.">
             Your completed speaking sessions will appear here.
           </p>
         </div>
@@ -225,14 +249,12 @@
     <footer class="site-footer">
       <a class="brand footer-brand" href="index.html">
         <span class="brand-mark">F</span>
-        <span>FluentTrack</span>
+        <span>FluentTrack<span class="brand-period">.</span></span>
       </a>
-      <p data-en="A thoughtful way to grow your English voice."
-         data-ru="Осознанный путь к уверенному английскому.">
-        A thoughtful way to grow your English voice.
-      </p>
+      <p data-en="A thoughtful way to grow your English voice." data-ru="Осознанный путь к уверенному английскому.">A thoughtful way to grow your English voice.</p>
       <span>© 2026 FluentTrack</span>
     </footer>
+
   </main>
 </body>
 </html>
