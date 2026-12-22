@@ -401,20 +401,32 @@ analyzeBtn.addEventListener("click", analyzeAnswer);
 
 updateTimer();
 countWords();
-saveSpeakingSession({
-  topic: "Should students have homework every day?",
-  transcript: text,
-  duration_seconds: elapsedSeconds,
-  score: completedParts,
-  feedback: {
-    word_count: words,
-    speaking_speed: speed,
-    linking_expressions: foundLinkingWords,
-    structure: {
-      opinion,
-      reasons,
-      examples,
-      conclusion
-    }
+async function saveSpeakingSession(session) {
+  const client = window.supabaseClient;
+
+  if (!client) {
+    console.error("Supabase client not found.");
+    return;
   }
-});
+
+  const { data: userData, error: userError } =
+    await client.auth.getUser();
+
+  if (userError || !userData.user) {
+    console.error("User not authenticated.");
+    return;
+  }
+
+  const { error } = await client
+    .from("speaking_sessions")
+    .insert({
+      user_id: userData.user.id,
+      ...session
+    });
+
+  if (error) {
+    console.error("Saving session failed:", error);
+  } else {
+    console.log("Speaking session saved!");
+  }
+}
