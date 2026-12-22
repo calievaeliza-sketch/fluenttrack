@@ -251,6 +251,23 @@ function analyzeAnswer() {
   const completedParts = structure.filter(item => item[1]).length;
 
   result.textContent = "Your speaking analysis is ready.";
+  saveSpeakingSession({
+  topic: "Should students have homework every day?",
+  transcript: text,
+  duration_seconds: elapsedSeconds,
+  score: completedParts,
+  feedback: {
+    word_count: words,
+    speaking_speed: speed,
+    linking_expressions: foundLinkingWords,
+    structure: {
+      opinion,
+      reasons,
+      examples,
+      conclusion
+    }
+  }
+});
 
   const oldAnalysis = document.getElementById("analysisDetails");
 
@@ -384,3 +401,20 @@ analyzeBtn.addEventListener("click", analyzeAnswer);
 
 updateTimer();
 countWords();
+saveSpeakingSession({
+  topic: "Should students have homework every day?",
+  transcript: text,
+  duration_seconds: elapsedSeconds,
+  score: completedParts,
+  feedback: {
+    word_count: words,
+    speaking_speed: speed,
+    linking_expressions: foundLinkingWords,
+    structure: {
+      opinion,
+      reasons,
+      examples,
+      conclusion
+    }
+  }
+});
