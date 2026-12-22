@@ -1,0 +1,65 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Speaking History | FluentTrack</title>
+  <link rel="stylesheet" href="history.css">
+</head>
+<body>
+
+  <header class="header">
+    <a href="index.html" class="logo">FluentTrack</a>
+    <nav>
+      <a href="speaking.html">Speaking Studio</a>
+      <a href="history.html" class="active">History</a>
+    </nav>
+  </header>
+
+  <main class="container">
+
+    <section class="intro">
+      <span class="eyebrow">YOUR LEARNING JOURNEY</span>
+      <h1>Speaking History</h1>
+      <p>Review your previous speaking sessions and track your progress.</p>
+    </section>
+
+    <section class="stats">
+      <article class="stat-card">
+        <span>Total sessions</span>
+        <strong id="totalSessions">0</strong>
+      </article>
+
+      <article class="stat-card">
+        <span>Average words</span>
+        <strong id="averageWords">0</strong>
+      </article>
+
+      <article class="stat-card">
+        <span>Average duration</span>
+        <strong id="averageDuration">0 sec</strong>
+      </article>
+    </section>
+
+    <section class="history-section">
+      <div class="section-heading">
+        <div>
+          <h2>Your sessions</h2>
+          <p>All your saved speaking attempts.</p>
+        </div>
+      </div>
+
+      <div id="historyList" class="history-list">
+        <p class="loading">Loading your sessions...</p>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+  <script src="supabase.js"></script>
+  <script src="history.js"></script>
+
+</body>
+</html>
