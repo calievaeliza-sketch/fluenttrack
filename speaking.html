@@ -1,0 +1,101 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Speaking Studio | FluentTrack</title>
+  <link rel="stylesheet" href="speaking.css">
+  <script src="speaking.js" defer></script>
+</head>
+<body>
+
+<header class="topbar">
+  <a href="index.html" class="logo">FluentTrack</a>
+  <a href="index.html" class="back-link">← Dashboard</a>
+</header>
+
+<main class="container">
+
+  <div class="page-heading">
+    <p class="eyebrow">YOUR SPEAKING JOURNEY</p>
+    <h1>Speaking Studio</h1>
+    <p>Build confidence, one answer at a time.</p>
+  </div>
+
+  <section class="topic-card">
+    <div class="topic-top">
+      <span class="topic-label">TODAY'S TOPIC</span>
+      <span class="level">B2 · Opinion</span>
+    </div>
+
+    <h2>Should students have homework every day?</h2>
+
+    <p class="topic-description">
+      Express your opinion, support it with arguments
+      and give relevant examples.
+    </p>
+
+    <div class="task-box">
+      <strong>Your task</strong>
+      <p>
+        Give your opinion, explain two reasons
+        and support your ideas with examples.
+      </p>
+    </div>
+  </section>
+
+  <section class="practice-card">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">RECORDING ROOM</p>
+        <h2>Your speaking session</h2>
+      </div>
+      <span class="record-status" id="status">Ready</span>
+    </div>
+
+    <div class="timer" id="timer">02:00</div>
+    <p class="timer-caption">TIME AVAILABLE</p>
+
+    <div class="controls">
+      <button id="startBtn" class="primary-btn">
+        Start recording
+      </button>
+
+      <button id="stopBtn" class="secondary-btn" disabled>
+        Stop
+      </button>
+
+      <button id="resetBtn" class="text-btn">
+        Reset timer
+      </button>
+    </div>
+
+    <div class="transcript-section">
+      <div class="transcript-heading">
+        <h3>Your transcript</h3>
+        <span id="wordCount">0 words</span>
+      </div>
+
+      <textarea
+        id="transcript"
+        placeholder="Your recognized speech will appear here. You can also type your answer..."
+      ></textarea>
+    </div>
+
+    <div class="result-section">
+      <h3>Session summary</h3>
+      <p id="result">
+        Complete your speaking session to see your results.
+      </p>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  FluentTrack · Speak with confidence.
+</footer>
+
+</body>
+</html>
