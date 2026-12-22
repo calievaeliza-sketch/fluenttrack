@@ -1,0 +1,43 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Account | FluentTrack</title>
+  <link rel="stylesheet" href="auth.css">
+</head>
+<body>
+
+  <main class="auth-container">
+    <a href="index.html" class="logo">FluentTrack</a>
+
+    <div class="auth-card">
+      <h1 id="authTitle">Welcome back.</h1>
+      <p id="authDescription">Continue your English speaking journey.</p>
+
+      <form id="authForm">
+        <label for="email">Email</label>
+        <input id="email" type="email" placeholder="Enter your email" required>
+
+        <label for="password">Password</label>
+        <input id="password" type="password" placeholder="Enter your password" required minlength="6">
+
+        <button type="submit" id="authButton">Log In</button>
+      </form>
+
+      <p id="authMessage"></p>
+
+      <p class="switch-text">
+        <span id="switchDescription">Don't have an account?</span>
+        <button type="button" id="switchButton">Sign Up</button>
+      </p>
+    </div>
+  </main>
+
+  <script src="https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+  <script src="supabase.js"></script>
+  <script src="auth.js"></script>
+
+</body>
+</html>
