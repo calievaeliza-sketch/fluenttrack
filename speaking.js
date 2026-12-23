@@ -3,6 +3,7 @@ const client = window.supabaseClient;
 
 const AI_URL = "https://fluenttrack-ai.calievaeliza.workers.dev/";
 const TOTAL_TIME = 120;
+const HISTORY_LIMIT = 30;
 
 // --------------------------------------------------
 // DOM ELEMENTS
@@ -25,7 +26,6 @@ if (!analyzeBtn) {
   analyzeBtn.className = "analyze-btn";
   analyzeBtn.textContent = "Analyze my answer";
   analyzeBtn.disabled = true;
-
   transcript.parentElement.appendChild(analyzeBtn);
 }
 
@@ -446,6 +446,27 @@ function getLocalDateString() {
   return `${year}-${month}-${day}`;
 }
 
+function formatHistoryDate(dateString) {
+  if (!dateString) return "Date unavailable";
+
+  const parts = String(dateString).split("-");
+  if (parts.length !== 3) return dateString;
+
+  const date = new Date(
+    Number(parts[0]),
+    Number(parts[1]) - 1,
+    Number(parts[2])
+  );
+
+  if (Number.isNaN(date.getTime())) return dateString;
+
+  return date.toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "short",
+    year: "numeric"
+  });
+}
+
 function normaliseLevel(level) {
   const value = String(level || "B1")
     .trim()
@@ -506,15 +527,12 @@ async function calculateDifficulty(userId) {
     .order("created_at", { ascending: false })
     .limit(5);
 
-  if (error || !data || data.length === 0) {
-    return 1;
-  }
+  if (error || !data || data.length === 0) return 1;
 
   const scores = data
     .map(session => {
       const value = session.feedback?.overall_score ?? session.score;
       const score = Number(value);
-
       return Number.isFinite(score) ? score : null;
     })
     .filter(score => score !== null);
@@ -530,6 +548,261 @@ async function calculateDifficulty(userId) {
   if (average >= 55) return 2;
 
   return 1;
+}
+
+// --------------------------------------------------
+// TOPIC HISTORY UI
+// --------------------------------------------------
+
+function createTopicHistorySection() {
+  let section = document.getElementById("topicHistory");
+
+  if (section) return section;
+
+  const style = document.createElement("style");
+  style.id = "topicHistoryStyles";
+
+  style.textContent = `
+    #topicHistory {
+      margin: 28px 0;
+      padding: 26px;
+      background: #ffffff;
+      border: 1px solid #e8ebf0;
+      border-radius: 16px;
+      color: #27364a;
+    }
+
+    #topicHistory .history-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+
+    #topicHistory .history-heading {
+      margin: 0;
+      font-size: 21px;
+      font-weight: 700;
+      color: #20364f;
+    }
+
+    #topicHistory .history-count {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 30px;
+      height: 30px;
+      padding: 0 9px;
+      border-radius: 20px;
+      background: #edf2f8;
+      color: #526b8b;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    #topicHistory .history-subtitle {
+      margin: 0 0 20px;
+      color: #8792a0;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    #topicHistory .history-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    #topicHistory .history-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 15px 16px;
+      border: 1px solid #edf0f4;
+      border-radius: 12px;
+      background: #ffffff;
+    }
+
+    #topicHistory .history-topic {
+      margin: 0 0 6px;
+      color: #27364a;
+      font-size: 14px;
+      font-weight: 650;
+      line-height: 1.45;
+    }
+
+    #topicHistory .history-date {
+      color: #8792a0;
+      font-size: 12px;
+    }
+
+    #topicHistory .history-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    #topicHistory .history-tag {
+      padding: 5px 9px;
+      border-radius: 20px;
+      background: #f1f4f8;
+      color: #526b8b;
+      font-size: 11px;
+      font-weight: 650;
+      white-space: nowrap;
+    }
+
+    #topicHistory .history-empty {
+      padding: 24px 16px;
+      border: 1px dashed #dce2ea;
+      border-radius: 12px;
+      color: #8792a0;
+      text-align: center;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    #topicHistory .history-loading {
+      color: #8792a0;
+      font-size: 14px;
+      padding: 12px 0;
+    }
+
+    @media (max-width: 600px) {
+      #topicHistory {
+        padding: 19px;
+      }
+
+      #topicHistory .history-item {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      #topicHistory .history-meta {
+        justify-content: flex-start;
+      }
+    }
+  `;
+
+  document.head.appendChild(style);
+
+  section = document.createElement("section");
+  section.id = "topicHistory";
+
+  section.innerHTML = `
+    <div class="history-header">
+      <h2 class="history-heading">Topic History</h2>
+      <span class="history-count" id="topicHistoryCount">0</span>
+    </div>
+    <p class="history-subtitle">
+      Your recent daily speaking topics.
+    </p>
+    <div class="history-list" id="topicHistoryList">
+      <p class="history-loading">Loading your topic history...</p>
+    </div>
+  `;
+
+  const challengeSection = document.getElementById("dailyChallenge");
+
+  if (challengeSection) {
+    challengeSection.insertAdjacentElement("afterend", section);
+  } else {
+    const speakingSection =
+      transcript.closest("section") || transcript.parentElement;
+
+    speakingSection.insertAdjacentElement("beforebegin", section);
+  }
+
+  return section;
+}
+
+async function loadTopicHistory() {
+  const section = createTopicHistorySection();
+  const list = section.querySelector("#topicHistoryList");
+  const count = section.querySelector("#topicHistoryCount");
+
+  list.replaceChildren();
+
+  if (!client || !currentUser) {
+    list.textContent = "Please log in to view your topic history.";
+    count.textContent = "0";
+    return;
+  }
+
+  try {
+    const { data, error } = await client
+      .from("daily_challenges")
+      .select("topic, challenge_date, level, difficulty")
+      .eq("user_id", currentUser.id)
+      .order("challenge_date", { ascending: false })
+      .limit(HISTORY_LIMIT);
+
+    if (error) throw error;
+
+    const topics = data || [];
+    count.textContent = String(topics.length);
+
+    if (topics.length === 0) {
+      const empty = document.createElement("div");
+      empty.className = "history-empty";
+      empty.textContent =
+        "Your topic history will appear here after your first Daily Challenge.";
+      list.appendChild(empty);
+      return;
+    }
+
+    topics.forEach(topic => {
+      const item = document.createElement("article");
+      item.className = "history-item";
+
+      const information = document.createElement("div");
+
+      const title = document.createElement("h3");
+      title.className = "history-topic";
+      title.textContent = topic.topic || "Untitled topic";
+
+      const date = document.createElement("span");
+      date.className = "history-date";
+      date.textContent = formatHistoryDate(topic.challenge_date);
+
+      information.appendChild(title);
+      information.appendChild(date);
+
+      const meta = document.createElement("div");
+      meta.className = "history-meta";
+
+      const levelTag = document.createElement("span");
+      levelTag.className = "history-tag";
+      levelTag.textContent = topic.level || "B1";
+
+      const difficultyTag = document.createElement("span");
+      difficultyTag.className = "history-tag";
+      difficultyTag.textContent =
+        `Difficulty ${topic.difficulty || 1}/5`;
+
+      meta.appendChild(levelTag);
+      meta.appendChild(difficultyTag);
+
+      item.appendChild(information);
+      item.appendChild(meta);
+
+      list.appendChild(item);
+    });
+
+  } catch (error) {
+    console.error("Topic History error:", error);
+
+    const message = document.createElement("div");
+    message.className = "history-empty";
+    message.textContent =
+      "Could not load topic history. Please refresh the page.";
+
+    list.appendChild(message);
+  }
 }
 
 // --------------------------------------------------
@@ -583,7 +856,7 @@ async function loadDailyChallenge() {
 
   const today = getLocalDateString();
 
-  // 1. Check whether today's topic already exists.
+  // Check today's existing topic.
 
   const { data: existing, error: existingError } = await client
     .from("daily_challenges")
@@ -600,7 +873,7 @@ async function loadDailyChallenge() {
     return;
   }
 
-  // 2. Read the current user level.
+  // Read current level.
 
   const { data: goal, error: goalError } = await client
     .from("user_goals")
@@ -615,7 +888,7 @@ async function loadDailyChallenge() {
   const level = normaliseLevel(goal?.current_level);
   const difficulty = await calculateDifficulty(currentUser.id);
 
-  // 3. Select a topic that has not appeared recently.
+  // Avoid recently used topics.
 
   const topicPool = TOPICS[level] || TOPICS.B1;
 
@@ -642,16 +915,12 @@ async function loadDailyChallenge() {
     availableTopics = topicPool;
   }
 
-  // Stable selection for the same user and date.
-
   const seed = hashString(
     `${currentUser.id}-${today}-${level}-${difficulty}`
   );
 
   const selectedTopic =
     availableTopics[seed % availableTopics.length];
-
-  // 4. Add adaptive instructions to the task.
 
   const challengeData = {
     user_id: currentUser.id,
@@ -667,18 +936,13 @@ async function loadDailyChallenge() {
     difficulty
   };
 
-  // 5. Save one challenge per user per day.
-
   const { error: insertError } = await client
     .from("daily_challenges")
     .insert(challengeData);
 
-  // Another tab may have created today's topic first.
   if (insertError && insertError.code !== "23505") {
     throw insertError;
   }
-
-  // 6. Read the saved topic.
 
   const { data: saved, error: savedError } = await client
     .from("daily_challenges")
@@ -694,7 +958,7 @@ async function loadDailyChallenge() {
 }
 
 // --------------------------------------------------
-// DISPLAY HELPER
+// DISPLAY HELPERS
 // --------------------------------------------------
 
 function addText(parent, tag, content, className = "") {
@@ -1015,8 +1279,6 @@ function displayAIAnalysis(feedback, originalText, words, speed) {
 
   analysis.id = "analysisDetails";
   analysis.className = "analysis-details";
-
-  // OVERALL SCORE
 
   const scoreCard = document.createElement("div");
   scoreCard.className = "overall-score-card";
@@ -1433,8 +1695,14 @@ async function initialiseSpeakingStudio() {
   updateTimer();
   countWords();
 
+  // Create the history block immediately.
+  createTopicHistorySection();
+
   try {
     await loadDailyChallenge();
+
+    // Load the user's recent topics.
+    await loadTopicHistory();
 
     startBtn.disabled = false;
 
@@ -1454,6 +1722,9 @@ async function initialiseSpeakingStudio() {
       "Please refresh the page or check your Supabase connection.";
 
     result.textContent = error.message;
+
+    // Still try to display history if the challenge failed.
+    await loadTopicHistory();
   }
 }
 
