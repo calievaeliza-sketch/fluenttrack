@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -29,28 +28,36 @@
     <p>Build confidence, one answer at a time.</p>
   </section>
 
-  <!-- TODAY'S TOPIC -->
+  <!-- DAILY CHALLENGE -->
 
-  <section class="topic-card">
+  <section class="topic-card" id="dailyChallenge">
 
     <div class="topic-top">
-      <span class="topic-label">TODAY'S TOPIC</span>
-      <span class="level">B2 · Opinion</span>
+      <span class="topic-label">DAILY CHALLENGE</span>
+      <span class="level" id="challengeLevel">Loading...</span>
     </div>
 
-    <h2>Should students have homework every day?</h2>
+    <h2 id="challengeTitle">Preparing your daily topic...</h2>
 
-    <p class="topic-description">
-      Express your opinion, support it with arguments
-      and give relevant examples.
+    <p class="topic-description" id="challengeDescription">
+      Your personalised speaking topic will appear here.
     </p>
 
     <div class="task-box">
       <strong>Your task</strong>
-      <p>
-        Give your opinion, explain two reasons
-        and support your ideas with examples.
+      <p id="challengeTask">
+        Please wait while we prepare your challenge.
       </p>
+    </div>
+
+    <div class="challenge-questions" id="challengeQuestions">
+      <strong>Questions to help you develop your answer</strong>
+      <ul id="questionsList"></ul>
+    </div>
+
+    <div class="challenge-footer">
+      <span id="challengeDifficulty">Difficulty: —</span>
+      <span id="challengeDate"></span>
     </div>
 
   </section>
@@ -65,9 +72,7 @@
         <h2>Your speaking session</h2>
       </div>
 
-      <span class="record-status" id="status">
-        Ready
-      </span>
+      <span class="record-status" id="status">Ready</span>
     </div>
 
     <div class="timer" id="timer">02:00</div>
@@ -85,18 +90,16 @@
       </button>
 
       <button id="resetBtn" class="text-btn">
-        Reset timer
+        Try again
       </button>
 
     </div>
-
-    <!-- TRANSCRIPT -->
 
     <div class="transcript-section">
 
       <div class="transcript-heading">
         <h3>Your transcript</h3>
-        <span id="wordCount">0</span>
+        <span id="wordCount">0 words</span>
       </div>
 
       <p class="transcript-hint">
@@ -110,8 +113,6 @@
       ></textarea>
 
     </div>
-
-    <!-- SESSION RESULT -->
 
     <div class="result-section">
 
