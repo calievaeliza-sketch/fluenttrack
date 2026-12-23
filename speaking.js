@@ -3,11 +3,9 @@ const client = window.supabaseClient;
 
 const AI_URL = "https://fluenttrack-ai.calievaeliza.workers.dev/";
 const TOTAL_TIME = 120;
-const HISTORY_LIMIT = 30;
+const TOPIC_HISTORY_LIMIT = 30;
 
-// --------------------------------------------------
 // DOM ELEMENTS
-// --------------------------------------------------
 
 const timer = document.getElementById("timer");
 const startBtn = document.getElementById("startBtn");
@@ -29,9 +27,7 @@ if (!analyzeBtn) {
   transcript.parentElement.appendChild(analyzeBtn);
 }
 
-// --------------------------------------------------
 // STATE
-// --------------------------------------------------
 
 let remainingSeconds = TOTAL_TIME;
 let elapsedSeconds = 0;
@@ -48,9 +44,7 @@ let isAnalyzing = false;
 let currentUser = null;
 let dailyChallenge = null;
 
-// --------------------------------------------------
 // TOPIC LIBRARY
-// --------------------------------------------------
 
 const TOPICS = {
   A1: [
@@ -432,9 +426,7 @@ const TOPICS = {
   ]
 };
 
-// --------------------------------------------------
 // DATE AND LEVEL HELPERS
-// --------------------------------------------------
 
 function getLocalDateString() {
   const now = new Date();
@@ -450,7 +442,8 @@ function formatHistoryDate(dateString) {
   if (!dateString) return "Date unavailable";
 
   const parts = String(dateString).split("-");
-  if (parts.length !== 3) return dateString;
+
+  if (parts.length !== 3) return String(dateString);
 
   const date = new Date(
     Number(parts[0]),
@@ -458,7 +451,7 @@ function formatHistoryDate(dateString) {
     Number(parts[2])
   );
 
-  if (Number.isNaN(date.getTime())) return dateString;
+  if (Number.isNaN(date.getTime())) return String(dateString);
 
   return date.toLocaleDateString("en-GB", {
     day: "numeric",
@@ -515,9 +508,7 @@ function hashString(value) {
   return Math.abs(hash);
 }
 
-// --------------------------------------------------
 // ADAPTIVE DIFFICULTY
-// --------------------------------------------------
 
 async function calculateDifficulty(userId) {
   const { data, error } = await client
@@ -527,12 +518,15 @@ async function calculateDifficulty(userId) {
     .order("created_at", { ascending: false })
     .limit(5);
 
-  if (error || !data || data.length === 0) return 1;
+  if (error || !data || data.length === 0) {
+    return 1;
+  }
 
   const scores = data
     .map(session => {
       const value = session.feedback?.overall_score ?? session.score;
       const score = Number(value);
+
       return Number.isFinite(score) ? score : null;
     })
     .filter(score => score !== null);
@@ -550,264 +544,7 @@ async function calculateDifficulty(userId) {
   return 1;
 }
 
-// --------------------------------------------------
-// TOPIC HISTORY UI
-// --------------------------------------------------
-
-function createTopicHistorySection() {
-  let section = document.getElementById("topicHistory");
-
-  if (section) return section;
-
-  const style = document.createElement("style");
-  style.id = "topicHistoryStyles";
-
-  style.textContent = `
-    #topicHistory {
-      margin: 28px 0;
-      padding: 26px;
-      background: #ffffff;
-      border: 1px solid #e8ebf0;
-      border-radius: 16px;
-      color: #27364a;
-    }
-
-    #topicHistory .history-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 8px;
-    }
-
-    #topicHistory .history-heading {
-      margin: 0;
-      font-size: 21px;
-      font-weight: 700;
-      color: #20364f;
-    }
-
-    #topicHistory .history-count {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      min-width: 30px;
-      height: 30px;
-      padding: 0 9px;
-      border-radius: 20px;
-      background: #edf2f8;
-      color: #526b8b;
-      font-size: 13px;
-      font-weight: 700;
-    }
-
-    #topicHistory .history-subtitle {
-      margin: 0 0 20px;
-      color: #8792a0;
-      font-size: 14px;
-      line-height: 1.5;
-    }
-
-    #topicHistory .history-list {
-      display: grid;
-      gap: 10px;
-    }
-
-    #topicHistory .history-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      padding: 15px 16px;
-      border: 1px solid #edf0f4;
-      border-radius: 12px;
-      background: #ffffff;
-    }
-
-    #topicHistory .history-topic {
-      margin: 0 0 6px;
-      color: #27364a;
-      font-size: 14px;
-      font-weight: 650;
-      line-height: 1.45;
-    }
-
-    #topicHistory .history-date {
-      color: #8792a0;
-      font-size: 12px;
-    }
-
-    #topicHistory .history-meta {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: flex-end;
-      gap: 6px;
-      flex-shrink: 0;
-    }
-
-    #topicHistory .history-tag {
-      padding: 5px 9px;
-      border-radius: 20px;
-      background: #f1f4f8;
-      color: #526b8b;
-      font-size: 11px;
-      font-weight: 650;
-      white-space: nowrap;
-    }
-
-    #topicHistory .history-empty {
-      padding: 24px 16px;
-      border: 1px dashed #dce2ea;
-      border-radius: 12px;
-      color: #8792a0;
-      text-align: center;
-      font-size: 14px;
-      line-height: 1.6;
-    }
-
-    #topicHistory .history-loading {
-      color: #8792a0;
-      font-size: 14px;
-      padding: 12px 0;
-    }
-
-    @media (max-width: 600px) {
-      #topicHistory {
-        padding: 19px;
-      }
-
-      #topicHistory .history-item {
-        align-items: flex-start;
-        flex-direction: column;
-        gap: 10px;
-      }
-
-      #topicHistory .history-meta {
-        justify-content: flex-start;
-      }
-    }
-  `;
-
-  document.head.appendChild(style);
-
-  section = document.createElement("section");
-  section.id = "topicHistory";
-
-  section.innerHTML = `
-    <div class="history-header">
-      <h2 class="history-heading">Topic History</h2>
-      <span class="history-count" id="topicHistoryCount">0</span>
-    </div>
-    <p class="history-subtitle">
-      Your recent daily speaking topics.
-    </p>
-    <div class="history-list" id="topicHistoryList">
-      <p class="history-loading">Loading your topic history...</p>
-    </div>
-  `;
-
-  const challengeSection = document.getElementById("dailyChallenge");
-
-  if (challengeSection) {
-    challengeSection.insertAdjacentElement("afterend", section);
-  } else {
-    const speakingSection =
-      transcript.closest("section") || transcript.parentElement;
-
-    speakingSection.insertAdjacentElement("beforebegin", section);
-  }
-
-  return section;
-}
-
-async function loadTopicHistory() {
-  const section = createTopicHistorySection();
-  const list = section.querySelector("#topicHistoryList");
-  const count = section.querySelector("#topicHistoryCount");
-
-  list.replaceChildren();
-
-  if (!client || !currentUser) {
-    list.textContent = "Please log in to view your topic history.";
-    count.textContent = "0";
-    return;
-  }
-
-  try {
-    const { data, error } = await client
-      .from("daily_challenges")
-      .select("topic, challenge_date, level, difficulty")
-      .eq("user_id", currentUser.id)
-      .order("challenge_date", { ascending: false })
-      .limit(HISTORY_LIMIT);
-
-    if (error) throw error;
-
-    const topics = data || [];
-    count.textContent = String(topics.length);
-
-    if (topics.length === 0) {
-      const empty = document.createElement("div");
-      empty.className = "history-empty";
-      empty.textContent =
-        "Your topic history will appear here after your first Daily Challenge.";
-      list.appendChild(empty);
-      return;
-    }
-
-    topics.forEach(topic => {
-      const item = document.createElement("article");
-      item.className = "history-item";
-
-      const information = document.createElement("div");
-
-      const title = document.createElement("h3");
-      title.className = "history-topic";
-      title.textContent = topic.topic || "Untitled topic";
-
-      const date = document.createElement("span");
-      date.className = "history-date";
-      date.textContent = formatHistoryDate(topic.challenge_date);
-
-      information.appendChild(title);
-      information.appendChild(date);
-
-      const meta = document.createElement("div");
-      meta.className = "history-meta";
-
-      const levelTag = document.createElement("span");
-      levelTag.className = "history-tag";
-      levelTag.textContent = topic.level || "B1";
-
-      const difficultyTag = document.createElement("span");
-      difficultyTag.className = "history-tag";
-      difficultyTag.textContent =
-        `Difficulty ${topic.difficulty || 1}/5`;
-
-      meta.appendChild(levelTag);
-      meta.appendChild(difficultyTag);
-
-      item.appendChild(information);
-      item.appendChild(meta);
-
-      list.appendChild(item);
-    });
-
-  } catch (error) {
-    console.error("Topic History error:", error);
-
-    const message = document.createElement("div");
-    message.className = "history-empty";
-    message.textContent =
-      "Could not load topic history. Please refresh the page.";
-
-    list.appendChild(message);
-  }
-}
-
-// --------------------------------------------------
 // DAILY CHALLENGE
-// --------------------------------------------------
 
 function renderChallenge(challenge) {
   document.getElementById("challengeTitle").textContent =
@@ -856,8 +593,6 @@ async function loadDailyChallenge() {
 
   const today = getLocalDateString();
 
-  // Check today's existing topic.
-
   const { data: existing, error: existingError } = await client
     .from("daily_challenges")
     .select("*")
@@ -873,8 +608,6 @@ async function loadDailyChallenge() {
     return;
   }
 
-  // Read current level.
-
   const { data: goal, error: goalError } = await client
     .from("user_goals")
     .select("current_level")
@@ -887,8 +620,6 @@ async function loadDailyChallenge() {
 
   const level = normaliseLevel(goal?.current_level);
   const difficulty = await calculateDifficulty(currentUser.id);
-
-  // Avoid recently used topics.
 
   const topicPool = TOPICS[level] || TOPICS.B1;
 
@@ -957,9 +688,161 @@ async function loadDailyChallenge() {
   renderChallenge(saved);
 }
 
-// --------------------------------------------------
+// TOPIC HISTORY
+
+function createTopicHistoryUI() {
+  let historyCard = document.getElementById("topicHistoryCard");
+
+  if (historyCard) return historyCard;
+
+  const challengeSection = document.getElementById("dailyChallenge");
+
+  if (!challengeSection) {
+    console.warn("Daily Challenge section was not found.");
+    return null;
+  }
+
+  historyCard = document.createElement("section");
+  historyCard.id = "topicHistoryCard";
+  historyCard.className = "topic-history-card";
+
+  const heading = document.createElement("div");
+  heading.className = "section-heading";
+
+  const headingText = document.createElement("div");
+
+  const title = document.createElement("h2");
+  title.textContent = "Topic History";
+
+  const subtitle = document.createElement("p");
+  subtitle.className = "history-subtitle";
+  subtitle.textContent = "Your recently assigned speaking topics";
+
+  headingText.appendChild(title);
+  headingText.appendChild(subtitle);
+
+  const count = document.createElement("span");
+  count.id = "topicHistoryCount";
+  count.className = "history-count";
+  count.textContent = "0 topics";
+
+  heading.appendChild(headingText);
+  heading.appendChild(count);
+
+  const list = document.createElement("div");
+  list.id = "topicHistoryList";
+  list.className = "topic-history-list";
+
+  const loading = document.createElement("p");
+  loading.className = "history-loading";
+  loading.textContent = "Loading your topic history...";
+
+  list.appendChild(loading);
+
+  historyCard.appendChild(heading);
+  historyCard.appendChild(list);
+
+  challengeSection.insertAdjacentElement("afterend", historyCard);
+
+  return historyCard;
+}
+
+function renderTopicHistory(topics) {
+  const list = document.getElementById("topicHistoryList");
+  const count = document.getElementById("topicHistoryCount");
+
+  if (!list || !count) return;
+
+  list.replaceChildren();
+
+  count.textContent =
+    `${topics.length} ${topics.length === 1 ? "topic" : "topics"}`;
+
+  if (topics.length === 0) {
+    const empty = document.createElement("p");
+    empty.className = "history-empty";
+    empty.textContent = "Your topic history will appear here when topics are assigned.";
+    list.appendChild(empty);
+    return;
+  }
+
+  topics.forEach(topic => {
+    const item = document.createElement("article");
+    item.className = "topic-history-item";
+
+    const info = document.createElement("div");
+    info.className = "history-topic-info";
+
+    const title = document.createElement("h3");
+    title.textContent = topic.topic || "Untitled topic";
+
+    const date = document.createElement("p");
+    date.className = "history-topic-date";
+    date.textContent = formatHistoryDate(topic.challenge_date);
+
+    info.appendChild(title);
+    info.appendChild(date);
+
+    const meta = document.createElement("div");
+    meta.className = "history-topic-meta";
+
+    const level = document.createElement("span");
+    level.textContent = topic.level || "B1";
+
+    const difficulty = document.createElement("span");
+    difficulty.textContent =
+      `Difficulty ${topic.difficulty || 1}/5`;
+
+    meta.appendChild(level);
+    meta.appendChild(difficulty);
+
+    item.appendChild(info);
+    item.appendChild(meta);
+
+    list.appendChild(item);
+  });
+}
+
+async function loadTopicHistory() {
+  createTopicHistoryUI();
+
+  const list = document.getElementById("topicHistoryList");
+
+  if (!client || !currentUser) {
+    if (list) {
+      list.textContent = "Unable to load topic history.";
+    }
+    return;
+  }
+
+  try {
+    const { data, error } = await client
+      .from("daily_challenges")
+      .select("topic, challenge_date, level, difficulty")
+      .eq("user_id", currentUser.id)
+      .order("challenge_date", { ascending: false })
+      .limit(TOPIC_HISTORY_LIMIT);
+
+    if (error) throw error;
+
+    renderTopicHistory(data || []);
+
+  } catch (error) {
+    console.error("Topic history error:", error);
+
+    if (list) {
+      list.replaceChildren();
+
+      const message = document.createElement("p");
+      message.className = "history-empty";
+      message.textContent = "Could not load topic history. Please refresh the page.";
+
+      list.appendChild(message);
+    }
+  }
+}
+
 // DISPLAY HELPERS
-// --------------------------------------------------
 
 function addText(parent, tag, content, className = "") {
   const element = document.createElement(tag);
@@ -998,9 +881,7 @@ function addList(parent, title, items) {
   parent.appendChild(list);
 }
 
-// --------------------------------------------------
 // TIMER
-// --------------------------------------------------
 
 function updateTimer() {
   const minutes = Math.floor(remainingSeconds / 60);
@@ -1032,9 +913,7 @@ function startTimer() {
   }, 1000);
 }
 
-// --------------------------------------------------
 // WORD COUNTER
-// --------------------------------------------------
 
 function countWords() {
   const text = transcript.value.trim();
@@ -1051,9 +930,7 @@ function countWords() {
 
 transcript.addEventListener("input", countWords);
 
-// --------------------------------------------------
 // SPEECH RECOGNITION
-// --------------------------------------------------
 
 function startSpeechRecognition() {
   const SpeechRecognition =
@@ -1104,9 +981,7 @@ function startSpeechRecognition() {
   }
 }
 
-// --------------------------------------------------
 // START RECORDING
-// --------------------------------------------------
 
 async function startRecording() {
   if (isRecording || isAnalyzing) return;
@@ -1186,9 +1061,7 @@ async function startRecording() {
   }
 }
 
-// --------------------------------------------------
 // STOP RECORDING
-// --------------------------------------------------
 
 function stopRecording() {
   if (!isRecording) return;
@@ -1232,9 +1105,7 @@ function stopRecording() {
   countWords();
 }
 
-// --------------------------------------------------
 // SAVE SESSION
-// --------------------------------------------------
 
 async function saveSpeakingSession(session) {
   if (sessionSaved) return true;
@@ -1267,9 +1138,7 @@ async function saveSpeakingSession(session) {
   return true;
 }
 
-// --------------------------------------------------
 // AI ANALYSIS DISPLAY
-// --------------------------------------------------
 
 function displayAIAnalysis(feedback, originalText, words, speed) {
   const oldAnalysis = document.getElementById("analysisDetails");
@@ -1303,8 +1172,6 @@ function displayAIAnalysis(feedback, originalText, words, speed) {
 
   analysis.appendChild(scoreCard);
 
-  // STATISTICS
-
   const statsCard = document.createElement("div");
   statsCard.className = "analysis-stat-card";
 
@@ -1329,8 +1196,6 @@ function displayAIAnalysis(feedback, originalText, words, speed) {
 
   statsCard.appendChild(statsGrid);
   analysis.appendChild(statsCard);
-
-  // CATEGORY SCORES
 
   addText(analysis, "h3", "Your performance");
 
@@ -1372,8 +1237,6 @@ function displayAIAnalysis(feedback, originalText, words, speed) {
 
   analysis.appendChild(categoryGrid);
 
-  // ORIGINAL ANSWER
-
   const originalCard = document.createElement("div");
   originalCard.className = "analysis-content-card";
 
@@ -1381,8 +1244,6 @@ function displayAIAnalysis(feedback, originalText, words, speed) {
   addText(originalCard, "p", originalText, "analysis-text");
 
   analysis.appendChild(originalCard);
-
-  // CORRECTED TRANSCRIPT
 
   const correctedCard = document.createElement("div");
   correctedCard.className =
@@ -1399,8 +1260,6 @@ function displayAIAnalysis(feedback, originalText, words, speed) {
   );
 
   analysis.appendChild(correctedCard);
-
-  // GRAMMAR CORRECTIONS
 
   if (
     feedback.grammar &&
@@ -1426,8 +1285,6 @@ function displayAIAnalysis(feedback, originalText, words, speed) {
     analysis.appendChild(card);
   }
 
-  // VOCABULARY
-
   if (feedback.vocabulary) {
     const card = document.createElement("div");
     card.className = "analysis-content-card";
@@ -1443,8 +1300,6 @@ function displayAIAnalysis(feedback, originalText, words, speed) {
 
     analysis.appendChild(card);
   }
-
-  // ARGUMENTS
 
   if (feedback.arguments) {
     const card = document.createElement("div");
@@ -1462,8 +1317,6 @@ function displayAIAnalysis(feedback, originalText, words, speed) {
     analysis.appendChild(card);
   }
 
-  // STRONGER ARGUMENTS
-
   const strongerCard = document.createElement("div");
   strongerCard.className = "analysis-content-card";
 
@@ -1476,8 +1329,6 @@ function displayAIAnalysis(feedback, originalText, words, speed) {
   );
 
   analysis.appendChild(strongerCard);
-
-  // IMPROVED ANSWER
 
   const improvedCard = document.createElement("div");
   improvedCard.className =
@@ -1492,8 +1343,6 @@ function displayAIAnalysis(feedback, originalText, words, speed) {
   );
 
   analysis.appendChild(improvedCard);
-
-  // NEXT STEPS
 
   const nextCard = document.createElement("div");
   nextCard.className = "analysis-content-card";
@@ -1518,9 +1367,7 @@ function displayAIAnalysis(feedback, originalText, words, speed) {
   result.parentElement.appendChild(analysis);
 }
 
-// --------------------------------------------------
 // AI ANALYSIS
-// --------------------------------------------------
 
 async function analyzeAnswer() {
   if (sessionSaved || isAnalyzing || isRecording) return;
@@ -1634,9 +1481,7 @@ async function analyzeAnswer() {
   }
 }
 
-// --------------------------------------------------
 // RESET SESSION
-// --------------------------------------------------
 
 function resetSession() {
   if (isAnalyzing) return;
@@ -1674,18 +1519,14 @@ function resetSession() {
   status.textContent = "Ready";
 }
 
-// --------------------------------------------------
 // EVENT LISTENERS
-// --------------------------------------------------
 
 startBtn.addEventListener("click", startRecording);
 stopBtn.addEventListener("click", stopRecording);
 resetBtn.addEventListener("click", resetSession);
 analyzeBtn.addEventListener("click", analyzeAnswer);
 
-// --------------------------------------------------
 // INITIALISE
-// --------------------------------------------------
 
 async function initialiseSpeakingStudio() {
   startBtn.disabled = true;
@@ -1695,19 +1536,17 @@ async function initialiseSpeakingStudio() {
   updateTimer();
   countWords();
 
-  // Create the history block immediately.
-  createTopicHistorySection();
+  createTopicHistoryUI();
 
   try {
     await loadDailyChallenge();
-
-    // Load the user's recent topics.
-    await loadTopicHistory();
 
     startBtn.disabled = false;
 
     result.textContent =
       "Your daily challenge is ready. Start whenever you are ready.";
+
+    await loadTopicHistory();
 
   } catch (error) {
     console.error("Daily Challenge error:", error);
@@ -1723,7 +1562,6 @@ async function initialiseSpeakingStudio() {
 
     result.textContent = error.message;
 
-    // Still try to display history if the challenge failed.
     await loadTopicHistory();
   }
 }
