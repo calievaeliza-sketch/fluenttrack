@@ -29,9 +29,7 @@ function getScore(session) {
 function formatDuration(seconds) {
   const minutes = Math.round((Number(seconds) || 0) / 60);
 
-  if (minutes < 60) {
-    return `${minutes} min`;
-  }
+  if (minutes < 60) return `${minutes} min`;
 
   const hours = Math.floor(minutes / 60);
   const remainingMinutes = minutes % 60;
@@ -54,6 +52,224 @@ function calculateAverage(values) {
     / valid.length;
 }
 
+// ---------- DATE HELPERS ----------
+
+function getDateKey(date) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+
+  return `${year}-${month}-${day}`;
+}
+
+function getSessionDateKeys(sessions) {
+  return [...new Set(
+    sessions
+      .filter(session => session.created_at)
+      .map(session => getDateKey(new Date(session.created_at)))
+  )].sort();
+}
+
+function getYesterdayKey() {
+  const yesterday = new Date();
+  yesterday.setHours(0, 0, 0, 0);
+  yesterday.setDate(yesterday.getDate() - 1);
+
+  return getDateKey(yesterday);
+}
+
+// ---------- STREAK SECTION ----------
+
+function createStreakSection() {
+  if (document.getElementById("streakSection")) return;
+
+  const section = document.createElement("section");
+  section.id = "streakSection";
+  section.className = "panel streak-panel";
+
+  section.innerHTML = `
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">YOUR CONSISTENCY</p>
+        <h2>Practice streaks</h2>
+        <p>Small steps every day lead to real progress.</p>
+      </div>
+    </div>
+
+    <div class="streak-stats">
+      <article class="streak-stat streak-current">
+        <div class="streak-icon">🔥</div>
+        <span>Current streak</span>
+        <strong id="currentStreak">0</strong>
+        <small>days in a row</small>
+      </article>
+
+      <article class="streak-stat">
+        <div class="streak-icon">🏆</div>
+        <span>Longest streak</span>
+        <strong id="longestStreak">0</strong>
+        <small>personal best</small>
+      </article>
+
+      <article class="streak-stat">
+        <div class="streak-icon">📅</div>
+        <span>Active days</span>
+        <strong id="activeDays">0</strong>
+        <small>total practice days</small>
+      </article>
+    </div>
+
+    <div class="streak-week">
+      <h3>Last 7 days</h3>
+      <div id="streakCalendar" class="streak-calendar"></div>
+    </div>
+
+    <p id="streakMessage" class="streak-message">
+      Start practising to build your first streak.
+    </p>
+  `;
+
+  const activityPanel = document.querySelector(".activity-panel");
+
+  if (activityPanel) {
+    activityPanel.parentNode.insertBefore(section, activityPanel);
+  } else {
+    document.querySelector("main")?.appendChild(section);
+  }
+}
+
+function calculateStreaks(sessions) {
+  const activeDates = getSessionDateKeys(sessions);
+
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+
+  const todayKey = getDateKey(today);
+  const yesterdayKey = getYesterdayKey();
+
+  let currentStreak = 0;
+  let longestStreak = 0;
+  let runningStreak = 0;
+
+  // Calculate longest streak.
+  for (let i = 0; i < activeDates.length; i++) {
+    if (i === 0) {
+      runningStreak = 1;
+    } else {
+      const previous = new Date(`${activeDates[i - 1]}T00:00:00`);
+      const current = new Date(`${activeDates[i]}T00:00:00`);
+
+      const difference = Math.round(
+        (current - previous) / (1000 * 60 * 60 * 24)
+      );
+
+      runningStreak = difference === 1
+        ? runningStreak + 1
+        : 1;
+    }
+
+    longestStreak = Math.max(longestStreak, runningStreak);
+  }
+
+  // Current streak is active if the latest session was today or yesterday.
+  const lastActiveDate = activeDates[activeDates.length - 1];
+
+  if (lastActiveDate === todayKey || lastActiveDate === yesterdayKey) {
+    currentStreak = 1;
+
+    for (let i = activeDates.length - 1; i > 0; i--) {
+      const current = new Date(`${activeDates[i]}T00:00:00`);
+      const previous = new Date(`${activeDates[i - 1]}T00:00:00`);
+
+      const difference = Math.round(
+        (current - previous) / (1000 * 60 * 60 * 24)
+      );
+
+      if (difference === 1) {
+        currentStreak++;
+      } else {
+        break;
+      }
+    }
+  }
+
+  return {
+    currentStreak,
+    longestStreak,
+    activeDays: activeDates.length,
+    activeDates,
+    todayKey
+  };
+}
+
+function renderStreaks(sessions) {
+  createStreakSection();
+
+  const stats = calculateStreaks(sessions);
+
+  setText("currentStreak", stats.currentStreak);
+  setText("longestStreak", stats.longestStreak);
+  setText("activeDays", stats.activeDays);
+
+  const calendar = document.getElementById("streakCalendar");
+  if (!calendar) return;
+
+  calendar.innerHTML = "";
+
+  const activeSet = new Set(stats.activeDates);
+
+  for (let i = 6; i >= 0; i--) {
+    const date = new Date();
+    date.setHours(0, 0, 0, 0);
+    date.setDate(date.getDate() - i);
+
+    const key = getDateKey(date);
+    const isActive = activeSet.has(key);
+    const isToday = key === stats.todayKey;
+
+    const day = document.createElement("div");
+    day.className = "streak-day";
+
+    if (isActive) day.classList.add("is-active");
+    if (isToday) day.classList.add("is-today");
+
+    const name = document.createElement("span");
+    name.className = "streak-day-name";
+    name.textContent = date.toLocaleDateString("en", {
+      weekday: "short"
+    });
+
+    const circle = document.createElement("div");
+    circle.className = "streak-day-circle";
+    circle.textContent = isActive ? "✓" : "·";
+
+    const number = document.createElement("span");
+    number.className = "streak-day-number";
+    number.textContent = date.getDate();
+
+    day.append(name, circle, number);
+    calendar.appendChild(day);
+  }
+
+  const message = document.getElementById("streakMessage");
+
+  if (!stats.activeDays) {
+    message.textContent =
+      "Your first practice session will start your streak.";
+  } else if (stats.currentStreak === 0) {
+    message.textContent =
+      "Start a new streak today. Every practice session counts!";
+  } else if (stats.currentStreak === 1) {
+    message.textContent =
+      "Great start! Practise again tomorrow to build your streak.";
+  } else {
+    message.textContent =
+      `You're on a ${stats.currentStreak}-day streak. Keep it going!`;
+  }
+}
+
+// ---------- OVERVIEW ----------
+
 function updateOverview(sessions, goal) {
   const scores = sessions
     .map(getScore)
@@ -75,8 +291,7 @@ function updateOverview(sessions, goal) {
 
   setText(
     "currentLevel",
-    goal?.current_level &&
-    goal.current_level !== "unknown"
+    goal?.current_level && goal.current_level !== "unknown"
       ? goal.current_level
       : "—"
   );
@@ -102,6 +317,8 @@ function updateOverview(sessions, goal) {
     );
   }
 }
+
+// ---------- SCORE CHART ----------
 
 function renderScoreChart(sessions) {
   const svg = document.getElementById("scoreChart");
@@ -227,6 +444,8 @@ function renderScoreChart(sessions) {
   }
 }
 
+// ---------- SKILLS ----------
+
 function renderSkills(sessions) {
   const container = document.getElementById("skillsList");
 
@@ -291,6 +510,8 @@ function renderSkills(sessions) {
   }
 }
 
+// ---------- ACTIVITY ----------
+
 function renderActivity(sessions) {
   const container = document.getElementById("activityList");
 
@@ -340,6 +561,8 @@ function renderActivity(sessions) {
   });
 }
 
+// ---------- ERRORS ----------
+
 function showError(message) {
   const containers = [
     "skillsList",
@@ -359,7 +582,16 @@ function showError(message) {
   });
 
   setText("chartMessage", message);
+
+  const streakSection = document.getElementById("streakSection");
+
+  if (streakSection) {
+    const messageElement = document.getElementById("streakMessage");
+    if (messageElement) messageElement.textContent = message;
+  }
 }
+
+// ---------- LOAD PROGRESS ----------
 
 async function loadProgress() {
   if (!client) {
@@ -412,6 +644,7 @@ async function loadProgress() {
     renderScoreChart(sessions);
     renderSkills(sessions);
     renderActivity(sessions);
+    renderStreaks(sessions);
 
   } catch (error) {
     console.error("Progress loading error:", error);
