@@ -1,0 +1,318 @@
+
+:root {
+  --navy: #20364f;
+  --navy-dark: #172b40;
+  --blue: #607b9f;
+  --blue-light: #edf2f8;
+  --background: #f5f7fa;
+  --white: #ffffff;
+  --text: #27364a;
+  --muted: #8792a0;
+  --border: #e7ebf0;
+  --green: #70a58d;
+  --shadow: 0 5px 22px rgba(32,54,79,.04);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--text);
+  font-family: "DM Sans", Arial, sans-serif;
+}
+
+.header {
+  height: 76px;
+  padding: 0 7%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: white;
+  border-bottom: 1px solid var(--border);
+}
+
+.logo {
+  color: var(--navy);
+  font-size: 22px;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.back-link {
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 14px;
+}
+
+.container {
+  width: min(850px, 90%);
+  margin: 48px auto 80px;
+}
+
+.intro {
+  margin-bottom: 28px;
+}
+
+.eyebrow {
+  display: block;
+  color: var(--blue);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  margin-bottom: 12px;
+}
+
+h1, h2 {
+  color: var(--navy);
+  letter-spacing: -.7px;
+}
+
+h1 {
+  font-size: 36px;
+  margin: 0 0 12px;
+}
+
+h2 {
+  font-size: 21px;
+  margin: 0 0 10px;
+}
+
+.intro p,
+.muted {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+.level-card,
+.settings-card,
+.journey-card,
+.schedule-card {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 17px;
+  padding: 28px;
+  margin-bottom: 20px;
+  box-shadow: var(--shadow);
+}
+
+.level-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  background: var(--navy);
+  color: white;
+}
+
+.card-label {
+  color: #c7d3df;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.3px;
+}
+
+.level-value {
+  font-size: 53px;
+  font-weight: 800;
+  margin: 8px 0;
+}
+
+.level-card p {
+  color: #dce5ee;
+  font-size: 13px;
+  margin: 0;
+}
+
+.text-link {
+  color: white;
+  font-size: 12px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.settings-card > p {
+  margin-bottom: 25px;
+}
+
+label {
+  display: block;
+  color: var(--navy);
+  font-size: 13px;
+  font-weight: 700;
+  margin: 22px 0 9px;
+}
+
+select {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 13px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: white;
+  color: var(--text);
+  font-size: 13px;
+  outline: none;
+}
+
+select:focus {
+  border-color: var(--blue);
+}
+
+.schedule-preview {
+  background: #f8fafd;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px;
+  margin-top: 25px;
+}
+
+.schedule-preview span,
+.schedule-preview strong,
+.schedule-preview small {
+  display: block;
+}
+
+.schedule-preview span {
+  color: var(--blue);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.schedule-preview strong {
+  color: var(--navy);
+  font-size: 19px;
+  margin: 9px 0;
+}
+
+.schedule-preview small {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.primary-btn {
+  width: 100%;
+  min-height: 49px;
+  margin-top: 20px;
+  background: var(--navy);
+  color: white;
+  border: none;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.primary-btn:hover {
+  background: var(--navy-dark);
+}
+
+.primary-btn:disabled {
+  opacity: .6;
+  cursor: wait;
+}
+
+.message {
+  min-height: 20px;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.message.success {
+  color: #43856a;
+}
+
+.message.error {
+  color: #b44e4e;
+}
+
+.level-track {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 28px 0 18px;
+}
+
+.track-level {
+  flex: 1;
+  padding: 13px 3px;
+  border-radius: 8px;
+  text-align: center;
+  background: #f0f2f5;
+  color: #8491a0;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.track-level.current {
+  background: var(--navy);
+  color: white;
+}
+
+.track-level.target {
+  background: #e3efe9;
+  color: #43856a;
+}
+
+.schedule-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+}
+
+.schedule-row:last-child {
+  border-bottom: none;
+}
+
+.schedule-row span {
+  color: var(--muted);
+}
+
+.schedule-row strong {
+  color: var(--navy);
+  text-align: right;
+}
+
+@media (max-width: 600px) {
+  .header {
+    padding: 0 5%;
+    height: 65px;
+  }
+
+  .container {
+    width: 92%;
+    margin: 28px auto 50px;
+  }
+
+  .level-card,
+  .settings-card,
+  .journey-card,
+  .schedule-card {
+    padding: 21px;
+  }
+
+  .level-card {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .level-track {
+    gap: 4px;
+  }
+
+  .track-level {
+    font-size: 11px;
+    padding: 11px 2px;
+  }
+
+  .schedule-row {
+    font-size: 12px;
+  }
+}
