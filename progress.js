@@ -14,7 +14,7 @@ let allSessions = [];
 let currentGoal = null;
 let currentPeriod = "all";
 
-// ---------- HELPERS ----------
+// ---------- GENERAL HELPERS ----------
 
 function setText(id, value) {
   const element = document.getElementById(id);
@@ -66,22 +66,6 @@ function getDateKey(date) {
   return `${year}-${month}-${day}`;
 }
 
-function getSessionDateKeys(sessions) {
-  return [...new Set(
-    sessions
-      .filter(session => session.created_at)
-      .map(session => getDateKey(new Date(session.created_at)))
-  )].sort();
-}
-
-function getYesterdayKey() {
-  const yesterday = new Date();
-  yesterday.setHours(0, 0, 0, 0);
-  yesterday.setDate(yesterday.getDate() - 1);
-
-  return getDateKey(yesterday);
-}
-
 // ---------- DATE FILTER ----------
 
 function createDateFilter() {
@@ -93,10 +77,8 @@ function createDateFilter() {
 
   filter.innerHTML = `
     <div class="date-filter-heading">
-      <div>
-        <span class="date-filter-title">Performance overview</span>
-        <small>Choose a time period to view your progress</small>
-      </div>
+      <span class="date-filter-title">Performance overview</span>
+      <small>Choose a time period</small>
     </div>
 
     <div class="date-filter-options">
@@ -106,13 +88,18 @@ function createDateFilter() {
     </div>
   `;
 
-  // Always place the filter at the beginning of the main content.
+  const intro = document.querySelector(".intro");
+  const statsGrid = document.querySelector(".stats-grid");
   const main = document.querySelector("main");
 
-  if (main) {
-    main.insertBefore(filter, main.firstChild);
+  if (intro && intro.parentNode) {
+    intro.parentNode.insertBefore(filter, intro.nextSibling);
+  } else if (statsGrid && statsGrid.parentNode) {
+    statsGrid.parentNode.insertBefore(filter, statsGrid);
+  } else if (main) {
+    main.prepend(filter);
   } else {
-    document.body.insertBefore(filter, document.body.firstChild);
+    document.body.prepend(filter);
   }
 
   filter.querySelectorAll("button").forEach(button => {
@@ -157,6 +144,7 @@ function renderFilteredProgress() {
   updateOverview(filteredSessions, currentGoal);
   renderScoreChart(filteredSessions);
   renderSkills(filteredSessions);
+  renderInsights(filteredSessions);
   renderActivity(filteredSessions);
 
   const periodNames = {
@@ -190,6 +178,7 @@ function createStreakSection() {
     </div>
 
     <div class="streak-stats">
+
       <article class="streak-stat streak-current">
         <div class="streak-icon">🔥</div>
         <span>Current streak</span>
@@ -210,6 +199,7 @@ function createStreakSection() {
         <strong id="activeDays">0</strong>
         <small>total practice days</small>
       </article>
+
     </div>
 
     <div class="streak-week">
@@ -224,11 +214,27 @@ function createStreakSection() {
 
   const activityPanel = document.querySelector(".activity-panel");
 
-  if (activityPanel) {
+  if (activityPanel && activityPanel.parentNode) {
     activityPanel.parentNode.insertBefore(section, activityPanel);
   } else {
     document.querySelector("main")?.appendChild(section);
   }
+}
+
+function getSessionDateKeys(sessions) {
+  return [...new Set(
+    sessions
+      .filter(session => session.created_at)
+      .map(session => getDateKey(new Date(session.created_at)))
+  )].sort();
+}
+
+function getYesterdayKey() {
+  const yesterday = new Date();
+  yesterday.setHours(0, 0, 0, 0);
+  yesterday.setDate(yesterday.getDate() - 1);
+
+  return getDateKey(yesterday);
 }
 
 function calculateStreaks(sessions) {
@@ -537,6 +543,31 @@ function renderScoreChart(sessions) {
 
 // ---------- SKILLS ----------
 
+function getSkillResults(sessions) {
+  return skillCategories
+    .map(category => {
+      const values = sessions
+        .map(session => {
+          const value = session.feedback?.[category.key]?.score;
+
+          if (value === null || value === undefined || value === "") {
+            return null;
+          }
+
+          const number = Number(value);
+          return Number.isFinite(number) ? number : null;
+        })
+        .filter(value => value !== null);
+
+      return {
+        name: category.name,
+        average: calculateAverage(values)
+      };
+    })
+    .filter(item => item.average !== null)
+    .sort((a, b) => b.average - a.average);
+}
+
 function renderSkills(sessions) {
   const container = document.getElementById("skillsList");
 
@@ -601,6 +632,80 @@ function renderSkills(sessions) {
   }
 }
 
+// ---------- PERSONAL INSIGHTS ----------
+
+function renderInsights(sessions) {
+  const strengthsContainer = document.getElementById("strengthsList");
+  const improvementsContainer = document.getElementById("improvementsList");
+
+  if (!strengthsContainer || !improvementsContainer) return;
+
+  strengthsContainer.innerHTML = "";
+  improvementsContainer.innerHTML = "";
+
+  const results = getSkillResults(sessions);
+
+  function addEmptyMessage(container, message) {
+    const note = document.createElement("p");
+    note.className = "empty-state";
+    note.textContent = message;
+    container.appendChild(note);
+  }
+
+  function addInsight(container, item, type) {
+    const element = document.createElement("div");
+    element.className = `insight-item ${type}`;
+
+    const details = document.createElement("div");
+    details.className = "insight-details";
+
+    const name = document.createElement("strong");
+    name.textContent = item.name;
+
+    const track = document.createElement("div");
+    track.className = "insight-track";
+
+    const fill = document.createElement("div");
+    fill.className = "insight-fill";
+    fill.style.width =
+      `${Math.max(0, Math.min(100, item.average))}%`;
+
+    const score = document.createElement("span");
+    score.textContent = `${Math.round(item.average)}%`;
+
+    track.appendChild(fill);
+    details.append(name, track);
+    element.append(details, score);
+
+    container.appendChild(element);
+  }
+
+  if (!results.length) {
+    addEmptyMessage(
+      strengthsContainer,
+      "Complete an analysed session to discover your strengths."
+    );
+
+    addEmptyMessage(
+      improvementsContainer,
+      "Your improvement areas will appear after your first analysed session."
+    );
+
+    return;
+  }
+
+  const strongest = results.slice(0, 2);
+  const weakest = results.slice(-2).reverse();
+
+  strongest.forEach(item => {
+    addInsight(strengthsContainer, item, "strength");
+  });
+
+  weakest.forEach(item => {
+    addInsight(improvementsContainer, item, "improvement");
+  });
+}
+
 // ---------- ACTIVITY ----------
 
 function renderActivity(sessions) {
@@ -623,6 +728,8 @@ function renderActivity(sessions) {
 
   days.forEach(date => {
     const count = sessions.filter(session => {
+      if (!session.created_at) return false;
+
       const sessionDate = new Date(session.created_at);
 
       return sessionDate.getFullYear() === date.getFullYear() &&
@@ -655,7 +762,12 @@ function renderActivity(sessions) {
 // ---------- ERRORS ----------
 
 function showError(message) {
-  const containers = ["skillsList", "activityList"];
+  const containers = [
+    "skillsList",
+    "strengthsList",
+    "improvementsList",
+    "activityList"
+  ];
 
   containers.forEach(id => {
     const element = document.getElementById(id);
