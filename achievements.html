@@ -1,0 +1,78 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f7f8fc">
+  <title>Achievements | FluentTrack</title>
+  <link rel="stylesheet" href="achievements.css">
+</head>
+<body>
+
+  <header class="header">
+    <a href="index.html" class="logo">FluentTrack</a>
+
+    <nav class="nav">
+      <a href="index.html">Home</a>
+      <a href="speaking.html">Practice</a>
+      <a href="history.html">History</a>
+      <a href="progress.html">Progress</a>
+      <a href="achievements.html" class="active">Achievements</a>
+    </nav>
+  </header>
+
+  <main class="main">
+
+    <section class="intro">
+      <span class="eyebrow">YOUR MILESTONES</span>
+      <h1>Your achievements</h1>
+      <p>Every practice session brings you one step closer to your goals.</p>
+    </section>
+
+    <section class="summary-card">
+      <div class="summary-text">
+        <span class="summary-label">YOUR COLLECTION</span>
+        <h2 id="achievementCount">0 / 8 unlocked</h2>
+        <p id="achievementMessage">Your journey starts with your first practice session.</p>
+      </div>
+
+      <div class="progress-circle" id="progressCircle">
+        <span id="progressPercent">0%</span>
+      </div>
+    </section>
+
+    <section class="achievement-section">
+      <div class="section-heading">
+        <div>
+          <h2>All achievements</h2>
+          <p>Keep practising to unlock them all.</p>
+        </div>
+        <span id="totalCount" class="total-count">8 awards</span>
+      </div>
+
+      <div id="achievementsGrid" class="achievements-grid">
+        <div class="loading">Loading achievements...</div>
+      </div>
+    </section>
+
+    <section class="encouragement">
+      <div class="encouragement-icon">✦</div>
+      <div>
+        <h3>Small steps create progress.</h3>
+        <p>Consistency matters more than perfection. Keep showing up and improving.</p>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    <p>FluentTrack · Your English, your progress.</p>
+  </footer>
+
+  <script src="https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+  <script src="supabase.js"></script>
+  <script src="achievements.js"></script>
+
+</body>
+</html>
