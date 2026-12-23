@@ -1,15 +1,11 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#f7f8fc">
-
   <title>Speaking Studio | FluentTrack</title>
-
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="speaking.css">
 
@@ -20,160 +16,122 @@
 
 <body>
 
-  <header class="topbar">
-    <a href="index.html" class="brand">
-      <span class="brand-mark">F</span>
-      <span>FluentTrack<span class="brand-dot">.</span></span>
-    </a>
+<header class="topbar">
+  <a href="index.html" class="logo">FluentTrack</a>
+  <a href="index.html" class="back-link">← Dashboard</a>
+</header>
 
-    <a href="index.html" class="back-link">
-      <span aria-hidden="true">←</span>
-      <span>Back to overview</span>
-    </a>
-  </header>
+<main class="container">
 
-  <main class="container">
+  <section class="page-heading">
+    <p class="eyebrow">YOUR SPEAKING JOURNEY</p>
+    <h1>Speaking Studio</h1>
+    <p>Build confidence, one answer at a time.</p>
+  </section>
 
-    <section class="page-heading">
+  <!-- TODAY'S TOPIC -->
+
+  <section class="topic-card">
+
+    <div class="topic-top">
+      <span class="topic-label">TODAY'S TOPIC</span>
+      <span class="level">B2 · Opinion</span>
+    </div>
+
+    <h2>Should students have homework every day?</h2>
+
+    <p class="topic-description">
+      Express your opinion, support it with arguments
+      and give relevant examples.
+    </p>
+
+    <div class="task-box">
+      <strong>Your task</strong>
+      <p>
+        Give your opinion, explain two reasons
+        and support your ideas with examples.
+      </p>
+    </div>
+
+  </section>
+
+  <!-- SPEAKING PRACTICE -->
+
+  <section class="practice-card">
+
+    <div class="section-heading">
       <div>
-        <p class="eyebrow">YOUR ENGLISH PRACTICE</p>
-        <h1>Speaking Studio</h1>
-        <p class="heading-description">
-          Build fluency, express your ideas and become a more confident speaker.
-        </p>
+        <p class="eyebrow">RECORDING ROOM</p>
+        <h2>Your speaking session</h2>
       </div>
 
-      <div class="session-label">
-        <span class="session-dot"></span>
-        2-minute practice
-      </div>
-    </section>
+      <span class="record-status" id="status">
+        Ready
+      </span>
+    </div>
 
-    <div class="studio-grid">
+    <div class="timer" id="timer">02:00</div>
 
-      <section class="topic-card">
-        <div class="topic-top">
-          <div>
-            <p class="topic-label">TODAY'S TOPIC</p>
-            <span class="level">B2 · Opinion</span>
-          </div>
+    <p class="timer-caption">TIME AVAILABLE</p>
 
-          <div class="topic-number">01</div>
-        </div>
+    <div class="controls">
 
-        <h2>Should students have homework every day?</h2>
+      <button id="startBtn" class="primary-btn">
+        Start recording
+      </button>
 
-        <p class="topic-description">
-          Express your opinion, support it with arguments
-          and give relevant examples.
-        </p>
+      <button id="stopBtn" class="secondary-btn" disabled>
+        Stop
+      </button>
 
-        <div class="task-box">
-          <div class="task-icon">✳</div>
-          <div>
-            <strong>Your task</strong>
-            <p>
-              Give your opinion, explain two reasons
-              and support your ideas with examples.
-            </p>
-          </div>
-        </div>
-
-        <div class="topic-footer">
-          <span>01 / 01</span>
-          <span>Opinion practice</span>
-        </div>
-      </section>
-
-      <section class="recording-card">
-
-        <div class="recording-heading">
-          <div>
-            <p class="eyebrow">RECORDING ROOM</p>
-            <h2>Your speaking session</h2>
-          </div>
-
-          <span class="record-status" id="status">Ready</span>
-        </div>
-
-        <div class="timer-area">
-          <div class="timer" id="timer">02:00</div>
-          <p class="timer-caption">TIME AVAILABLE</p>
-        </div>
-
-        <div class="controls">
-          <button id="startBtn" class="primary-btn">
-            <span aria-hidden="true">●</span>
-            Start recording
-          </button>
-
-          <div class="secondary-controls">
-            <button id="stopBtn" class="secondary-btn" disabled>
-              Stop
-            </button>
-
-            <button id="resetBtn" class="text-btn">
-              Reset timer
-            </button>
-          </div>
-
-          <button id="analyzeBtn" class="analyze-btn" disabled>
-            Analyze my answer →
-          </button>
-        </div>
-
-        <p class="recording-note">
-          Your answer will be analyzed after you finish recording.
-        </p>
-
-      </section>
+      <button id="resetBtn" class="text-btn">
+        Reset timer
+      </button>
 
     </div>
 
-    <section class="transcript-card">
-      <div class="transcript-heading">
-        <div>
-          <p class="eyebrow">YOUR RESPONSE</p>
-          <h2>Your transcript</h2>
-        </div>
+    <!-- TRANSCRIPT -->
 
-        <span class="word-count">
-          <span id="wordCount">0</span> words
-        </span>
+    <div class="transcript-section">
+
+      <div class="transcript-heading">
+        <h3>Your transcript</h3>
+        <span id="wordCount">0</span>
       </div>
+
+      <p class="transcript-hint">
+        Your recognized speech will appear here.
+        You can also type your answer manually.
+      </p>
 
       <textarea
         id="transcript"
-        placeholder="Your recognized speech will appear here. You can also type your answer..."
-        spellcheck="true"
+        placeholder="Start speaking or type your answer..."
       ></textarea>
 
-      <p class="transcript-hint">
-        You can edit the transcript before sending it for analysis.
-      </p>
-    </section>
+    </div>
 
-    <section class="results-card">
-      <div class="results-heading">
-        <div>
-          <p class="eyebrow">PERSONAL FEEDBACK</p>
-          <h2>Session results</h2>
-        </div>
+    <!-- SESSION RESULT -->
 
-        <span class="results-symbol">↗</span>
+    <div class="result-section">
+
+      <div class="result-header">
+        <h3>Session summary</h3>
       </div>
 
-      <div class="result-message" id="result">
+      <p id="result">
         Complete your speaking session to see your results.
-      </div>
-    </section>
+      </p>
 
-  </main>
+    </div>
 
-  <footer class="footer">
-    <span class="footer-brand">FluentTrack.</span>
-    <span>Speak with confidence. Grow with purpose.</span>
-  </footer>
+  </section>
+
+</main>
+
+<footer>
+  FluentTrack · Speak with confidence.
+</footer>
 
 </body>
 </html>
