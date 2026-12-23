@@ -14,6 +14,8 @@ let allSessions = [];
 let currentGoal = null;
 let currentPeriod = "all";
 
+// ---------- HELPERS ----------
+
 function setText(id, value) {
   const element = document.getElementById(id);
   if (element) element.textContent = value;
@@ -56,8 +58,6 @@ function calculateAverage(values) {
     / valid.length;
 }
 
-// ---------- DATE HELPERS ----------
-
 function getDateKey(date) {
   const year = date.getFullYear();
   const month = String(date.getMonth() + 1).padStart(2, "0");
@@ -87,27 +87,32 @@ function getYesterdayKey() {
 function createDateFilter() {
   if (document.getElementById("dateFilter")) return;
 
-  const filter = document.createElement("div");
+  const filter = document.createElement("section");
   filter.id = "dateFilter";
   filter.className = "date-filter";
 
   filter.innerHTML = `
     <div class="date-filter-heading">
-      <span>Performance overview</span>
-      <small>Choose a time period</small>
+      <div>
+        <span class="date-filter-title">Performance overview</span>
+        <small>Choose a time period to view your progress</small>
+      </div>
     </div>
 
     <div class="date-filter-options">
-      <button type="button" data-period="7">7 days</button>
-      <button type="button" data-period="30">30 days</button>
-      <button type="button" data-period="all" class="selected">All time</button>
+      <button type="button" data-period="7">7 Days</button>
+      <button type="button" data-period="30">30 Days</button>
+      <button type="button" data-period="all" class="selected">All Time</button>
     </div>
   `;
 
-  const statsGrid = document.querySelector(".stats-grid");
+  // Always place the filter at the beginning of the main content.
+  const main = document.querySelector("main");
 
-  if (statsGrid) {
-    statsGrid.parentNode.insertBefore(filter, statsGrid);
+  if (main) {
+    main.insertBefore(filter, main.firstChild);
+  } else {
+    document.body.insertBefore(filter, document.body.firstChild);
   }
 
   filter.querySelectorAll("button").forEach(button => {
@@ -135,9 +140,14 @@ function getFilteredSessions(sessions) {
   startDate.setHours(0, 0, 0, 0);
   startDate.setDate(startDate.getDate() - (days - 1));
 
+  const endDate = new Date();
+
   return sessions.filter(session => {
+    if (!session.created_at) return false;
+
     const date = new Date(session.created_at);
-    return date >= startDate && date <= new Date();
+
+    return date >= startDate && date <= endDate;
   });
 }
 
@@ -150,8 +160,8 @@ function renderFilteredProgress() {
   renderActivity(filteredSessions);
 
   const periodNames = {
-    "7": "last 7 days",
-    "30": "last 30 days",
+    "7": "the last 7 days",
+    "30": "the last 30 days",
     all: "all time"
   };
 
@@ -161,7 +171,7 @@ function renderFilteredProgress() {
   );
 }
 
-// ---------- STREAK SECTION ----------
+// ---------- STREAKS ----------
 
 function createStreakSection() {
   if (document.getElementById("streakSection")) return;
@@ -652,9 +662,11 @@ function showError(message) {
 
     if (element) {
       element.innerHTML = "";
+
       const error = document.createElement("p");
       error.className = "error-state";
       error.textContent = message;
+
       element.appendChild(error);
     }
   });
@@ -713,10 +725,9 @@ async function loadProgress() {
     currentGoal = goalResult.data || null;
 
     createDateFilter();
-
     renderFilteredProgress();
 
-    // Streaks always use the complete history.
+    // Streaks always use the complete practice history.
     renderStreaks(allSessions);
 
   } catch (error) {
