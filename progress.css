@@ -687,3 +687,85 @@ a {
     font-size: 10px;
   }
 }
+
+/* DATE RANGE FILTER */
+
+.date-filter {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  padding: 17px 21px;
+  margin-bottom: 17px;
+}
+
+.date-filter-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.date-filter-heading span {
+  color: var(--navy);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.date-filter-heading small {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.date-filter-options {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px;
+  background: #f4f6f9;
+  border-radius: 9px;
+}
+
+.date-filter-options button {
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  padding: 9px 13px;
+  border-radius: 7px;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.date-filter-options button:hover {
+  color: var(--navy);
+}
+
+.date-filter-options button.selected {
+  background: white;
+  color: var(--navy);
+  box-shadow: 0 1px 5px rgba(30, 45, 65, 0.09);
+}
+
+@media (max-width: 600px) {
+  .date-filter {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 14px;
+    padding: 17px;
+  }
+
+  .date-filter-options {
+    width: 100%;
+  }
+
+  .date-filter-options button {
+    flex: 1;
+    padding: 9px 5px;
+    font-size: 10px;
+  }
+}
