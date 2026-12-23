@@ -1,672 +1,555 @@
 
-const client = window.supabaseClient;
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap');
 
-const AI_URL = "https://fluenttrack-ai.calievaeliza.workers.dev/";
-
-const timer = document.getElementById("timer");
-const startBtn = document.getElementById("startBtn");
-const stopBtn = document.getElementById("stopBtn");
-const resetBtn = document.getElementById("resetBtn");
-const transcript = document.getElementById("transcript");
-const wordCount = document.getElementById("wordCount");
-const result = document.getElementById("result");
-
-const TOTAL_TIME = 120;
-const TOPIC = "Should students have homework every day?";
-
-let remainingSeconds = TOTAL_TIME;
-let elapsedSeconds = 0;
-let timerInterval = null;
-let mediaRecorder = null;
-let audioStream = null;
-let recognition = null;
-
-let isRecording = false;
-let sessionSaved = false;
-let isAnalyzing = false;
-
-let analyzeBtn = document.getElementById("analyzeBtn");
-
-if (!analyzeBtn) {
-  analyzeBtn = document.createElement("button");
-  analyzeBtn.id = "analyzeBtn";
-  analyzeBtn.textContent = "Analyze my answer";
-  analyzeBtn.disabled = true;
-  stopBtn.parentElement.appendChild(analyzeBtn);
+:root {
+  --navy: #18233f;
+  --blue: #5269d9;
+  --blue-dark: #4056c2;
+  --background: #f7f8fc;
+  --white: #ffffff;
+  --text: #27324b;
+  --muted: #8790a5;
+  --border: #e9ebf2;
+  --light-blue: #eef1ff;
+  --green: #39856a;
+  --shadow: 0 8px 30px rgba(24, 35, 63, 0.04);
 }
 
-// TIMER
-
-function updateTimer() {
-  const minutes = Math.floor(remainingSeconds / 60);
-  const seconds = remainingSeconds % 60;
-
-  timer.textContent =
-    String(minutes).padStart(2, "0") +
-    ":" +
-    String(seconds).padStart(2, "0");
+* {
+  box-sizing: border-box;
 }
 
-// WORD COUNTER
-
-function countWords() {
-  const text = transcript.value.trim();
-  const words = text ? text.split(/\s+/).length : 0;
-
-  wordCount.textContent = words;
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
 }
 
-// START TIMER
-
-function startTimer() {
-  clearInterval(timerInterval);
-
-  timerInterval = setInterval(() => {
-    if (remainingSeconds <= 1) {
-      remainingSeconds = 0;
-      elapsedSeconds++;
-      updateTimer();
-      stopRecording();
-      return;
-    }
-
-    remainingSeconds--;
-    elapsedSeconds++;
-
-    updateTimer();
-  }, 1000);
+.topbar {
+  height: 76px;
+  padding: 0 max(6%, calc((100% - 1120px) / 2));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--white);
+  border-bottom: 1px solid var(--border);
 }
 
-// SPEECH RECOGNITION
-
-function startSpeechRecognition() {
-  const SpeechRecognition =
-    window.SpeechRecognition ||
-    window.webkitSpeechRecognition;
-
-  if (!SpeechRecognition) {
-    result.textContent =
-      "Speech recognition is not supported. You can type your answer manually.";
-    return;
-  }
-
-  recognition = new SpeechRecognition();
-
-  recognition.lang = "en-US";
-  recognition.continuous = true;
-  recognition.interimResults = true;
-
-  recognition.onresult = (event) => {
-    let finalText = "";
-    let interimText = "";
-
-    for (let i = 0; i < event.results.length; i++) {
-      const item = event.results[i];
-
-      if (item.isFinal) {
-        finalText += item[0].transcript + " ";
-      } else {
-        interimText += item[0].transcript;
-      }
-    }
-
-    transcript.value =
-      finalText.trim() +
-      (interimText ? " " + interimText : "");
-
-    countWords();
-  };
-
-  recognition.onerror = (event) => {
-    console.error("Speech recognition error:", event.error);
-  };
-
-  try {
-    recognition.start();
-  } catch (error) {
-    console.error("Could not start recognition:", error);
-  }
+.logo {
+  color: var(--navy);
+  font-family: 'Manrope', sans-serif;
+  font-size: 21px;
+  font-weight: 800;
+  text-decoration: none;
+  letter-spacing: -0.7px;
 }
 
-// START RECORDING
-
-async function startRecording() {
-  if (isRecording) return;
-
-  try {
-    audioStream =
-      await navigator.mediaDevices.getUserMedia({
-        audio: true
-      });
-
-    mediaRecorder = new MediaRecorder(audioStream);
-    mediaRecorder.start();
-
-    transcript.value = "";
-    countWords();
-
-    remainingSeconds = TOTAL_TIME;
-    elapsedSeconds = 0;
-
-    sessionSaved = false;
-    isAnalyzing = false;
-    isRecording = true;
-
-    const oldAnalysis =
-      document.getElementById("analysisDetails");
-
-    if (oldAnalysis) oldAnalysis.remove();
-
-    startBtn.disabled = true;
-    stopBtn.disabled = false;
-    resetBtn.disabled = true;
-    analyzeBtn.disabled = true;
-
-    result.textContent = "Recording started...";
-
-    startSpeechRecognition();
-    startTimer();
-
-  } catch (error) {
-    console.error("Recording error:", error);
-
-    result.textContent =
-      "Microphone access unavailable. Check browser permissions.";
-  }
+.back-link {
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: color 0.2s;
 }
 
-// STOP RECORDING
-
-function stopRecording() {
-  if (!isRecording) return;
-
-  isRecording = false;
-
-  clearInterval(timerInterval);
-
-  if (recognition) {
-    try {
-      recognition.stop();
-    } catch (error) {
-      console.error("Recognition stop error:", error);
-    }
-  }
-
-  if (
-    mediaRecorder &&
-    mediaRecorder.state !== "inactive"
-  ) {
-    mediaRecorder.stop();
-  }
-
-  if (audioStream) {
-    audioStream.getTracks().forEach(track => track.stop());
-    audioStream = null;
-  }
-
-  startBtn.disabled = false;
-  stopBtn.disabled = true;
-  resetBtn.disabled = false;
-  analyzeBtn.disabled = false;
-
-  result.textContent =
-    "Recording finished. Analyze your answer.";
-
-  countWords();
+.back-link:hover {
+  color: var(--blue);
 }
 
-// SAVE SESSION TO SUPABASE
-
-async function saveSpeakingSession(session) {
-  if (sessionSaved) return false;
-
-  if (!client) {
-    result.textContent =
-      "Supabase connection is unavailable.";
-    return false;
-  }
-
-  const {
-    data: userData,
-    error: userError
-  } = await client.auth.getUser();
-
-  if (userError || !userData.user) {
-    console.error("Authentication error:", userError);
-
-    result.textContent =
-      "Please log in before saving your session.";
-
-    return false;
-  }
-
-  const { error } = await client
-    .from("speaking_sessions")
-    .insert({
-      user_id: userData.user.id,
-      ...session
-    });
-
-  if (error) {
-    console.error("Saving failed:", error);
-
-    result.textContent =
-      "Analysis is ready, but saving failed.";
-
-    return false;
-  }
-
-  sessionSaved = true;
-
-  console.log("Speaking session saved!");
-
-  return true;
+.container {
+  width: min(900px, 88%);
+  margin: 0 auto;
+  padding: 55px 0 75px;
 }
 
-// DISPLAY HELPERS
-
-function addText(parent, tag, content, className = "") {
-  const element = document.createElement(tag);
-
-  element.textContent =
-    content === null || content === undefined || content === ""
-      ? "No feedback provided."
-      : String(content);
-
-  if (className) {
-    element.className = className;
-  }
-
-  element.style.whiteSpace = "pre-wrap";
-
-  parent.appendChild(element);
-
-  return element;
+.page-heading {
+  margin-bottom: 32px;
 }
 
-function addList(parent, title, items) {
-  addText(parent, "h3", title);
-
-  if (!Array.isArray(items) || items.length === 0) {
-    addText(parent, "p", "No suggestions.");
-    return;
-  }
-
-  const list = document.createElement("ul");
-
-  items.forEach(item => {
-    const li = document.createElement("li");
-
-    li.textContent = String(item);
-
-    list.appendChild(li);
-  });
-
-  parent.appendChild(list);
+.eyebrow {
+  margin: 0;
+  color: var(--blue);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
 }
 
-// DISPLAY AI ANALYSIS
-
-function displayAIAnalysis(
-  feedback,
-  originalText,
-  words,
-  speed
-) {
-  const oldAnalysis =
-    document.getElementById("analysisDetails");
-
-  if (oldAnalysis) oldAnalysis.remove();
-
-  const analysis = document.createElement("div");
-
-  analysis.id = "analysisDetails";
-  analysis.className = "analysis-details";
-
-  // TITLE
-
-  addText(analysis, "h2", "AI Speaking Analysis");
-
-  // ORIGINAL TRANSCRIPT
-
-  addText(
-    analysis,
-    "h3",
-    "Original transcript"
-  );
-
-  addText(
-    analysis,
-    "p",
-    originalText,
-    "transcript-original"
-  );
-
-  // CORRECTED TRANSCRIPT
-
-  addText(
-    analysis,
-    "h3",
-    "Corrected transcript"
-  );
-
-  addText(
-    analysis,
-    "p",
-    feedback.corrected_transcript ||
-      "No punctuation corrections needed.",
-    "transcript-corrected"
-  );
-
-  // OVERALL SCORE
-
-  addText(
-    analysis,
-    "h3",
-    "Overall score: " +
-      feedback.overall_score +
-      "/10"
-  );
-
-  addText(
-    analysis,
-    "p",
-    feedback.overall_feedback
-  );
-
-  // STATISTICS
-
-  addText(analysis, "h3", "Speaking statistics");
-
-  addText(
-    analysis,
-    "p",
-    "Word count: " + words
-  );
-
-  addText(
-    analysis,
-    "p",
-    "Speaking time: " + elapsedSeconds + " seconds"
-  );
-
-  addText(
-    analysis,
-    "p",
-    "Speaking speed: " +
-      (speed === null ? "Not available" : speed + " words/min")
-  );
-
-  // FEEDBACK SECTIONS
-
-  const sections = [
-    ["Grammar", feedback.grammar],
-    ["Vocabulary", feedback.vocabulary],
-    ["Arguments", feedback.arguments],
-    ["Examples", feedback.examples],
-    ["Coherence", feedback.coherence],
-    ["Fluency", feedback.fluency]
-  ];
-
-  sections.forEach(([title, section]) => {
-    if (!section) return;
-
-    addText(
-      analysis,
-      "h3",
-      title + " — " + section.score + "/10"
-    );
-
-    addText(
-      analysis,
-      "p",
-      section.feedback
-    );
-
-    // GRAMMAR CORRECTIONS
-
-    if (
-      title === "Grammar" &&
-      Array.isArray(section.corrections)
-    ) {
-      section.corrections.forEach(correction => {
-        addText(
-          analysis,
-          "p",
-          "Original: " + correction.original
-        );
-
-        addText(
-          analysis,
-          "p",
-          "Corrected: " + correction.corrected
-        );
-
-        addText(
-          analysis,
-          "p",
-          "Explanation: " + correction.explanation
-        );
-      });
-    }
-
-    // VOCABULARY SUGGESTIONS
-
-    if (title === "Vocabulary") {
-      addList(
-        analysis,
-        "Vocabulary suggestions",
-        section.suggestions
-      );
-    }
-
-    // ARGUMENT IMPROVEMENTS
-
-    if (title === "Arguments") {
-      addList(
-        analysis,
-        "How to improve your arguments",
-        section.improvements
-      );
-    }
-  });
-
-  // STRONGER ARGUMENTS
-
-  addList(
-    analysis,
-    "Stronger arguments",
-    feedback.stronger_arguments
-  );
-
-  // IMPROVED ANSWER
-
-  addText(
-    analysis,
-    "h3",
-    "Improved answer"
-  );
-
-  addText(
-    analysis,
-    "p",
-    feedback.improved_answer
-  );
-
-  // NEXT STEPS
-
-  addList(
-    analysis,
-    "Your next steps",
-    feedback.next_steps
-  );
-
-  // PRONUNCIATION NOTE
-
-  addText(
-    analysis,
-    "p",
-    "Pronunciation and intonation are not assessed by this text-based analysis."
-  );
-
-  result.parentElement.appendChild(analysis);
+.page-heading h1 {
+  margin: 12px 0 8px;
+  color: var(--navy);
+  font-family: 'Manrope', sans-serif;
+  font-size: 38px;
+  font-weight: 800;
+  letter-spacing: -1.3px;
 }
 
-// AI ANALYSIS
-
-async function analyzeAnswer() {
-  if (sessionSaved || isAnalyzing) return;
-
-  const originalText = transcript.value.trim();
-
-  if (!originalText) {
-    result.textContent =
-      "Please record or type an answer first.";
-    return;
-  }
-
-  isAnalyzing = true;
-
-  analyzeBtn.disabled = true;
-  analyzeBtn.textContent = "AI is analyzing...";
-
-  try {
-    const words = originalText.split(/\s+/).length;
-
-    const speed = elapsedSeconds > 0
-      ? Math.round(words / (elapsedSeconds / 60))
-      : null;
-
-    result.textContent =
-      "Sending your answer to FluentTrack AI...";
-
-    const response = await fetch(AI_URL, {
-      method: "POST",
-
-      headers: {
-        "Content-Type": "application/json"
-      },
-
-      body: JSON.stringify({
-        transcript: originalText,
-        topic: TOPIC,
-        duration_seconds: elapsedSeconds
-      })
-    });
-
-    let data;
-
-    try {
-      data = await response.json();
-    } catch {
-      throw new Error(
-        "The AI server returned an invalid response."
-      );
-    }
-
-    if (!response.ok || !data.success || !data.feedback) {
-      throw new Error(
-        data.error || "AI analysis failed."
-      );
-    }
-
-    const feedback = data.feedback;
-
-    // Display both original and corrected text
-    displayAIAnalysis(
-      feedback,
-      originalText,
-      words,
-      speed
-    );
-
-    result.textContent =
-      "AI analysis completed. Saving your session...";
-
-    // Save complete feedback
-    const saved = await saveSpeakingSession({
-      topic: TOPIC,
-      transcript: originalText,
-      duration_seconds: elapsedSeconds,
-      score: Number(feedback.overall_score) || 0,
-
-      feedback: {
-        ...feedback,
-        word_count: words,
-        speaking_speed: speed
-      }
-    });
-
-    if (saved) {
-      result.textContent =
-        "AI analysis completed. Session saved successfully!";
-
-      analyzeBtn.textContent = "Session saved";
-    } else {
-      analyzeBtn.textContent = "Try saving again";
-    }
-
-  } catch (error) {
-    console.error("AI analysis error:", error);
-
-    result.textContent =
-      "Error: " + error.message;
-
-    analyzeBtn.textContent =
-      "Analyze my answer";
-
-  } finally {
-    isAnalyzing = false;
-    analyzeBtn.disabled = sessionSaved;
-  }
+.page-heading > p:last-child {
+  margin: 0;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.6;
 }
 
-// RESET SESSION
+/* TOPIC CARD */
 
-function resetSession() {
-  if (isRecording) {
-    stopRecording();
-  }
-
-  clearInterval(timerInterval);
-
-  remainingSeconds = TOTAL_TIME;
-  elapsedSeconds = 0;
-
-  sessionSaved = false;
-  isAnalyzing = false;
-
-  transcript.value = "";
-
-  countWords();
-  updateTimer();
-
-  result.textContent = "";
-
-  const oldAnalysis =
-    document.getElementById("analysisDetails");
-
-  if (oldAnalysis) oldAnalysis.remove();
-
-  startBtn.disabled = false;
-  stopBtn.disabled = true;
-  resetBtn.disabled = false;
-
-  analyzeBtn.disabled = true;
-  analyzeBtn.textContent = "Analyze my answer";
+.topic-card,
+.practice-card {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  box-shadow: var(--shadow);
 }
 
-// EVENT LISTENERS
+.topic-card {
+  padding: 32px;
+  margin-bottom: 22px;
+}
 
-startBtn.addEventListener("click", startRecording);
-stopBtn.addEventListener("click", stopRecording);
-resetBtn.addEventListener("click", resetSession);
-analyzeBtn.addEventListener("click", analyzeAnswer);
+.topic-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
 
-// INITIAL STATE
+.topic-label {
+  color: var(--blue);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.3px;
+}
 
-stopBtn.disabled = true;
-analyzeBtn.disabled = true;
+.level {
+  padding: 7px 12px;
+  background: var(--light-blue);
+  color: var(--blue);
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
 
-updateTimer();
-countWords();
+.topic-card h2 {
+  max-width: 650px;
+  margin: 24px 0 12px;
+  color: var(--navy);
+  font-family: 'Manrope', sans-serif;
+  font-size: 27px;
+  line-height: 1.35;
+  letter-spacing: -0.5px;
+}
+
+.topic-description {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.task-box {
+  margin-top: 24px;
+  padding: 19px 21px;
+  background: #f5f6ff;
+  border: 1px solid #e9ecff;
+  border-radius: 13px;
+}
+
+.task-box strong {
+  color: var(--navy);
+  font-size: 13px;
+}
+
+.task-box p {
+  margin: 7px 0 0;
+  color: #56617d;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+/* PRACTICE CARD */
+
+.practice-card {
+  padding: 32px;
+}
+
+.section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+}
+
+.section-heading h2 {
+  margin: 9px 0 0;
+  color: var(--navy);
+  font-family: 'Manrope', sans-serif;
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.4px;
+}
+
+.record-status {
+  padding: 8px 13px;
+  background: #f0f1f5;
+  color: var(--muted);
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* TIMER */
+
+.timer {
+  margin-top: 38px;
+  color: var(--navy);
+  font-family: 'Manrope', sans-serif;
+  font-size: 68px;
+  font-weight: 800;
+  letter-spacing: -2px;
+  line-height: 1.1;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.timer-caption {
+  margin: 9px 0 0;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.8px;
+  text-align: center;
+}
+
+/* BUTTONS */
+
+.controls {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 11px;
+  margin: 29px 0 39px;
+}
+
+button {
+  min-height: 44px;
+  padding: 12px 20px;
+  border: 1px solid transparent;
+  border-radius: 11px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s, color 0.2s;
+}
+
+.primary-btn,
+#analyzeBtn {
+  background: var(--blue);
+  color: white;
+}
+
+.primary-btn:hover,
+#analyzeBtn:hover {
+  background: var(--blue-dark);
+}
+
+.secondary-btn {
+  background: #f1f2f6;
+  color: var(--navy);
+}
+
+.secondary-btn:hover {
+  background: #e8eaf2;
+}
+
+.text-btn {
+  background: transparent;
+  color: var(--muted);
+}
+
+.text-btn:hover {
+  background: #f5f6fa;
+  color: var(--navy);
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* TRANSCRIPT */
+
+.transcript-section {
+  padding-top: 27px;
+  border-top: 1px solid var(--border);
+}
+
+.transcript-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.transcript-heading h3 {
+  margin: 0;
+  color: var(--navy);
+  font-family: 'Manrope', sans-serif;
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.transcript-heading span {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+textarea {
+  display: block;
+  width: 100%;
+  min-height: 165px;
+  margin-top: 14px;
+  padding: 17px;
+  resize: vertical;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  outline: none;
+  background: #fcfcfe;
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  line-height: 1.75;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+textarea::placeholder {
+  color: #a3aabc;
+}
+
+textarea:focus {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px rgba(82, 105, 217, 0.09);
+}
+
+/* SESSION SUMMARY */
+
+.result-section {
+  margin-top: 24px;
+  padding: 21px;
+  background: #f8f9fc;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+}
+
+.result-section h3 {
+  margin: 0 0 9px;
+  color: var(--navy);
+  font-family: 'Manrope', sans-serif;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.result-section p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+/* AI ANALYSIS */
+
+.analysis-details {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 13px;
+  margin-top: 25px;
+  padding-top: 25px;
+  border-top: 1px solid var(--border);
+}
+
+.analysis-details h2 {
+  grid-column: 1 / -1;
+  margin: 0 0 8px;
+  color: var(--navy);
+  font-family: 'Manrope', sans-serif;
+  font-size: 23px;
+  font-weight: 800;
+}
+
+.analysis-details h3 {
+  grid-column: 1 / -1;
+  margin: 17px 0 0;
+  color: var(--navy);
+  font-family: 'Manrope', sans-serif;
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.analysis-details p {
+  margin: 0;
+  color: #68738a;
+  font-size: 13px;
+  line-height: 1.75;
+  overflow-wrap: anywhere;
+}
+
+.analysis-details ul {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding-left: 21px;
+  color: #68738a;
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+.analysis-details li {
+  padding-left: 3px;
+  margin-bottom: 5px;
+}
+
+.analysis-details h3 + p {
+  grid-column: 1 / -1;
+}
+
+.analysis-metric {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 18px;
+  background: #f7f8fc;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.analysis-metric span {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.analysis-metric strong {
+  color: var(--navy);
+  font-size: 20px;
+}
+
+.analysis-good {
+  color: var(--green);
+  font-size: 14px;
+}
+
+.analysis-missing {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.analysis-note {
+  grid-column: 1 / -1;
+  padding: 14px;
+  background: var(--light-blue);
+  border-radius: 10px;
+  color: #56617d;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.transcript-original,
+.transcript-corrected {
+  grid-column: 1 / -1;
+  padding: 16px;
+  background: #f7f8fc;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  white-space: pre-wrap;
+}
+
+.transcript-corrected {
+  background: #f3f6ff;
+  border-color: #e4e9ff;
+}
+
+/* FOOTER */
+
+footer {
+  padding: 25px;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 12px;
+  text-align: center;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 600px) {
+  .topbar {
+    height: 65px;
+    padding: 0 5%;
+  }
+
+  .logo {
+    font-size: 19px;
+  }
+
+  .container {
+    width: 90%;
+    padding: 35px 0 50px;
+  }
+
+  .page-heading {
+    margin-bottom: 25px;
+  }
+
+  .page-heading h1 {
+    font-size: 30px;
+  }
+
+  .topic-card,
+  .practice-card {
+    padding: 22px;
+    border-radius: 16px;
+  }
+
+  .topic-card h2 {
+    margin-top: 20px;
+    font-size: 23px;
+  }
+
+  .section-heading h2 {
+    font-size: 17px;
+  }
+
+  .timer {
+    margin-top: 32px;
+    font-size: 57px;
+  }
+
+  .controls {
+    flex-direction: column;
+    align-items: stretch;
+    margin-bottom: 30px;
+  }
+
+  .controls button {
+    width: 100%;
+  }
+
+  .transcript-heading {
+    align-items: flex-start;
+  }
+
+  textarea {
+    min-height: 145px;
+  }
+
+  .analysis-details {
+    grid-template-columns: 1fr;
+  }
+
+  .analysis-details h2,
+  .analysis-details h3,
+  .analysis-details ul,
+  .analysis-note {
+    grid-column: 1;
+  }
+}
