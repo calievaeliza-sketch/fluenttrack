@@ -518,3 +518,172 @@ a {
     text-align: center;
   }
 }
+
+/* DAY STREAKS */
+
+.streak-panel {
+  overflow: hidden;
+}
+
+.streak-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 15px;
+  margin-bottom: 30px;
+}
+
+.streak-stat {
+  background: #f8f9fc;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 21px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.streak-current {
+  background: #fff8f1;
+  border-color: #f3e4d5;
+}
+
+.streak-icon {
+  font-size: 23px;
+  margin-bottom: 4px;
+}
+
+.streak-stat > span {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.streak-stat strong {
+  color: var(--navy);
+  font-size: 34px;
+  font-weight: 800;
+  letter-spacing: -1px;
+}
+
+.streak-stat small {
+  color: #9aa3af;
+  font-size: 11px;
+}
+
+.streak-current strong {
+  color: #c87942;
+}
+
+.streak-week {
+  border-top: 1px solid var(--border);
+  padding-top: 23px;
+}
+
+.streak-week h3 {
+  color: var(--navy);
+  font-size: 14px;
+  font-weight: 700;
+  margin-bottom: 20px;
+}
+
+.streak-calendar {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 12px;
+}
+
+.streak-day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 9px;
+}
+
+.streak-day-name {
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.streak-day-circle {
+  width: 43px;
+  height: 43px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #f0f2f6;
+  color: #a3acb8;
+  font-size: 17px;
+  font-weight: 700;
+  transition: 0.2s;
+}
+
+.streak-day.is-active .streak-day-circle {
+  background: #e5efe9;
+  color: var(--green);
+}
+
+.streak-day.is-today .streak-day-circle {
+  outline: 2px solid var(--blue);
+  outline-offset: 3px;
+}
+
+.streak-day-number {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.streak-message {
+  margin-top: 24px;
+  padding: 14px 16px;
+  background: var(--blue-light);
+  color: var(--navy);
+  border-radius: 10px;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+/* STREAK RESPONSIVE */
+
+@media (max-width: 600px) {
+  .streak-stats {
+    gap: 8px;
+  }
+
+  .streak-stat {
+    padding: 14px 10px;
+    gap: 7px;
+  }
+
+  .streak-icon {
+    font-size: 19px;
+  }
+
+  .streak-stat > span {
+    font-size: 10px;
+  }
+
+  .streak-stat strong {
+    font-size: 27px;
+  }
+
+  .streak-stat small {
+    font-size: 9px;
+  }
+
+  .streak-calendar {
+    gap: 5px;
+  }
+
+  .streak-day-circle {
+    width: 34px;
+    height: 34px;
+    font-size: 14px;
+  }
+
+  .streak-day-name,
+  .streak-day-number {
+    font-size: 10px;
+  }
+}
