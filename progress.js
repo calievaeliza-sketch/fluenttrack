@@ -10,6 +10,10 @@ const skillCategories = [
   { key: "examples", name: "Examples" }
 ];
 
+let allSessions = [];
+let currentGoal = null;
+let currentPeriod = "all";
+
 function setText(id, value) {
   const element = document.getElementById(id);
   if (element) element.textContent = value;
@@ -76,6 +80,85 @@ function getYesterdayKey() {
   yesterday.setDate(yesterday.getDate() - 1);
 
   return getDateKey(yesterday);
+}
+
+// ---------- DATE FILTER ----------
+
+function createDateFilter() {
+  if (document.getElementById("dateFilter")) return;
+
+  const filter = document.createElement("div");
+  filter.id = "dateFilter";
+  filter.className = "date-filter";
+
+  filter.innerHTML = `
+    <div class="date-filter-heading">
+      <span>Performance overview</span>
+      <small>Choose a time period</small>
+    </div>
+
+    <div class="date-filter-options">
+      <button type="button" data-period="7">7 days</button>
+      <button type="button" data-period="30">30 days</button>
+      <button type="button" data-period="all" class="selected">All time</button>
+    </div>
+  `;
+
+  const statsGrid = document.querySelector(".stats-grid");
+
+  if (statsGrid) {
+    statsGrid.parentNode.insertBefore(filter, statsGrid);
+  }
+
+  filter.querySelectorAll("button").forEach(button => {
+    button.addEventListener("click", () => {
+      currentPeriod = button.dataset.period;
+
+      filter.querySelectorAll("button").forEach(item => {
+        item.classList.toggle(
+          "selected",
+          item.dataset.period === currentPeriod
+        );
+      });
+
+      renderFilteredProgress();
+    });
+  });
+}
+
+function getFilteredSessions(sessions) {
+  if (currentPeriod === "all") return sessions;
+
+  const days = Number(currentPeriod);
+
+  const startDate = new Date();
+  startDate.setHours(0, 0, 0, 0);
+  startDate.setDate(startDate.getDate() - (days - 1));
+
+  return sessions.filter(session => {
+    const date = new Date(session.created_at);
+    return date >= startDate && date <= new Date();
+  });
+}
+
+function renderFilteredProgress() {
+  const filteredSessions = getFilteredSessions(allSessions);
+
+  updateOverview(filteredSessions, currentGoal);
+  renderScoreChart(filteredSessions);
+  renderSkills(filteredSessions);
+  renderActivity(filteredSessions);
+
+  const periodNames = {
+    "7": "last 7 days",
+    "30": "last 30 days",
+    all: "all time"
+  };
+
+  setText(
+    "chartMessage",
+    `Showing performance for ${periodNames[currentPeriod]}.`
+  );
 }
 
 // ---------- STREAK SECTION ----------
@@ -151,7 +234,6 @@ function calculateStreaks(sessions) {
   let longestStreak = 0;
   let runningStreak = 0;
 
-  // Calculate longest streak.
   for (let i = 0; i < activeDates.length; i++) {
     if (i === 0) {
       runningStreak = 1;
@@ -171,7 +253,6 @@ function calculateStreaks(sessions) {
     longestStreak = Math.max(longestStreak, runningStreak);
   }
 
-  // Current streak is active if the latest session was today or yesterday.
   const lastActiveDate = activeDates[activeDates.length - 1];
 
   if (lastActiveDate === todayKey || lastActiveDate === yesterdayKey) {
@@ -564,10 +645,7 @@ function renderActivity(sessions) {
 // ---------- ERRORS ----------
 
 function showError(message) {
-  const containers = [
-    "skillsList",
-    "activityList"
-  ];
+  const containers = ["skillsList", "activityList"];
 
   containers.forEach(id => {
     const element = document.getElementById(id);
@@ -582,13 +660,7 @@ function showError(message) {
   });
 
   setText("chartMessage", message);
-
-  const streakSection = document.getElementById("streakSection");
-
-  if (streakSection) {
-    const messageElement = document.getElementById("streakMessage");
-    if (messageElement) messageElement.textContent = message;
-  }
+  setText("streakMessage", message);
 }
 
 // ---------- LOAD PROGRESS ----------
@@ -637,14 +709,15 @@ async function loadProgress() {
     if (sessionsResult.error) throw sessionsResult.error;
     if (goalResult.error) throw goalResult.error;
 
-    const sessions = sessionsResult.data || [];
-    const goal = goalResult.data || null;
+    allSessions = sessionsResult.data || [];
+    currentGoal = goalResult.data || null;
 
-    updateOverview(sessions, goal);
-    renderScoreChart(sessions);
-    renderSkills(sessions);
-    renderActivity(sessions);
-    renderStreaks(sessions);
+    createDateFilter();
+
+    renderFilteredProgress();
+
+    // Streaks always use the complete history.
+    renderStreaks(allSessions);
 
   } catch (error) {
     console.error("Progress loading error:", error);
