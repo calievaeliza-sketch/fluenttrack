@@ -1,4 +1,3 @@
-
 const client = window.supabaseClient;
 
 const AI_URL = "https://fluenttrack-ai.calievaeliza.workers.dev/";
@@ -27,16 +26,19 @@ let isRecording = false;
 let sessionSaved = false;
 let isAnalyzing = false;
 
+// ANALYZE BUTTON
+
 let analyzeBtn = document.getElementById("analyzeBtn");
 
 if (!analyzeBtn) {
   analyzeBtn = document.createElement("button");
+
   analyzeBtn.id = "analyzeBtn";
-  analyzeBtn.className = "primary-btn";
+  analyzeBtn.className = "analyze-btn";
   analyzeBtn.textContent = "Analyze my answer";
   analyzeBtn.disabled = true;
 
-  stopBtn.parentElement.appendChild(analyzeBtn);
+  transcript.parentElement.appendChild(analyzeBtn);
 }
 
 // TIMER
@@ -61,6 +63,7 @@ function startTimer() {
 
       updateTimer();
       stopRecording();
+
       return;
     }
 
@@ -75,9 +78,18 @@ function startTimer() {
 
 function countWords() {
   const text = transcript.value.trim();
-  const words = text ? text.split(/\s+/).length : 0;
+
+  const words = text
+    ? text.split(/\s+/).length
+    : 0;
 
   wordCount.textContent = words + " words";
+
+  analyzeBtn.disabled =
+    !text ||
+    isRecording ||
+    isAnalyzing ||
+    sessionSaved;
 }
 
 transcript.addEventListener("input", countWords);
@@ -92,6 +104,7 @@ function startSpeechRecognition() {
   if (!SpeechRecognition) {
     result.textContent =
       "Speech recognition is unavailable. You can type your answer manually.";
+
     return;
   }
 
@@ -123,13 +136,19 @@ function startSpeechRecognition() {
   };
 
   recognition.onerror = (event) => {
-    console.error("Speech recognition error:", event.error);
+    console.error(
+      "Speech recognition error:",
+      event.error
+    );
   };
 
   try {
     recognition.start();
   } catch (error) {
-    console.error("Recognition start error:", error);
+    console.error(
+      "Recognition start error:",
+      error
+    );
   }
 }
 
@@ -140,7 +159,9 @@ async function startRecording() {
 
   try {
     if (!navigator.mediaDevices?.getUserMedia) {
-      throw new Error("Microphone access requires HTTPS or localhost.");
+      throw new Error(
+        "Microphone access requires HTTPS or localhost."
+      );
     }
 
     audioStream = await navigator.mediaDevices.getUserMedia({
@@ -148,10 +169,13 @@ async function startRecording() {
     });
 
     if (!window.MediaRecorder) {
-      throw new Error("Audio recording is not supported in this browser.");
+      throw new Error(
+        "Audio recording is not supported in this browser."
+      );
     }
 
     mediaRecorder = new MediaRecorder(audioStream);
+
     mediaRecorder.start();
 
     transcript.value = "";
@@ -163,8 +187,12 @@ async function startRecording() {
     sessionSaved = false;
     isRecording = true;
 
-    const oldAnalysis = document.getElementById("analysisDetails");
-    if (oldAnalysis) oldAnalysis.remove();
+    const oldAnalysis =
+      document.getElementById("analysisDetails");
+
+    if (oldAnalysis) {
+      oldAnalysis.remove();
+    }
 
     startBtn.disabled = true;
     stopBtn.disabled = false;
@@ -173,11 +201,15 @@ async function startRecording() {
 
     analyzeBtn.textContent = "Analyze my answer";
 
-    if (status) status.textContent = "Recording";
+    if (status) {
+      status.textContent = "Recording";
+    }
 
-    result.textContent = "Recording started. Speak clearly and express your ideas.";
+    result.textContent =
+      "Recording started. Speak clearly and express your ideas.";
 
     updateTimer();
+
     startSpeechRecognition();
     startTimer();
 
@@ -185,12 +217,22 @@ async function startRecording() {
     console.error("Recording error:", error);
 
     result.textContent =
-      error.message || "Microphone access unavailable. Check browser permissions.";
+      error.message ||
+      "Microphone access unavailable. Check browser permissions.";
 
     if (audioStream) {
-      audioStream.getTracks().forEach(track => track.stop());
+      audioStream.getTracks().forEach(track => {
+        track.stop();
+      });
+
       audioStream = null;
     }
+
+    startBtn.disabled = false;
+    stopBtn.disabled = true;
+    resetBtn.disabled = false;
+
+    countWords();
   }
 }
 
@@ -207,22 +249,34 @@ function stopRecording() {
     try {
       recognition.stop();
     } catch (error) {
-      console.error("Recognition stop error:", error);
+      console.error(
+        "Recognition stop error:",
+        error
+      );
     }
 
     recognition = null;
   }
 
-  if (mediaRecorder && mediaRecorder.state !== "inactive") {
+  if (
+    mediaRecorder &&
+    mediaRecorder.state !== "inactive"
+  ) {
     try {
       mediaRecorder.stop();
     } catch (error) {
-      console.error("Recorder stop error:", error);
+      console.error(
+        "Recorder stop error:",
+        error
+      );
     }
   }
 
   if (audioStream) {
-    audioStream.getTracks().forEach(track => track.stop());
+    audioStream.getTracks().forEach(track => {
+      track.stop();
+    });
+
     audioStream = null;
   }
 
@@ -230,9 +284,9 @@ function stopRecording() {
   stopBtn.disabled = true;
   resetBtn.disabled = false;
 
-  analyzeBtn.disabled = !transcript.value.trim();
-
-  if (status) status.textContent = "Completed";
+  if (status) {
+    status.textContent = "Completed";
+  }
 
   result.textContent =
     transcript.value.trim()
@@ -248,7 +302,9 @@ async function saveSpeakingSession(session) {
   if (sessionSaved) return true;
 
   if (!client) {
-    result.textContent = "Supabase connection is unavailable.";
+    result.textContent =
+      "Supabase connection is unavailable.";
+
     return false;
   }
 
@@ -258,7 +314,10 @@ async function saveSpeakingSession(session) {
   } = await client.auth.getUser();
 
   if (userError || !userData?.user) {
-    console.error("Authentication error:", userError);
+    console.error(
+      "Authentication error:",
+      userError
+    );
 
     result.textContent =
       "Please log in before saving your session.";
@@ -274,10 +333,14 @@ async function saveSpeakingSession(session) {
     });
 
   if (error) {
-    console.error("Saving failed:", error);
+    console.error(
+      "Saving failed:",
+      error
+    );
 
     result.textContent =
-      "Analysis completed, but saving failed: " + error.message;
+      "Analysis completed, but saving failed: " +
+      error.message;
 
     return false;
   }
@@ -295,7 +358,9 @@ function addText(parent, tag, content, className = "") {
   const element = document.createElement(tag);
 
   element.textContent =
-    content === null || content === undefined || content === ""
+    content === null ||
+    content === undefined ||
+    content === ""
       ? "No feedback provided."
       : String(content);
 
@@ -313,8 +378,12 @@ function addText(parent, tag, content, className = "") {
 function addList(parent, title, items) {
   addText(parent, "h3", title);
 
-  if (!Array.isArray(items) || items.length === 0) {
+  if (
+    !Array.isArray(items) ||
+    items.length === 0
+  ) {
     addText(parent, "p", "No suggestions available.");
+
     return;
   }
 
@@ -322,7 +391,9 @@ function addList(parent, title, items) {
 
   items.forEach(item => {
     const li = document.createElement("li");
+
     li.textContent = String(item);
+
     list.appendChild(li);
   });
 
@@ -331,9 +402,18 @@ function addList(parent, title, items) {
 
 // AI ANALYSIS DISPLAY
 
-function displayAIAnalysis(feedback, originalText, words, speed) {
-  const oldAnalysis = document.getElementById("analysisDetails");
-  if (oldAnalysis) oldAnalysis.remove();
+function displayAIAnalysis(
+  feedback,
+  originalText,
+  words,
+  speed
+) {
+  const oldAnalysis =
+    document.getElementById("analysisDetails");
+
+  if (oldAnalysis) {
+    oldAnalysis.remove();
+  }
 
   const analysis = document.createElement("div");
 
@@ -343,16 +423,24 @@ function displayAIAnalysis(feedback, originalText, words, speed) {
   // OVERALL RESULT
 
   const scoreCard = document.createElement("div");
+
   scoreCard.className = "overall-score-card";
 
-  addText(scoreCard, "p", "YOUR OVERALL RESULT", "score-label");
+  addText(
+    scoreCard,
+    "p",
+    "YOUR OVERALL RESULT",
+    "score-label"
+  );
 
   const score = Number(feedback.overall_score);
 
   addText(
     scoreCard,
     "div",
-    Number.isFinite(score) ? score + "/100" : "N/A",
+    Number.isFinite(score)
+      ? score + "/100"
+      : "N/A",
     "overall-score"
   );
 
@@ -368,19 +456,31 @@ function displayAIAnalysis(feedback, originalText, words, speed) {
   // STATISTICS
 
   const statsCard = document.createElement("div");
+
   statsCard.className = "analysis-stat-card";
 
-  addText(statsCard, "h3", "Speaking statistics");
+  addText(
+    statsCard,
+    "h3",
+    "Speaking statistics"
+  );
 
   const statsGrid = document.createElement("div");
+
   statsGrid.className = "stats-grid";
 
   [
     ["Words", words],
     ["Speaking time", elapsedSeconds + " sec"],
-    ["Speaking speed", speed === null ? "N/A" : speed + " WPM"]
+    [
+      "Speaking speed",
+      speed === null
+        ? "N/A"
+        : speed + " WPM"
+    ]
   ].forEach(([label, value]) => {
     const item = document.createElement("div");
+
     item.className = "stat-item";
 
     addText(item, "span", label);
@@ -390,13 +490,19 @@ function displayAIAnalysis(feedback, originalText, words, speed) {
   });
 
   statsCard.appendChild(statsGrid);
+
   analysis.appendChild(statsCard);
 
   // CATEGORY SCORES
 
-  addText(analysis, "h3", "Your performance");
+  addText(
+    analysis,
+    "h3",
+    "Your performance"
+  );
 
   const categoryGrid = document.createElement("div");
+
   categoryGrid.className = "category-grid";
 
   const sections = [
@@ -412,6 +518,7 @@ function displayAIAnalysis(feedback, originalText, words, speed) {
     if (!section) return;
 
     const card = document.createElement("div");
+
     card.className = "category-card";
 
     addText(card, "h4", title);
@@ -427,7 +534,12 @@ function displayAIAnalysis(feedback, originalText, words, speed) {
       "category-score"
     );
 
-    addText(card, "p", section.feedback, "category-feedback");
+    addText(
+      card,
+      "p",
+      section.feedback,
+      "category-feedback"
+    );
 
     categoryGrid.appendChild(card);
   });
@@ -437,19 +549,36 @@ function displayAIAnalysis(feedback, originalText, words, speed) {
   // ORIGINAL ANSWER
 
   const originalCard = document.createElement("div");
+
   originalCard.className = "analysis-content-card";
 
-  addText(originalCard, "h3", "Your original answer");
-  addText(originalCard, "p", originalText, "analysis-text");
+  addText(
+    originalCard,
+    "h3",
+    "Your original answer"
+  );
+
+  addText(
+    originalCard,
+    "p",
+    originalText,
+    "analysis-text"
+  );
 
   analysis.appendChild(originalCard);
 
   // CORRECTED ANSWER
 
   const correctedCard = document.createElement("div");
-  correctedCard.className = "analysis-content-card corrected-card";
 
-  addText(correctedCard, "h3", "Corrected transcript");
+  correctedCard.className =
+    "analysis-content-card corrected-card";
+
+  addText(
+    correctedCard,
+    "h3",
+    "Corrected transcript"
+  );
 
   addText(
     correctedCard,
@@ -469,17 +598,37 @@ function displayAIAnalysis(feedback, originalText, words, speed) {
     feedback.grammar.corrections.length
   ) {
     const card = document.createElement("div");
+
     card.className = "analysis-content-card";
 
-    addText(card, "h3", "Grammar corrections");
+    addText(
+      card,
+      "h3",
+      "Grammar corrections"
+    );
 
     feedback.grammar.corrections.forEach(correction => {
       const item = document.createElement("div");
+
       item.className = "correction-item";
 
-      addText(item, "p", "Original: " + correction.original);
-      addText(item, "p", "Corrected: " + correction.corrected);
-      addText(item, "p", "Explanation: " + correction.explanation);
+      addText(
+        item,
+        "p",
+        "Original: " + correction.original
+      );
+
+      addText(
+        item,
+        "p",
+        "Corrected: " + correction.corrected
+      );
+
+      addText(
+        item,
+        "p",
+        "Explanation: " + correction.explanation
+      );
 
       card.appendChild(item);
     });
@@ -491,10 +640,20 @@ function displayAIAnalysis(feedback, originalText, words, speed) {
 
   if (feedback.vocabulary) {
     const card = document.createElement("div");
+
     card.className = "analysis-content-card";
 
-    addText(card, "h3", "Vocabulary improvements");
-    addText(card, "p", feedback.vocabulary.feedback);
+    addText(
+      card,
+      "h3",
+      "Vocabulary improvements"
+    );
+
+    addText(
+      card,
+      "p",
+      feedback.vocabulary.feedback
+    );
 
     addList(
       card,
@@ -509,12 +668,26 @@ function displayAIAnalysis(feedback, originalText, words, speed) {
 
   if (feedback.arguments) {
     const card = document.createElement("div");
+
     card.className = "analysis-content-card";
 
-    addText(card, "h3", "Improve your arguments");
-    addText(card, "p", feedback.arguments.feedback);
+    addText(
+      card,
+      "h3",
+      "Improve your arguments"
+    );
 
-    addList(card, "Suggestions", feedback.arguments.improvements);
+    addText(
+      card,
+      "p",
+      feedback.arguments.feedback
+    );
+
+    addList(
+      card,
+      "Suggestions",
+      feedback.arguments.improvements
+    );
 
     analysis.appendChild(card);
   }
@@ -522,9 +695,14 @@ function displayAIAnalysis(feedback, originalText, words, speed) {
   // STRONGER ARGUMENTS
 
   const strongerCard = document.createElement("div");
+
   strongerCard.className = "analysis-content-card";
 
-  addText(strongerCard, "h3", "Stronger arguments");
+  addText(
+    strongerCard,
+    "h3",
+    "Stronger arguments"
+  );
 
   addList(
     strongerCard,
@@ -537,9 +715,15 @@ function displayAIAnalysis(feedback, originalText, words, speed) {
   // IMPROVED ANSWER
 
   const improvedCard = document.createElement("div");
-  improvedCard.className = "analysis-content-card corrected-card";
 
-  addText(improvedCard, "h3", "Improved answer");
+  improvedCard.className =
+    "analysis-content-card corrected-card";
+
+  addText(
+    improvedCard,
+    "h3",
+    "Improved answer"
+  );
 
   addText(
     improvedCard,
@@ -553,10 +737,20 @@ function displayAIAnalysis(feedback, originalText, words, speed) {
   // NEXT STEPS
 
   const nextCard = document.createElement("div");
+
   nextCard.className = "analysis-content-card";
 
-  addText(nextCard, "h3", "Your next steps");
-  addList(nextCard, "Focus on", feedback.next_steps);
+  addText(
+    nextCard,
+    "h3",
+    "Your next steps"
+  );
+
+  addList(
+    nextCard,
+    "Focus on",
+    feedback.next_steps
+  );
 
   analysis.appendChild(nextCard);
 
@@ -575,34 +769,49 @@ function displayAIAnalysis(feedback, originalText, words, speed) {
 // AI ANALYSIS
 
 async function analyzeAnswer() {
-  if (sessionSaved || isAnalyzing || isRecording) return;
+  if (
+    sessionSaved ||
+    isAnalyzing ||
+    isRecording
+  ) {
+    return;
+  }
 
   const originalText = transcript.value.trim();
 
   if (!originalText) {
-    result.textContent = "Please record or type an answer first.";
+    result.textContent =
+      "Please record or type an answer first.";
+
     return;
   }
 
   isAnalyzing = true;
 
   analyzeBtn.disabled = true;
+  resetBtn.disabled = true;
+
   analyzeBtn.textContent = "AI is analyzing...";
 
   try {
     const words = originalText.split(/\s+/).length;
 
     const speed = elapsedSeconds > 0
-      ? Math.round(words / (elapsedSeconds / 60))
+      ? Math.round(
+          words / (elapsedSeconds / 60)
+        )
       : null;
 
-    result.textContent = "Sending your answer to FluentTrack AI...";
+    result.textContent =
+      "Sending your answer to FluentTrack AI...";
 
     const response = await fetch(AI_URL, {
       method: "POST",
+
       headers: {
         "Content-Type": "application/json"
       },
+
       body: JSON.stringify({
         transcript: originalText,
         topic: TOPIC,
@@ -615,24 +824,39 @@ async function analyzeAnswer() {
     try {
       data = await response.json();
     } catch {
-      throw new Error("The AI server returned an invalid response.");
+      throw new Error(
+        "The AI server returned an invalid response."
+      );
     }
 
-    if (!response.ok || !data.success || !data.feedback) {
-      throw new Error(data.error || "AI analysis failed.");
+    if (
+      !response.ok ||
+      !data.success ||
+      !data.feedback
+    ) {
+      throw new Error(
+        data.error || "AI analysis failed."
+      );
     }
 
     const feedback = data.feedback;
 
-    displayAIAnalysis(feedback, originalText, words, speed);
+    displayAIAnalysis(
+      feedback,
+      originalText,
+      words,
+      speed
+    );
 
-    result.textContent = "AI analysis completed. Saving your session...";
+    result.textContent =
+      "AI analysis completed. Saving your session...";
 
     const saved = await saveSpeakingSession({
       topic: TOPIC,
       transcript: originalText,
       duration_seconds: elapsedSeconds,
       score: Number(feedback.overall_score) || 0,
+
       feedback: {
         ...feedback,
         word_count: words,
@@ -645,26 +869,37 @@ async function analyzeAnswer() {
         "AI analysis completed. Session saved successfully!";
 
       analyzeBtn.textContent = "Session saved";
+
     } else {
-      analyzeBtn.textContent = "Try saving again";
+      analyzeBtn.textContent = "Try again";
     }
 
   } catch (error) {
-    console.error("AI analysis error:", error);
+    console.error(
+      "AI analysis error:",
+      error
+    );
 
-    result.textContent = "Error: " + error.message;
+    result.textContent =
+      "Error: " + error.message;
 
-    analyzeBtn.textContent = "Analyze my answer";
+    analyzeBtn.textContent =
+      "Analyze my answer";
 
   } finally {
     isAnalyzing = false;
-    analyzeBtn.disabled = sessionSaved;
+
+    resetBtn.disabled = false;
+
+    countWords();
   }
 }
 
 // RESET SESSION
 
 function resetSession() {
+  if (isAnalyzing) return;
+
   if (isRecording) {
     stopRecording();
   }
@@ -682,27 +917,51 @@ function resetSession() {
   countWords();
   updateTimer();
 
-  result.textContent = "Ready for your next speaking session.";
+  result.textContent =
+    "Ready for your next speaking session.";
 
-  const oldAnalysis = document.getElementById("analysisDetails");
-  if (oldAnalysis) oldAnalysis.remove();
+  const oldAnalysis =
+    document.getElementById("analysisDetails");
+
+  if (oldAnalysis) {
+    oldAnalysis.remove();
+  }
 
   startBtn.disabled = false;
   stopBtn.disabled = true;
   resetBtn.disabled = false;
 
   analyzeBtn.disabled = true;
-  analyzeBtn.textContent = "Analyze my answer";
 
-  if (status) status.textContent = "Ready";
+  analyzeBtn.textContent =
+    "Analyze my answer";
+
+  if (status) {
+    status.textContent = "Ready";
+  }
 }
 
 // EVENT LISTENERS
 
-startBtn.addEventListener("click", startRecording);
-stopBtn.addEventListener("click", stopRecording);
-resetBtn.addEventListener("click", resetSession);
-analyzeBtn.addEventListener("click", analyzeAnswer);
+startBtn.addEventListener(
+  "click",
+  startRecording
+);
+
+stopBtn.addEventListener(
+  "click",
+  stopRecording
+);
+
+resetBtn.addEventListener(
+  "click",
+  resetSession
+);
+
+analyzeBtn.addEventListener(
+  "click",
+  analyzeAnswer
+);
 
 // INITIAL STATE
 
