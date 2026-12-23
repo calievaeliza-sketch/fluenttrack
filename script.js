@@ -9,7 +9,6 @@ function translatePage() {
   document.documentElement.lang = currentLanguage;
 
   document.querySelectorAll("[data-en][data-ru]").forEach(element => {
-    // Allows intentional <em> and <br> formatting in our own HTML translations.
     element.innerHTML = element.dataset[currentLanguage];
   });
 
@@ -33,12 +32,21 @@ function setText(id, value) {
   if (element) element.textContent = value;
 }
 
+function getAIScore(session) {
+  const score = session.feedback?.overall_score;
+
+  if (score === null || score === undefined || score === "") {
+    return null;
+  }
+
+  const number = Number(score);
+  return Number.isFinite(number) ? number : null;
+}
+
 function formatDate(dateString) {
   if (!dateString) return "";
 
-  const date = new Date(dateString);
-
-  return date.toLocaleDateString(
+  return new Date(dateString).toLocaleDateString(
     currentLanguage === "ru" ? "ru-RU" : "en-US",
     {
       day: "numeric",
@@ -56,7 +64,11 @@ function updateLevelDisplay() {
 
   const currentLevel = userGoal?.current_level;
 
-  if (!currentLevel || currentLevel === "unknown" || currentLevel === "Not assessed") {
+  if (
+    !currentLevel ||
+    currentLevel === "unknown" ||
+    currentLevel === "Not assessed"
+  ) {
     level.textContent = "—";
     foot.textContent = currentLanguage === "ru"
       ? "Пока не определён"
@@ -65,7 +77,6 @@ function updateLevelDisplay() {
   }
 
   level.textContent = currentLevel;
-
   foot.textContent = currentLanguage === "ru"
     ? "Результат диагностики"
     : "Diagnostic result";
@@ -73,7 +84,6 @@ function updateLevelDisplay() {
 
 function renderRecentSessions(sessions) {
   const container = document.getElementById("recentSessions");
-
   if (!container) return;
 
   container.innerHTML = "";
@@ -83,7 +93,7 @@ function renderRecentSessions(sessions) {
     empty.className = "empty-state";
 
     const symbol = document.createElement("span");
-    symbol.textContent = "❧";
+    symbol.textContent = "↗";
 
     const message = document.createElement("p");
     message.textContent = currentLanguage === "ru"
@@ -123,9 +133,8 @@ function renderRecentSessions(sessions) {
     const score = document.createElement("strong");
     score.className = "recent-score";
 
-    score.textContent = session.score !== null && session.score !== undefined
-      ? `${Math.round(Number(session.score))}%`
-      : "—";
+    const aiScore = getAIScore(session);
+    score.textContent = aiScore === null ? "—" : `${Math.round(aiScore)}%`;
 
     item.append(details, score);
     container.appendChild(item);
@@ -141,16 +150,12 @@ function updateStatistics(sessions) {
 
   const minutes = Math.round(totalSeconds / 60);
 
-  const scoredSessions = sessions.filter(session =>
-    session.score !== null &&
-    session.score !== undefined &&
-    !Number.isNaN(Number(session.score))
-  );
+  const scores = sessions
+    .map(getAIScore)
+    .filter(score => score !== null);
 
-  const average = scoredSessions.length
-    ? scoredSessions.reduce((sum, session) => {
-        return sum + Number(session.score);
-      }, 0) / scoredSessions.length
+  const average = scores.length
+    ? scores.reduce((sum, score) => sum + score, 0) / scores.length
     : null;
 
   setText("sessionsCount", totalSessions);
@@ -220,7 +225,6 @@ async function loadDashboard() {
 
     const userId = session.user.id;
 
-    // Load user's learning goal and diagnostic level.
     const { data: goalData, error: goalError } = await client
       .from("user_goals")
       .select("goal, current_level, target_level, daily_minutes")
@@ -232,10 +236,9 @@ async function loadDashboard() {
     userGoal = goalData || null;
     updateLevelDisplay();
 
-    // Load speaking sessions.
     const { data, error } = await client
       .from("speaking_sessions")
-      .select("id, topic, duration_seconds, score, created_at")
+      .select("id, topic, duration_seconds, score, feedback, created_at")
       .eq("user_id", userId)
       .order("created_at", { ascending: false });
 
