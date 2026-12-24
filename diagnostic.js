@@ -96,6 +96,10 @@ function formatTime(seconds) {
   );
 }
 
+// ============================================
+// SUPABASE
+// ============================================
+
 async function connectSupabase() {
   for (let i = 0; i < 50; i++) {
     if (window.supabaseClient?.auth) {
@@ -117,7 +121,9 @@ async function initialize() {
     const { data, error } =
       await client.auth.getUser();
 
-    if (error || !data?.user) {
+    if (error) throw error;
+
+    if (!data?.user) {
       window.location.href = "auth.html";
       return;
     }
@@ -161,17 +167,16 @@ async function initialize() {
   }
 }
 
-// ----------------------------------------
+// ============================================
 // INTRO
-// ----------------------------------------
+// ============================================
 
 function prepareIntro() {
   const intro = $("intro");
 
   if (!intro) return;
 
-  const oldInfo = $("diagnosticSpeakingInfo");
-  oldInfo?.remove();
+  $("diagnosticSpeakingInfo")?.remove();
 
   const info = document.createElement("div");
   info.id = "diagnosticSpeakingInfo";
@@ -196,9 +201,9 @@ function prepareIntro() {
   $("beginBtn")?.before(info);
 }
 
-// ----------------------------------------
+// ============================================
 // TASK INTERFACE
-// ----------------------------------------
+// ============================================
 
 function renderTask() {
   const section = $("speakingSection");
@@ -210,9 +215,8 @@ function renderTask() {
   }
 
   const task = TASKS[taskIndex];
-  const existing = $("diagnosticTaskContent");
 
-  existing?.remove();
+  $("diagnosticTaskContent")?.remove();
 
   const content = document.createElement("div");
   content.id = "diagnosticTaskContent";
@@ -250,12 +254,7 @@ function renderTask() {
   section.prepend(content);
 
   setText("recordingTime", "00:00");
-
-  setText(
-    "recordingStatus",
-    "Ready to record"
-  );
-
+  setText("recordingStatus", "Ready to record");
   setText("speakingError", "");
 
   show("startSpeakingBtn");
@@ -311,9 +310,9 @@ async function beginDiagnostic() {
   });
 }
 
-// ----------------------------------------
+// ============================================
 // AUDIO RECORDING
-// ----------------------------------------
+// ============================================
 
 function getMimeType() {
   const formats = [
@@ -518,9 +517,9 @@ function showAudioPreview(blob) {
   area.appendChild(audio);
 }
 
-// ----------------------------------------
+// ============================================
 // TASK NAVIGATION
-// ----------------------------------------
+// ============================================
 
 function nextTask() {
   if (!recordings[taskIndex]) {
@@ -547,9 +546,9 @@ function nextTask() {
   submitDiagnostic();
 }
 
-// ----------------------------------------
+// ============================================
 // AI RESPONSE VALIDATION
-// ----------------------------------------
+// ============================================
 
 function normalizeScore(value) {
   if (
@@ -570,7 +569,8 @@ function normalizeScore(value) {
     return null;
   }
 
-  return number;
+  // Supabase score columns use int4.
+  return Math.round(number);
 }
 
 function validateResult(result) {
@@ -619,6 +619,19 @@ function validateResult(result) {
     criteria.pronunciation.score = null;
   }
 
+  // These two fields are NOT NULL in Supabase.
+  if (criteria.grammar.score === null) {
+    throw new Error(
+      "The AI did not return a valid grammar score. Please try the diagnostic again."
+    );
+  }
+
+  if (criteria.vocabulary.score === null) {
+    throw new Error(
+      "The AI did not return a valid vocabulary score. Please try the diagnostic again."
+    );
+  }
+
   const available = CRITERIA.filter(
     criterion =>
       criteria[criterion.key].score !== null
@@ -656,22 +669,27 @@ function validateResult(result) {
     overall: Math.round(overall),
     criteria,
     verified,
+
     transcripts:
       Array.isArray(result.transcripts)
         ? result.transcripts
         : [],
+
     strengths:
       Array.isArray(result.strengths)
         ? result.strengths
         : [],
+
     improvements:
       Array.isArray(result.improvements)
         ? result.improvements
         : [],
+
     recommendations:
       Array.isArray(result.recommendations)
         ? result.recommendations
         : [],
+
     feedback:
       typeof result.feedback === "string"
         ? result.feedback
@@ -679,9 +697,9 @@ function validateResult(result) {
   };
 }
 
-// ----------------------------------------
+// ============================================
 // SEND REAL AUDIO
-// ----------------------------------------
+// ============================================
 
 async function analyseAudio() {
   const formData = new FormData();
@@ -753,15 +771,38 @@ async function analyseAudio() {
   }
 }
 
-// ----------------------------------------
+// ============================================
 // SAVE DIAGNOSTIC
-// ----------------------------------------
+// ============================================
 
 async function saveResult(result) {
-  // Save both verified and provisional diagnostics.
-  // Provisional results remain explicitly marked as unverified.
+  if (!currentUser?.id) {
+    throw new Error(
+      "User session is missing. Please sign in again."
+    );
+  }
 
   const scores = result.criteria;
+
+  // Final validation before sending data to Supabase.
+  const requiredScores = [
+    ["overall_score", result.overall],
+    ["grammar_score", scores.grammar.score],
+    ["vocabulary_score", scores.vocabulary.score],
+    ["speaking_score", result.overall]
+  ];
+
+  for (const [field, value] of requiredScores) {
+    if (
+      value === null ||
+      value === undefined ||
+      !Number.isInteger(value)
+    ) {
+      throw new Error(
+        `Cannot save diagnostic: ${field} must be a valid integer.`
+      );
+    }
+  }
 
   const payload = {
     user_id: currentUser.id,
@@ -782,11 +823,14 @@ async function saveResult(result) {
     answers: {
       type: "speaking_only",
       verified: result.verified,
+
       verification_status: result.verified
         ? "verified"
         : "provisional",
+
       pronunciation_evaluated:
         scores.pronunciation.score !== null,
+
       criteria: result.criteria,
       task_count: TASKS.length
     },
@@ -795,6 +839,11 @@ async function saveResult(result) {
       result.recommendations
   };
 
+  console.log(
+    "Diagnostic payload:",
+    payload
+  );
+
   const { data, error } = await client
     .from("diagnostic_results")
     .insert(payload)
@@ -802,6 +851,11 @@ async function saveResult(result) {
     .single();
 
   if (error) {
+    console.error(
+      "SUPABASE INSERT ERROR:",
+      error
+    );
+
     throw new Error(
       "Diagnostic save failed: " +
       error.message
@@ -817,16 +871,16 @@ async function saveResult(result) {
   diagnosticSaved = true;
 
   console.log(
-    "Diagnostic saved:",
+    "Diagnostic saved successfully:",
     data
   );
 
   return data;
 }
 
-// ----------------------------------------
+// ============================================
 // RESULTS INTERFACE
-// ----------------------------------------
+// ============================================
 
 function createResultRow(label, score, feedback) {
   const row = document.createElement("div");
@@ -849,6 +903,7 @@ function createResultRow(label, score, feedback) {
   name.textContent = label;
 
   const value = document.createElement("span");
+
   value.textContent =
     score === null
       ? "Not assessed"
@@ -941,6 +996,7 @@ function displayResults(result) {
   `;
 
   const eyebrow = document.createElement("div");
+
   eyebrow.textContent =
     "YOUR SPEAKING DIAGNOSTIC";
 
@@ -951,6 +1007,7 @@ function displayResults(result) {
   `;
 
   const level = document.createElement("h1");
+
   level.textContent = result.level;
 
   level.style.cssText = `
@@ -986,6 +1043,7 @@ function displayResults(result) {
 
   if (result.feedback) {
     const feedback = document.createElement("p");
+
     feedback.textContent = result.feedback;
     feedback.style.lineHeight = "1.7";
 
@@ -993,6 +1051,7 @@ function displayResults(result) {
   }
 
   const criteriaTitle = document.createElement("h2");
+
   criteriaTitle.textContent = "Speaking breakdown";
   criteriaTitle.style.marginTop = "28px";
 
@@ -1026,8 +1085,13 @@ function displayResults(result) {
     result.recommendations
   );
 
-  if (strengths) card.appendChild(strengths);
-  if (improvements) card.appendChild(improvements);
+  if (strengths) {
+    card.appendChild(strengths);
+  }
+
+  if (improvements) {
+    card.appendChild(improvements);
+  }
 
   if (recommendations) {
     card.appendChild(recommendations);
@@ -1037,6 +1101,7 @@ function displayResults(result) {
     const button = document.createElement("a");
 
     button.href = "learning-path.html";
+
     button.textContent = result.verified
       ? "Create my learning path →"
       : "Create my learning path (preliminary) →";
@@ -1054,6 +1119,7 @@ function displayResults(result) {
     `;
 
     card.appendChild(button);
+
   } else {
     const notice = document.createElement("p");
 
@@ -1079,9 +1145,9 @@ function displayResults(result) {
   });
 }
 
-// ----------------------------------------
+// ============================================
 // SUBMISSION
-// ----------------------------------------
+// ============================================
 
 async function submitDiagnostic() {
   if (submitting) return;
@@ -1108,9 +1174,11 @@ async function submitDiagnostic() {
   show("loadingSection");
 
   try {
+    diagnosticSaved = false;
+
     const result = await analyseAudio();
 
-    // Save provisional results too.
+    // Save both verified and provisional results.
     await saveResult(result);
 
     displayResults(result);
@@ -1141,9 +1209,9 @@ async function submitDiagnostic() {
   }
 }
 
-// ----------------------------------------
+// ============================================
 // INITIALIZATION
-// ----------------------------------------
+// ============================================
 
 function startApp() {
   const required = [
@@ -1170,6 +1238,7 @@ function startApp() {
     const notice = document.createElement("p");
 
     notice.style.color = "#dc2626";
+
     notice.textContent =
       "Diagnostic HTML is missing: " +
       missing.join(", ");
