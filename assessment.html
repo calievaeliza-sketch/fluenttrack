@@ -3,11 +3,87 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#f7f8fa">
 
   <title>Speaking Assessment | FluentTrack</title>
 
-  <link rel="stylesheet" href="assessment.css?v=5">
+  <link rel="stylesheet" href="assessment.css?v=7">
+
+  <style>
+    .hidden {
+      display: none !important;
+    }
+
+    .screen {
+      width: 100%;
+    }
+
+    #errorScreen:not(.hidden) {
+      display: block;
+      margin: 50px auto;
+      padding: 30px;
+      max-width: 600px;
+      border: 1px solid #e4e4e7;
+      border-radius: 20px;
+      background: #ffffff;
+      text-align: center;
+    }
+
+    #errorMessage {
+      margin: 20px 0;
+      padding: 16px;
+      border-radius: 12px;
+      background: #fff1f2;
+      color: #b42318;
+      overflow-wrap: anywhere;
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .recording {
+      background: #dc2626 !important;
+      color: white !important;
+    }
+  </style>
+
+  <script>
+    window.assessmentBooted = false;
+
+    window.showAssessmentBootError = function(message) {
+      const loading = document.getElementById("loadingScreen");
+      const error = document.getElementById("errorScreen");
+      const messageBox = document.getElementById("errorMessage");
+
+      if (loading) loading.classList.add("hidden");
+      if (error) error.classList.remove("hidden");
+
+      if (messageBox) {
+        messageBox.textContent = message;
+      }
+
+      console.error(message);
+    };
+
+    window.addEventListener("error", function(event) {
+      if (!window.assessmentBooted) {
+        window.showAssessmentBootError(
+          event.message || "A JavaScript file could not start."
+        );
+      }
+    });
+
+    window.addEventListener("DOMContentLoaded", function() {
+      setTimeout(function() {
+        if (!window.assessmentBooted) {
+          window.showAssessmentBootError(
+            "Assessment JavaScript did not start. Check assessment.js."
+          );
+        }
+      }, 5000);
+    });
+  </script>
 </head>
 
 <body>
@@ -27,7 +103,7 @@
     <section id="loadingScreen" class="screen">
       <div class="loader"></div>
       <h2>Preparing your assessment...</h2>
-      <p>Please wait a moment.</p>
+      <p id="loadingMessage">Connecting to FluentTrack...</p>
     </section>
 
     <section id="introScreen" class="screen hidden">
@@ -37,7 +113,7 @@
       <h1>Ready for the next level?</h1>
 
       <p class="subtitle">
-        Demonstrate your speaking ability and unlock your next level.
+        Demonstrate your speaking ability and work towards your next level.
       </p>
 
       <div class="level-card">
@@ -59,31 +135,30 @@
         <div class="info-card">
           <span>01</span>
           <strong>5 speaking tasks</strong>
-          <p>Answer naturally using your microphone.</p>
+          <p>Answer using your microphone.</p>
         </div>
 
         <div class="info-card">
           <span>02</span>
           <strong>6 evaluation criteria</strong>
-          <p>Get detailed speaking feedback.</p>
+          <p>Receive detailed speaking feedback.</p>
         </div>
 
         <div class="info-card">
           <span>03</span>
-          <strong>85% passing score</strong>
+          <strong>85% required</strong>
           <p>Every criterion must reach at least 85%.</p>
         </div>
 
         <div class="info-card">
           <span>04</span>
           <strong>Complete assessment</strong>
-          <p>Finish all five tasks before submitting.</p>
+          <p>Finish all five tasks.</p>
         </div>
 
       </div>
 
       <div class="criteria-card">
-
         <h3>What we evaluate</h3>
 
         <div class="criteria-list">
@@ -94,7 +169,6 @@
           <span>Pronunciation</span>
           <span>Task achievement</span>
         </div>
-
       </div>
 
       <button id="startAssessmentBtn" class="primary-btn">
@@ -106,9 +180,8 @@
     <section id="taskScreen" class="screen hidden">
 
       <div class="task-top">
-
         <div>
-          <div class="eyebrow">YOUR SPEAKING ASSESSMENT</div>
+          <div class="eyebrow">SPEAKING ASSESSMENT</div>
           <h2 id="taskCounter">Task 1 of 5</h2>
         </div>
 
@@ -116,19 +189,14 @@
           <span>Time left</span>
           <strong id="timer">01:00</strong>
         </div>
-
       </div>
 
       <div id="progressDots" class="progress-dots"></div>
 
       <div class="question-card">
-
         <span id="taskType" class="task-type"></span>
-
         <h1 id="taskQuestion"></h1>
-
         <p id="taskInstruction"></p>
-
       </div>
 
       <div class="recording-card">
@@ -139,13 +207,12 @@
         </div>
 
         <div class="microphone-wrapper">
-
           <button
             id="recordBtn"
             class="microphone-btn"
+            type="button"
             aria-label="Start recording"
           >
-
             <svg
               width="38"
               height="38"
@@ -161,27 +228,36 @@
               <path d="M12 19v3"/>
               <path d="M8 22h8"/>
             </svg>
-
           </button>
-
         </div>
 
         <p id="recordingHint">
           Press the microphone and start speaking.
         </p>
 
-        <audio id="audioPreview" controls class="hidden"></audio>
+        <audio
+          id="audioPreview"
+          class="hidden"
+          controls
+        ></audio>
 
         <div class="recording-actions">
-
-          <button id="retryBtn" class="secondary-btn hidden">
+          <button
+            id="retryBtn"
+            class="secondary-btn hidden"
+            type="button"
+          >
             Record again
           </button>
 
-          <button id="nextTaskBtn" class="primary-btn" disabled>
+          <button
+            id="nextTaskBtn"
+            class="primary-btn"
+            type="button"
+            disabled
+          >
             Next task
           </button>
-
         </div>
 
       </div>
@@ -197,27 +273,12 @@
       <h2>Evaluating your speaking...</h2>
 
       <p class="subtitle">
-        Your answers are being analysed.
+        Please wait while your responses are analysed.
       </p>
 
-      <div class="processing-list">
-
-        <div class="processing-item">
-          <span class="processing-dot"></span>
-          Analysing your responses
-        </div>
-
-        <div class="processing-item">
-          <span class="processing-dot"></span>
-          Evaluating speaking skills
-        </div>
-
-        <div class="processing-item">
-          <span class="processing-dot"></span>
-          Preparing personalised feedback
-        </div>
-
-      </div>
+      <p id="processingMessage">
+        Preparing audio...
+      </p>
 
     </section>
 
@@ -230,13 +291,12 @@
       <p id="resultDescription" class="subtitle"></p>
 
       <div class="result-levels">
-        <strong id="resultCurrentLevel">—</strong>
+        <strong id="resultCurrentLevel"></strong>
         <span>→</span>
-        <strong id="resultTargetLevel">—</strong>
+        <strong id="resultTargetLevel"></strong>
       </div>
 
       <div class="score-card">
-
         <span>Overall speaking score</span>
 
         <strong id="overallScore">—</strong>
@@ -246,7 +306,6 @@
         </div>
 
         <p>Required: 85% in every criterion</p>
-
       </div>
 
       <div class="criteria-card">
@@ -269,7 +328,7 @@
         <p id="nextFocus"></p>
       </div>
 
-      <div id="saveStatus" class="save-status"></div>
+      <div id="saveStatus"></div>
 
       <a
         href="learning-path.html"
@@ -282,13 +341,17 @@
 
     <section id="errorScreen" class="screen hidden">
 
-      <div class="eyebrow">SOMETHING WENT WRONG</div>
+      <div class="eyebrow">CONNECTION PROBLEM</div>
 
-      <h1>We couldn't complete the assessment.</h1>
+      <h1>Something went wrong.</h1>
 
       <p id="errorMessage" class="subtitle"></p>
 
-      <button id="retryConnectionBtn" class="primary-btn">
+      <button
+        id="retryConnectionBtn"
+        class="primary-btn"
+        type="button"
+      >
         Try again
       </button>
 
@@ -303,9 +366,21 @@
 
   </main>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="supabase.js?v=5"></script>
-  <script src="assessment.js?v=5" defer></script>
+  <script
+    src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"
+    onerror="window.showAssessmentBootError('Could not load the Supabase library.')"
+  ></script>
+
+  <script
+    src="supabase.js?v=7"
+    onerror="window.showAssessmentBootError('Could not load supabase.js.')"
+  ></script>
+
+  <script
+    src="assessment.js?v=7"
+    defer
+    onerror="window.showAssessmentBootError('Could not load assessment.js.')"
+  ></script>
 
 </body>
 </html>
