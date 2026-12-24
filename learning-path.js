@@ -1,26 +1,76 @@
+
 "use strict";
 
+// ============================================
+// CONFIGURATION
+// ============================================
+
 const LEVELS = [
-  "A1", "A2", "B1", "B1+", "B2", "C1", "C2"
+  "A1",
+  "A2",
+  "B1",
+  "B1+",
+  "B2",
+  "C1",
+  "C2"
 ];
 
 let client = null;
 let currentUser = null;
+let diagnosticLevel = null;
+let savedGoal = null;
 
 const $ = id => document.getElementById(id);
 
+// ============================================
+// UI HELPERS
+// ============================================
+
 function message(text, type = "") {
   const el = $("formMessage");
-
-  if (!el) {
-    console.log(text);
-    return;
-  }
+  if (!el) return;
 
   el.textContent = text;
   el.style.color =
     type === "error" ? "#dc2626" : "#16a34a";
 }
+
+function showDiagnosticNotice(title, text, showLink = false) {
+  const notice = $("diagnosticNotice");
+
+  if (notice) notice.hidden = false;
+
+  if ($("settingsCard")) {
+    $("settingsCard").hidden = true;
+  }
+
+  if ($("diagnosticNoticeTitle")) {
+    $("diagnosticNoticeTitle").textContent = title;
+  }
+
+  if ($("diagnosticNoticeText")) {
+    $("diagnosticNoticeText").textContent = text;
+  }
+
+  if ($("diagnosticLink")) {
+    $("diagnosticLink").style.display =
+      showLink ? "inline-block" : "none";
+  }
+}
+
+function hideDiagnosticNotice() {
+  if ($("diagnosticNotice")) {
+    $("diagnosticNotice").hidden = true;
+  }
+
+  if ($("settingsCard")) {
+    $("settingsCard").hidden = false;
+  }
+}
+
+// ============================================
+// SUPABASE CONNECTION
+// ============================================
 
 async function connectSupabase() {
   for (let i = 0; i < 50; i++) {
@@ -31,58 +81,92 @@ async function connectSupabase() {
     await new Promise(resolve => setTimeout(resolve, 100));
   }
 
-  throw new Error("Supabase client not found");
+  throw new Error("Supabase client not found.");
 }
 
-function formatDate(date) {
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-  const day = String(date.getDate()).padStart(2, "0");
-
-  return `${year}-${month}-${day}`;
-}
+// ============================================
+// DATE HELPERS
+// ============================================
 
 function calculateDate(days) {
   const date = new Date();
+
   date.setDate(date.getDate() + Number(days));
-  return formatDate(date);
+
+  return [
+    date.getFullYear(),
+    String(date.getMonth() + 1).padStart(2, "0"),
+    String(date.getDate()).padStart(2, "0")
+  ].join("-");
 }
 
-function getCurrentLevel() {
-  const el = $("currentLevel");
+function formatDate(dateString) {
+  if (!dateString) return "Not scheduled";
 
-  return el?.value || el?.textContent?.trim() || "";
-}
+  const date = new Date(dateString + "T00:00:00");
 
-function updatePreview() {
-  const interval = Number($("assessmentInterval")?.value || 7);
-  const date = calculateDate(interval);
-
-  if ($("nextAssessmentPreview")) {
-    $("nextAssessmentPreview").textContent = date;
+  if (Number.isNaN(date.getTime())) {
+    return dateString;
   }
 
-  return date;
+  return date.toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "long",
+    year: "numeric"
+  });
+}
+
+// ============================================
+// LEVEL HELPERS
+// ============================================
+
+function normalizeLevel(level) {
+  if (!level) return null;
+
+  const normalized = String(level)
+    .trim()
+    .toUpperCase()
+    .replace(/\s+/g, "");
+
+  return LEVELS.includes(normalized)
+    ? normalized
+    : null;
 }
 
 function updateTargets(current, selected = "") {
   const target = $("targetLevel");
   if (!target) return;
 
-  const index = LEVELS.indexOf(current);
-  const nextLevels = LEVELS.slice(index + 1);
-
   target.innerHTML = "";
 
-  nextLevels.forEach(level => {
+  const placeholder = document.createElement("option");
+  placeholder.value = "";
+  placeholder.textContent = "Choose your target level";
+  target.appendChild(placeholder);
+
+  const currentIndex = LEVELS.indexOf(current);
+
+  const availableLevels = LEVELS.slice(currentIndex + 1);
+
+  availableLevels.forEach(level => {
     const option = document.createElement("option");
+
     option.value = level;
     option.textContent = level;
+
     target.appendChild(option);
   });
 
-  if (nextLevels.includes(selected)) {
+  if (availableLevels.includes(selected)) {
     target.value = selected;
+  }
+
+  if (availableLevels.length === 0) {
+    const option = document.createElement("option");
+    option.value = "";
+    option.textContent = "You have reached the highest level";
+    option.disabled = true;
+    target.appendChild(option);
   }
 }
 
@@ -94,8 +178,9 @@ function renderTrack(current, target) {
 
   LEVELS.forEach(level => {
     const item = document.createElement("div");
+
     item.textContent = level;
-    item.className = "level-item";
+    item.className = "track-level";
 
     if (level === current) {
       item.classList.add("current");
@@ -109,107 +194,208 @@ function renderTrack(current, target) {
   });
 }
 
-function displayGoal(goal) {
-  if (!goal) {
-    message("Create your learning path to begin.");
-    return;
-  }
+function describeLevel(level) {
+  const descriptions = {
+    "A1": "Beginner speaking level.",
+    "A2": "Elementary speaking level.",
+    "B1": "Intermediate speaking level.",
+    "B1+": "Strong intermediate speaking level.",
+    "B2": "Upper-intermediate speaking level.",
+    "C1": "Advanced speaking level.",
+    "C2": "Proficient speaking level."
+  };
 
-  const current = goal.current_level || "B1";
-  const target = goal.target_level || "";
-
-  const currentEl = $("currentLevel");
-
-  if (currentEl) {
-    if ("value" in currentEl) {
-      currentEl.value = current;
-    } else {
-      currentEl.textContent = current;
-    }
-  }
-
-  updateTargets(current, target);
-
-  if ($("assessmentInterval")) {
-    $("assessmentInterval").value =
-      String(goal.assessment_interval_days || 7);
-  }
-
-  if ($("savedInterval")) {
-    $("savedInterval").textContent =
-      String(goal.assessment_interval_days || 7);
-  }
-
-  if ($("savedDate")) {
-    $("savedDate").textContent =
-      goal.next_assessment_date || "Not scheduled";
-  }
-
-  if ($("pathStatus")) {
-    $("pathStatus").textContent =
-      goal.learning_path_active ? "Active" : "Inactive";
-  }
-
-  renderTrack(current, target);
-  updatePreview();
-
-  message("Your learning path is loaded.");
+  return descriptions[level] || "Your estimated speaking level.";
 }
 
-async function loadGoal() {
+// ============================================
+// LOAD LATEST DIAGNOSTIC
+// ============================================
+
+async function loadDiagnostic() {
+  const { data, error } = await client
+    .from("diagnostic_results")
+    .select("*")
+    .eq("user_id", currentUser.id)
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+
+  console.log("Latest diagnostic:", data);
+  console.log("Diagnostic query error:", error);
+
+  if (error) {
+    throw error;
+  }
+
+  if (!data) {
+    return null;
+  }
+
+  const level = normalizeLevel(data.estimated_level);
+
+  if (!level) {
+    console.warn(
+      "Diagnostic result has an unsupported level:",
+      data.estimated_level
+    );
+
+    return null;
+  }
+
+  return {
+    level,
+    result: data
+  };
+}
+
+// ============================================
+// LOAD EXISTING LEARNING PATH
+// ============================================
+
+async function loadExistingGoal() {
   const { data, error } = await client
     .from("user_goals")
     .select("*")
     .eq("user_id", currentUser.id)
     .maybeSingle();
 
-  console.log("Learning path loaded:", data);
-  console.log("Learning path load error:", error);
+  console.log("Existing learning path:", data);
+  console.log("Learning path query error:", error);
 
   if (error) {
     throw error;
   }
 
-  if (data) {
-    displayGoal(data);
-  } else {
-    updateTargets(getCurrentLevel() || "B1");
-    updatePreview();
-    message("Choose your levels and save your learning path.");
+  return data;
+}
+
+// ============================================
+// DISPLAY LEARNING PATH
+// ============================================
+
+function displayGoal(goal, currentLevel) {
+  const currentEl = $("currentLevel");
+
+  if (currentEl) {
+    currentEl.textContent = currentLevel;
+  }
+
+  if ($("levelDescription")) {
+    $("levelDescription").textContent =
+      describeLevel(currentLevel);
+  }
+
+  const targetLevel = normalizeLevel(goal?.target_level);
+
+  updateTargets(currentLevel, targetLevel || "");
+
+  if ($("assessmentInterval")) {
+    $("assessmentInterval").value = String(
+      goal?.assessment_interval_days || 7
+    );
+  }
+
+  if ($("savedInterval")) {
+    $("savedInterval").textContent = goal
+      ? `Every ${goal.assessment_interval_days} days`
+      : "Not set";
+  }
+
+  if ($("savedDate")) {
+    $("savedDate").textContent = goal
+      ? formatDate(goal.next_assessment_date)
+      : "Not scheduled";
+  }
+
+  if ($("pathStatus")) {
+    $("pathStatus").textContent =
+      goal?.learning_path_active
+        ? "Active"
+        : "Not started";
+  }
+
+  renderTrack(currentLevel, targetLevel);
+
+  updatePreview();
+
+  if ($("journeyMessage")) {
+    $("journeyMessage").textContent = goal
+      ? `Your journey from ${currentLevel} to ${targetLevel || "your next level"}.`
+      : `Your starting point is ${currentLevel}. Choose your target level to create your journey.`;
   }
 }
 
+// ============================================
+// SCHEDULE PREVIEW
+// ============================================
+
+function updatePreview() {
+  const interval = Number(
+    $("assessmentInterval")?.value || 7
+  );
+
+  const date = calculateDate(interval);
+
+  if ($("nextAssessmentPreview")) {
+    $("nextAssessmentPreview").textContent =
+      formatDate(date);
+  }
+
+  return date;
+}
+
+// ============================================
+// SAVE LEARNING PATH
+// ============================================
+
 async function saveGoal(event) {
-  event?.preventDefault();
+  event.preventDefault();
 
   const button = $("savePathBtn");
 
   try {
+    if (!diagnosticLevel) {
+      throw new Error(
+        "Complete your speaking diagnostic first."
+      );
+    }
+
+    const currentLevel = savedGoal
+      ? normalizeLevel(savedGoal.current_level) || diagnosticLevel
+      : diagnosticLevel;
+
+    const targetLevel = normalizeLevel(
+      $("targetLevel")?.value
+    );
+
+    const interval = Number(
+      $("assessmentInterval")?.value
+    );
+
+    if (!targetLevel) {
+      throw new Error("Choose your target level.");
+    }
+
+    if (
+      LEVELS.indexOf(targetLevel) <=
+      LEVELS.indexOf(currentLevel)
+    ) {
+      throw new Error(
+        "Your target level must be higher than your current level."
+      );
+    }
+
+    if (![7, 14, 21, 30, 60, 90].includes(interval)) {
+      throw new Error("Choose a valid assessment schedule.");
+    }
+
     if (button) {
       button.disabled = true;
       button.textContent = "Saving...";
     }
 
     message("Saving your learning path...");
-
-    const currentLevel = getCurrentLevel();
-    const targetLevel = $("targetLevel")?.value;
-    const interval = Number($("assessmentInterval")?.value);
-
-    if (!LEVELS.includes(currentLevel)) {
-      throw new Error("Choose a valid current level.");
-    }
-
-    if (
-      !LEVELS.includes(targetLevel) ||
-      LEVELS.indexOf(targetLevel) <= LEVELS.indexOf(currentLevel)
-    ) {
-      throw new Error("Choose a higher target level.");
-    }
-
-    if (!Number.isFinite(interval) || interval <= 0) {
-      throw new Error("Choose a valid assessment interval.");
-    }
 
     const payload = {
       user_id: currentUser.id,
@@ -221,7 +407,7 @@ async function saveGoal(event) {
       learning_path_active: true
     };
 
-    console.log("Saving learning path:", payload);
+    console.log("Learning path payload:", payload);
 
     const { data, error } = await client
       .from("user_goals")
@@ -239,84 +425,146 @@ async function saveGoal(event) {
     }
 
     if (!data) {
-      throw new Error("Supabase did not return the saved plan.");
+      throw new Error("The learning path was not returned by Supabase.");
     }
 
-    displayGoal(data);
+    savedGoal = data;
+
+    displayGoal(savedGoal, currentLevel);
 
     message(
-      "Learning path saved successfully!",
-      "success"
+      "Your learning path has been saved successfully!"
     );
+
+    if ($("pathStatus")) {
+      $("pathStatus").textContent = "Active";
+    }
 
   } catch (error) {
     console.error("SAVE ERROR:", error);
 
     message(
-      `Save failed: ${error.message || JSON.stringify(error)}`,
+      `Save failed: ${error.message || String(error)}`,
       "error"
     );
 
   } finally {
     if (button) {
       button.disabled = false;
-      button.textContent = "Save learning path";
+      button.textContent = "Save my learning path →";
     }
   }
 }
 
+// ============================================
+// INITIALIZATION
+// ============================================
+
 async function initialize() {
   try {
-    message("Loading learning path...");
+    showDiagnosticNotice(
+      "Loading your speaking results...",
+      "Please wait while we retrieve your diagnostic."
+    );
 
     client = await connectSupabase();
 
-    const { data, error } =
+    const { data: authData, error: authError } =
       await client.auth.getUser();
 
-    if (error) throw error;
+    if (authError) throw authError;
 
-    if (!data?.user) {
+    if (!authData?.user) {
       throw new Error("Please sign in first.");
     }
 
-    currentUser = data.user;
+    currentUser = authData.user;
 
-    await loadGoal();
+    const diagnostic = await loadDiagnostic();
+
+    if (!diagnostic) {
+      showDiagnosticNotice(
+        "Speaking diagnostic required",
+        "We could not find a saved speaking diagnostic result. Complete the diagnostic first to establish your current level.",
+        true
+      );
+
+      if ($("currentLevel")) {
+        $("currentLevel").textContent = "—";
+      }
+
+      if ($("levelDescription")) {
+        $("levelDescription").textContent =
+          "Your speaking level has not been established yet.";
+      }
+
+      if ($("journeyMessage")) {
+        $("journeyMessage").textContent =
+          "Complete your speaking diagnostic to begin your journey.";
+      }
+
+      return;
+    }
+
+    diagnosticLevel = diagnostic.level;
+
+    savedGoal = await loadExistingGoal();
+
+    // Existing progress is preserved.
+    // For a new user, the diagnostic establishes the starting level.
+    const existingCurrentLevel = normalizeLevel(
+      savedGoal?.current_level
+    );
+
+    const currentLevel =
+      existingCurrentLevel || diagnosticLevel;
+
+    hideDiagnosticNotice();
+
+    displayGoal(savedGoal, currentLevel);
+
+    if (!savedGoal) {
+      message(
+        "Your diagnostic level is ready. Choose a target level and save your learning path."
+      );
+    } else {
+      message("Your learning path has been loaded.");
+    }
 
   } catch (error) {
-    console.error("INITIALIZATION ERROR:", error);
+    console.error("LEARNING PATH ERROR:", error);
 
-    message(
-      `Error: ${error.message || JSON.stringify(error)}`,
-      "error"
+    showDiagnosticNotice(
+      "Something went wrong",
+      error.message || "Unable to load your learning path.",
+      false
     );
   }
 }
 
+// ============================================
+// EVENT LISTENERS
+// ============================================
+
 function start() {
   const form = $("learningPathForm");
-  const button = $("savePathBtn");
-  const current = $("currentLevel");
-  const target = $("targetLevel");
-  const interval = $("assessmentInterval");
 
   if (form) {
     form.addEventListener("submit", saveGoal);
-  } else if (button) {
-    button.addEventListener("click", saveGoal);
   }
 
-  current?.addEventListener("change", () => {
-    updateTargets(getCurrentLevel());
-    renderTrack(getCurrentLevel(), target?.value);
-  });
+  $("assessmentInterval")?.addEventListener(
+    "change",
+    updatePreview
+  );
 
-  target?.addEventListener("change", () => {
-    renderTrack(getCurrentLevel(), target.value);
-  });
+  $("targetLevel")?.addEventListener("change", () => {
+    const current = savedGoal
+      ? normalizeLevel(savedGoal.current_level) || diagnosticLevel
+      : diagnosticLevel;
 
-  interval?.addEventListener("change", updatePreview);
+    renderTrack(current, $("targetLevel").value);
+  });
 
   initialize();
 }
