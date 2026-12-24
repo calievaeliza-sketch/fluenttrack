@@ -4,13 +4,7 @@ const AI_URL =
   "https://fluenttrack-ai.calievaeliza.workers.dev/assessment";
 
 const LEVELS = [
-  "A1",
-  "A2",
-  "B1",
-  "B1+",
-  "B2",
-  "C1",
-  "C2"
+  "A1", "A2", "B1", "B1+", "B2", "C1", "C2"
 ];
 
 const PASS_SCORE = 85;
@@ -21,56 +15,43 @@ const CRITERIA = [
   { key: "vocabulary", name: "Vocabulary" },
   { key: "coherence", name: "Coherence" },
   { key: "pronunciation", name: "Pronunciation" },
-  {
-    key: "task_achievement",
-    name: "Task achievement"
-  }
+  { key: "task_achievement", name: "Task achievement" }
 ];
 
-// ==================================================
+// ==========================================
 // SPEAKING TASKS
-// ==================================================
+// ==========================================
 
 const TASKS = {
-
   A2: [
     {
       type: "Personal response",
       question: "Tell me about your typical school day.",
-      instruction:
-        "Describe what you usually do during the day.",
+      instruction: "Describe what you usually do.",
       time: 60
     },
     {
       type: "Description",
-      question:
-        "Describe a place where you like spending time.",
-      instruction:
-        "Explain what the place looks like and why you like it.",
+      question: "Describe a place you like.",
+      instruction: "Explain what it looks like and why you like it.",
       time: 75
     },
     {
       type: "Past experience",
-      question:
-        "Tell me about a memorable weekend.",
-      instruction:
-        "Say what happened and how you felt.",
+      question: "Tell me about a memorable weekend.",
+      instruction: "Explain what happened.",
       time: 90
     },
     {
       type: "Preference",
-      question:
-        "Do you prefer spending time with friends or alone?",
-      instruction:
-        "Choose one and explain your reasons.",
+      question: "Do you prefer spending time alone or with friends?",
+      instruction: "Give reasons.",
       time: 90
     },
     {
       type: "Future plans",
-      question:
-        "What would you like to learn next year?",
-      instruction:
-        "Explain what you want to learn and why.",
+      question: "What would you like to learn next year?",
+      instruction: "Explain why.",
       time: 90
     }
   ],
@@ -78,42 +59,32 @@ const TASKS = {
   B1: [
     {
       type: "Personal response",
-      question:
-        "Tell me about a skill you would like to improve.",
-      instruction:
-        "Explain why it is important to you.",
+      question: "Describe a skill you want to improve.",
+      instruction: "Explain why.",
       time: 60
     },
     {
       type: "Past experience",
-      question:
-        "Describe a time when you helped someone.",
-      instruction:
-        "Explain what happened and what you learned.",
+      question: "Describe a time you helped someone.",
+      instruction: "Explain what you learned.",
       time: 90
     },
     {
       type: "Opinion",
-      question:
-        "Is learning English important for teenagers?",
-      instruction:
-        "Give reasons and at least one example.",
+      question: "Is English important for teenagers?",
+      instruction: "Give reasons and an example.",
       time: 90
     },
     {
       type: "Comparison",
-      question:
-        "Compare studying at home and studying at school.",
-      instruction:
-        "Discuss advantages and disadvantages.",
+      question: "Compare studying at home and at school.",
+      instruction: "Discuss advantages and disadvantages.",
       time: 120
     },
     {
       type: "Discussion",
-      question:
-        "How can students become more confident?",
-      instruction:
-        "Suggest practical ways and explain your ideas.",
+      question: "How can students become more confident?",
+      instruction: "Give practical suggestions.",
       time: 120
     }
   ],
@@ -121,85 +92,65 @@ const TASKS = {
   "B1+": [
     {
       type: "Personal response",
-      question:
-        "Tell me about a habit you would like to change.",
-      instruction:
-        "Explain why and how you would change it.",
+      question: "Describe a habit you want to change.",
+      instruction: "Explain why and how.",
       time: 60
     },
     {
       type: "Situation",
-      question:
-        "Describe a time when you had to solve an unexpected problem.",
-      instruction:
-        "Explain the situation, your actions and the result.",
+      question: "Describe an unexpected problem you solved.",
+      instruction: "Explain the result.",
       time: 90
     },
     {
       type: "Opinion",
-      question:
-        "Do you think teenagers spend too much time online?",
-      instruction:
-        "Develop your opinion with reasons and examples.",
+      question: "Do teenagers spend too much time online?",
+      instruction: "Support your opinion with examples.",
       time: 120
     },
     {
       type: "Comparison",
-      question:
-        "Compare studying alone with studying in a group.",
-      instruction:
-        "Discuss both options and explain which you prefer.",
+      question: "Compare studying alone and in a group.",
+      instruction: "Discuss both options.",
       time: 120
     },
     {
       type: "Discussion",
-      question:
-        "How can schools help students become more independent?",
-      instruction:
-        "Give practical suggestions and support your ideas.",
+      question: "How can schools encourage independence?",
+      instruction: "Develop your ideas.",
       time: 120
     }
   ],
 
   B2: [
     {
-      type: "Personal response",
-      question:
-        "Describe a goal that required patience and determination.",
-      instruction:
-        "Explain the difficulties and what the experience taught you.",
+      type: "Reflection",
+      question: "Describe a goal that required determination.",
+      instruction: "Explain the difficulties and lessons.",
       time: 90
     },
     {
       type: "Situation",
-      question:
-        "Describe a situation when you changed your opinion about something.",
-      instruction:
-        "Explain what influenced your decision.",
+      question: "Describe a time you changed your opinion.",
+      instruction: "Explain what influenced you.",
       time: 120
     },
     {
       type: "Opinion",
-      question:
-        "Should schools focus more on practical skills than academic knowledge?",
-      instruction:
-        "Present your position with relevant examples.",
+      question: "Should schools prioritise practical skills?",
+      instruction: "Support your position.",
       time: 150
     },
     {
       type: "Comparison",
-      question:
-        "Compare the benefits and drawbacks of technology in education.",
-      instruction:
-        "Discuss both sides before reaching a conclusion.",
+      question: "Discuss technology in education.",
+      instruction: "Consider benefits and drawbacks.",
       time: 150
     },
     {
       type: "Discussion",
-      question:
-        "How can young people prepare for a rapidly changing job market?",
-      instruction:
-        "Consider different skills and long-term challenges.",
+      question: "How can young people prepare for future jobs?",
+      instruction: "Consider long-term challenges.",
       time: 150
     }
   ],
@@ -207,317 +158,297 @@ const TASKS = {
   C1: [
     {
       type: "Reflection",
-      question:
-        "Describe an experience that significantly changed your perspective.",
-      instruction:
-        "Reflect on its wider influence and long-term consequences.",
+      question: "Describe an experience that changed your perspective.",
+      instruction: "Discuss its long-term influence.",
       time: 120
     },
     {
       type: "Argument",
-      question:
-        "Should universities prioritise potential over previous academic performance?",
-      instruction:
-        "Present a balanced argument and defend your position.",
+      question: "Should universities prioritise potential over grades?",
+      instruction: "Present a balanced argument.",
       time: 150
     },
     {
-      type: "Abstract discussion",
-      question:
-        "To what extent does competition encourage personal development?",
-      instruction:
-        "Consider contrasting perspectives and possible limitations.",
+      type: "Discussion",
+      question: "Does competition encourage personal development?",
+      instruction: "Consider contrasting perspectives.",
       time: 180
     },
     {
       type: "Problem solving",
-      question:
-        "How should education systems respond to increasing automation?",
-      instruction:
-        "Evaluate possible solutions and their consequences.",
+      question: "How should education respond to automation?",
+      instruction: "Evaluate possible solutions.",
       time: 180
     },
     {
       type: "Critical thinking",
-      question:
-        "Is access to information enough to create an informed society?",
-      instruction:
-        "Develop a nuanced argument with examples.",
+      question: "Is access to information enough to create an informed society?",
+      instruction: "Develop a nuanced argument.",
       time: 180
     }
   ],
 
   C2: [
     {
-      type: "Critical reflection",
-      question:
-        "Discuss how personal ambition can conflict with collective responsibility.",
-      instruction:
-        "Explore tensions, exceptions and wider implications.",
+      type: "Reflection",
+      question: "How can ambition conflict with collective responsibility?",
+      instruction: "Explore wider implications.",
       time: 150
     },
     {
       type: "Argument",
-      question:
-        "Can education ever be genuinely neutral?",
-      instruction:
-        "Evaluate underlying assumptions and contrasting viewpoints.",
+      question: "Can education be genuinely neutral?",
+      instruction: "Evaluate underlying assumptions.",
       time: 180
     },
     {
-      type: "Abstract discussion",
-      question:
-        "To what extent is individual freedom compatible with social equality?",
-      instruction:
-        "Construct a sophisticated and balanced argument.",
+      type: "Discussion",
+      question: "Is individual freedom compatible with equality?",
+      instruction: "Construct a balanced argument.",
       time: 210
     },
     {
       type: "Evaluation",
-      question:
-        "Should technological progress be limited by ethical considerations?",
-      instruction:
-        "Evaluate competing priorities and potential consequences.",
+      question: "Should ethical considerations limit technological progress?",
+      instruction: "Evaluate competing priorities.",
       time: 210
     },
     {
       type: "Synthesis",
-      question:
-        "What responsibilities do individuals have in shaping the future of society?",
-      instruction:
-        "Connect different perspectives and reach a reasoned conclusion.",
+      question: "What responsibilities shape society's future?",
+      instruction: "Connect perspectives and conclude.",
       time: 210
     }
   ]
-
 };
 
-// ==================================================
-// DOM ELEMENTS
-// ==================================================
-
-const elements = {
-  loading: document.getElementById("loadingScreen"),
-  intro: document.getElementById("introScreen"),
-  task: document.getElementById("taskScreen"),
-  processing: document.getElementById("processingScreen"),
-  result: document.getElementById("resultScreen"),
-  error: document.getElementById("errorScreen"),
-
-  currentLevel: document.getElementById("currentLevel"),
-  targetLevel: document.getElementById("targetLevel"),
-
-  startBtn: document.getElementById("startAssessmentBtn"),
-
-  taskCounter: document.getElementById("taskCounter"),
-  taskType: document.getElementById("taskType"),
-  taskQuestion: document.getElementById("taskQuestion"),
-  taskInstruction: document.getElementById("taskInstruction"),
-  progressDots: document.getElementById("progressDots"),
-
-  timer: document.getElementById("timer"),
-  timerBox: document.querySelector(".timer-box"),
-
-  recordBtn: document.getElementById("recordBtn"),
-  retryBtn: document.getElementById("retryBtn"),
-  nextBtn: document.getElementById("nextTaskBtn"),
-
-  recordingIndicator:
-    document.getElementById("recordingIndicator"),
-
-  recordingStatus:
-    document.getElementById("recordingStatus"),
-
-  recordingHint:
-    document.getElementById("recordingHint"),
-
-  audioPreview:
-    document.getElementById("audioPreview"),
-
-  resultBadge:
-    document.getElementById("resultBadge"),
-
-  resultTitle:
-    document.getElementById("resultTitle"),
-
-  resultDescription:
-    document.getElementById("resultDescription"),
-
-  resultCurrentLevel:
-    document.getElementById("resultCurrentLevel"),
-
-  resultTargetLevel:
-    document.getElementById("resultTargetLevel"),
-
-  overallScore:
-    document.getElementById("overallScore"),
-
-  overallScoreBar:
-    document.getElementById("overallScoreBar"),
-
-  criteriaResults:
-    document.getElementById("criteriaResults"),
-
-  strengthsList:
-    document.getElementById("strengthsList"),
-
-  improvementsList:
-    document.getElementById("improvementsList"),
-
-  nextFocus:
-    document.getElementById("nextFocus"),
-
-  saveStatus:
-    document.getElementById("saveStatus"),
-
-  errorMessage:
-    document.getElementById("errorMessage"),
-
-  retryConnectionBtn:
-    document.getElementById("retryConnectionBtn")
-};
-
-// ==================================================
+// ==========================================
 // STATE
-// ==================================================
+// ==========================================
 
+let elements = {};
 let client = null;
 let currentUser = null;
-let currentLevel = null;
-let targetLevel = null;
+let currentLevel = "";
+let targetLevel = "";
 
 let currentTasks = [];
 let taskIndex = 0;
-
 let answers = [];
 
 let mediaRecorder = null;
 let mediaStream = null;
-let audioChunks = [];
-
+let chunks = [];
 let currentAudio = null;
-let currentAudioUrl = null;
+let audioURL = null;
 
 let timerInterval = null;
 let remainingTime = 0;
-let recordingStartedAt = 0;
+let startedAt = 0;
 
-let isRecording = false;
-let isPreparing = false;
-let isSubmitting = false;
-
+let recording = false;
+let preparing = false;
+let submitting = false;
+let initializing = false;
 let lastAnalysis = null;
-let pendingSave = null;
 
-// ==================================================
+// ==========================================
 // HELPERS
-// ==================================================
+// ==========================================
 
 function delay(ms) {
   return new Promise(resolve => setTimeout(resolve, ms));
 }
 
 function withTimeout(promise, ms, message) {
+  let timer;
+
   return Promise.race([
     promise,
     new Promise((_, reject) => {
-      setTimeout(() => {
-        reject(new Error(message));
-      }, ms);
+      timer = setTimeout(
+        () => reject(new Error(message)),
+        ms
+      );
     })
-  ]);
+  ]).finally(() => clearTimeout(timer));
 }
 
-function showScreen(name) {
-  const screens = [
-    elements.loading,
-    elements.intro,
-    elements.task,
-    elements.processing,
-    elements.result,
-    elements.error
-  ];
+function setText(element, value) {
+  if (element) {
+    element.textContent = value;
+  }
+}
 
-  screens.forEach(screen => {
-    if (screen) {
-      screen.classList.add("hidden");
-    }
-  });
+function setHidden(element, hidden) {
+  if (element) {
+    element.classList.toggle("hidden", hidden);
+  }
+}
 
-  if (elements[name]) {
-    elements[name].classList.remove("hidden");
+function setDisabled(element, disabled) {
+  if (element) {
+    element.disabled = disabled;
+  }
+}
+
+function listen(element, event, callback) {
+  if (element) {
+    element.addEventListener(event, callback);
+  }
+}
+
+function getScore(value) {
+  if (
+    value === null ||
+    value === undefined ||
+    value === ""
+  ) {
+    return null;
   }
 
-  window.scrollTo({
-    top: 0,
-    behavior: "smooth"
-  });
-}
-
-function formatTime(seconds) {
-  const minutes = Math.floor(seconds / 60);
-  const secs = seconds % 60;
-
-  return (
-    String(minutes).padStart(2, "0") +
-    ":" +
-    String(secs).padStart(2, "0")
-  );
-}
-
-function clampScore(value) {
   const number = Number(value);
 
-  if (!Number.isFinite(number)) {
-    throw new Error(
-      "The AI returned an invalid speaking score."
-    );
-  }
-
-  if (number < 0 || number > 100) {
-    throw new Error(
-      "Speaking scores must be between 0 and 100."
-    );
+  if (
+    !Number.isFinite(number) ||
+    number < 0 ||
+    number > 100
+  ) {
+    throw new Error("Invalid AI score.");
   }
 
   return number;
 }
 
+function formatTime(seconds) {
+  return (
+    String(Math.floor(seconds / 60)).padStart(2, "0") +
+    ":" +
+    String(seconds % 60).padStart(2, "0")
+  );
+}
+
+// ==========================================
+// DOM INITIALIZATION
+// ==========================================
+
+function setupElements() {
+  const byId = id => document.getElementById(id);
+
+  elements = {
+    loading: byId("loadingScreen"),
+    intro: byId("introScreen"),
+    task: byId("taskScreen"),
+    processing: byId("processingScreen"),
+    result: byId("resultScreen"),
+    error: byId("errorScreen"),
+
+    currentLevel: byId("currentLevel"),
+    targetLevel: byId("targetLevel"),
+
+    startBtn: byId("startAssessmentBtn"),
+
+    taskCounter: byId("taskCounter"),
+    taskType: byId("taskType"),
+    taskQuestion: byId("taskQuestion"),
+    taskInstruction: byId("taskInstruction"),
+    progressDots: byId("progressDots"),
+
+    timer: byId("timer"),
+    timerBox: document.querySelector(".timer-box"),
+
+    recordBtn: byId("recordBtn"),
+    retryBtn: byId("retryBtn"),
+    nextBtn: byId("nextTaskBtn"),
+
+    recordingIndicator: byId("recordingIndicator"),
+    recordingStatus: byId("recordingStatus"),
+    recordingHint: byId("recordingHint"),
+    audioPreview: byId("audioPreview"),
+
+    resultBadge: byId("resultBadge"),
+    resultTitle: byId("resultTitle"),
+    resultDescription: byId("resultDescription"),
+    resultCurrentLevel: byId("resultCurrentLevel"),
+    resultTargetLevel: byId("resultTargetLevel"),
+
+    overallScore: byId("overallScore"),
+    overallScoreBar: byId("overallScoreBar"),
+
+    criteriaResults: byId("criteriaResults"),
+    strengthsList: byId("strengthsList"),
+    improvementsList: byId("improvementsList"),
+    nextFocus: byId("nextFocus"),
+    saveStatus: byId("saveStatus"),
+
+    errorMessage: byId("errorMessage"),
+    retryConnectionBtn: byId("retryConnectionBtn")
+  };
+
+  const required = [
+    "loading", "intro", "task", "processing",
+    "result", "error", "startBtn", "recordBtn",
+    "retryBtn", "nextBtn", "taskQuestion"
+  ];
+
+  const missing = required.filter(
+    key => !elements[key]
+  );
+
+  if (missing.length) {
+    throw new Error(
+      "assessment.html is missing required elements: " +
+      missing.join(", ")
+    );
+  }
+}
+
+function showScreen(name) {
+  const names = [
+    "loading", "intro", "task",
+    "processing", "result", "error"
+  ];
+
+  names.forEach(key => {
+    setHidden(elements[key], key !== name);
+  });
+
+  window.scrollTo(0, 0);
+}
+
 function showError(message) {
   clearInterval(timerInterval);
 
-  elements.errorMessage.textContent = message;
+  console.error("FluentTrack Assessment:", message);
 
-  showScreen("error");
-}
+  if (elements.error && elements.errorMessage) {
+    setText(elements.errorMessage, message);
+    showScreen("error");
+  } else {
+    const fallback = document.createElement("div");
 
-function releaseAudioUrl() {
-  if (currentAudioUrl) {
-    URL.revokeObjectURL(currentAudioUrl);
-    currentAudioUrl = null;
+    fallback.style.cssText =
+      "padding:20px;margin:20px;border:1px solid #dc2626;" +
+      "border-radius:12px;color:#dc2626;";
+
+    fallback.textContent = message;
+
+    document.body.appendChild(fallback);
+
+    setHidden(elements.loading, true);
   }
-
-  elements.audioPreview.removeAttribute("src");
-  elements.audioPreview.load();
 }
 
-function releaseMicrophone() {
-  if (mediaStream) {
-    mediaStream.getTracks().forEach(track => {
-      track.stop();
-    });
-  }
-
-  mediaStream = null;
-}
-
-// ==================================================
-// SUPABASE
-// ==================================================
+// ==========================================
+// SUPABASE INITIALIZATION
+// ==========================================
 
 async function getSupabaseClient() {
-  for (let attempt = 0; attempt < 40; attempt++) {
-    if (window.supabaseClient) {
+  for (let i = 0; i < 40; i++) {
+    if (
+      window.supabaseClient &&
+      window.supabaseClient.auth
+    ) {
       return window.supabaseClient;
     }
 
@@ -530,109 +461,136 @@ async function getSupabaseClient() {
 }
 
 async function initialize() {
+  if (initializing) return;
+
+  initializing = true;
+
   try {
     showScreen("loading");
 
     client = await getSupabaseClient();
 
-    const authResult = await withTimeout(
+    const auth = await withTimeout(
       client.auth.getUser(),
       12000,
-      "Authentication took too long."
+      "Authentication timed out."
     );
 
-    if (authResult.error) {
-      throw authResult.error;
-    }
+    if (auth.error) throw auth.error;
 
-    currentUser = authResult.data.user;
+    currentUser = auth.data.user;
 
     if (!currentUser) {
       window.location.href = "auth.html";
       return;
     }
 
-    const goalResult = await withTimeout(
+    const response = await withTimeout(
       client
         .from("user_goals")
-        .select("*")
+        .select("current_level")
         .eq("user_id", currentUser.id)
         .maybeSingle(),
       15000,
-      "Could not load your learning path."
+      "Learning path request timed out."
     );
 
-    if (goalResult.error) {
-      throw goalResult.error;
-    }
+    if (response.error) throw response.error;
 
-    const goal = goalResult.data;
+    currentLevel = String(
+      response.data?.current_level || ""
+    ).trim().toUpperCase();
 
-    if (!goal || !goal.current_level) {
+    if (!currentLevel) {
       throw new Error(
-        "Set up your learning path before starting the assessment."
+        "Please set up your learning path first."
       );
     }
 
-    currentLevel = String(goal.current_level).trim();
+    const index = LEVELS.indexOf(currentLevel);
 
-    const levelIndex = LEVELS.indexOf(currentLevel);
-
-    if (levelIndex === -1) {
+    if (index === -1) {
       throw new Error(
-        "Your current level is not supported: " +
-        currentLevel
+        "Unsupported current level: " + currentLevel
       );
     }
 
-    if (levelIndex === LEVELS.length - 1) {
+    if (index === LEVELS.length - 1) {
       throw new Error(
-        "You have already reached the highest available level."
+        "You have reached the highest available level."
       );
     }
 
-    targetLevel = LEVELS[levelIndex + 1];
-
-    if (!TASKS[targetLevel]) {
-      throw new Error(
-        "No speaking tasks were found for " + targetLevel
-      );
-    }
-
+    targetLevel = LEVELS[index + 1];
     currentTasks = TASKS[targetLevel];
 
-    elements.currentLevel.textContent = currentLevel;
-    elements.targetLevel.textContent = targetLevel;
+    if (!currentTasks) {
+      throw new Error("No tasks for " + targetLevel);
+    }
+
+    setText(elements.currentLevel, currentLevel);
+    setText(elements.targetLevel, targetLevel);
 
     showScreen("intro");
 
   } catch (error) {
-    console.error("Assessment initialization:", error);
+    console.error("Initialization:", error);
 
     showError(
-      error.message ||
-      "Could not initialize your assessment."
+      error.message || "Could not load assessment."
     );
+
+  } finally {
+    initializing = false;
   }
 }
 
-// ==================================================
-// START ASSESSMENT
-// ==================================================
+// ==========================================
+// ASSESSMENT
+// ==========================================
 
 function startAssessment() {
   taskIndex = 0;
   answers = [];
+  lastAnalysis = null;
 
   renderTask();
-
   showScreen("task");
 }
 
-function renderProgress() {
-  elements.progressDots.innerHTML = "";
+function releaseMicrophone() {
+  if (mediaStream) {
+    mediaStream.getTracks().forEach(
+      track => track.stop()
+    );
+  }
 
-  currentTasks.forEach((task, index) => {
+  mediaStream = null;
+}
+
+function releaseAudio() {
+  if (audioURL) {
+    URL.revokeObjectURL(audioURL);
+    audioURL = null;
+  }
+
+  if (elements.audioPreview) {
+    elements.audioPreview.removeAttribute("src");
+    elements.audioPreview.load();
+    setHidden(elements.audioPreview, true);
+  }
+}
+
+function updateTimer() {
+  setText(elements.timer, formatTime(remainingTime));
+}
+
+function renderProgress() {
+  if (!elements.progressDots) return;
+
+  elements.progressDots.replaceChildren();
+
+  currentTasks.forEach((_, index) => {
     const dot = document.createElement("div");
 
     dot.className = "progress-dot";
@@ -653,69 +611,57 @@ function renderTask() {
   const task = currentTasks[taskIndex];
 
   clearInterval(timerInterval);
-
-  releaseAudioUrl();
+  releaseAudio();
   releaseMicrophone();
 
-  currentAudio = null;
-  audioChunks = [];
   mediaRecorder = null;
-
-  isRecording = false;
-  isPreparing = false;
+  chunks = [];
+  currentAudio = null;
+  recording = false;
+  preparing = false;
 
   remainingTime = task.time;
 
-  elements.taskCounter.textContent =
-    "Task " + (taskIndex + 1) + " of " +
-    currentTasks.length;
-
-  elements.taskType.textContent =
-    task.type.toUpperCase();
-
-  elements.taskQuestion.textContent =
-    task.question;
-
-  elements.taskInstruction.textContent =
-    task.instruction;
-
-  elements.recordingStatus.textContent =
-    "Ready to record";
-
-  elements.recordingHint.textContent =
-    "Press the microphone and start speaking.";
-
-  elements.recordingIndicator.classList.remove(
-    "active"
+  setText(
+    elements.taskCounter,
+    `Task ${taskIndex + 1} of ${currentTasks.length}`
   );
 
-  elements.recordBtn.classList.remove("recording");
-  elements.recordBtn.disabled = false;
+  setText(elements.taskType, task.type);
+  setText(elements.taskQuestion, task.question);
+  setText(elements.taskInstruction, task.instruction);
 
-  elements.retryBtn.classList.add("hidden");
-  elements.nextBtn.disabled = true;
+  setText(elements.recordingStatus, "Ready to record");
 
-  elements.nextBtn.textContent =
+  setText(
+    elements.recordingHint,
+    "Press the microphone and start speaking."
+  );
+
+  elements.recordBtn?.classList.remove("recording");
+  elements.recordingIndicator?.classList.remove("active");
+  elements.timerBox?.classList.remove("warning");
+
+  setDisabled(elements.recordBtn, false);
+  setDisabled(elements.nextBtn, true);
+  setHidden(elements.retryBtn, true);
+
+  setText(
+    elements.nextBtn,
     taskIndex === currentTasks.length - 1
       ? "Submit assessment"
-      : "Next task";
-
-  elements.timerBox.classList.remove("warning");
+      : "Next task"
+  );
 
   updateTimer();
-
   renderProgress();
 }
 
-// ==================================================
+// ==========================================
 // MICROPHONE
-// ==================================================
+// ==========================================
 
-function getSupportedAudioType() {
-  if (typeof MediaRecorder === "undefined") {
-    return "";
-  }
-
+function getAudioType() {
   const formats = [
     "audio/webm;codecs=opus",
     "audio/webm",
@@ -723,48 +669,43 @@ function getSupportedAudioType() {
     "audio/ogg;codecs=opus"
   ];
 
-  return (
-    formats.find(format =>
-      MediaRecorder.isTypeSupported(format)
-    ) || ""
-  );
+  return formats.find(type =>
+    MediaRecorder.isTypeSupported(type)
+  ) || "";
 }
 
 async function startRecording() {
-  if (isRecording || isPreparing) {
-    return;
-  }
+  if (recording || preparing || currentAudio) return;
 
-  if (
-    !navigator.mediaDevices ||
-    !navigator.mediaDevices.getUserMedia
-  ) {
-    elements.recordingHint.textContent =
-      "Microphone access is unavailable. Open the site through HTTPS.";
+  if (!navigator.mediaDevices?.getUserMedia) {
+    setText(
+      elements.recordingHint,
+      "Microphone access is unavailable. Use HTTPS."
+    );
     return;
   }
 
   if (typeof MediaRecorder === "undefined") {
-    elements.recordingHint.textContent =
-      "Audio recording is not supported in this browser.";
+    setText(
+      elements.recordingHint,
+      "Audio recording is not supported."
+    );
     return;
   }
 
-  isPreparing = true;
-  elements.recordBtn.disabled = true;
+  preparing = true;
+  setDisabled(elements.recordBtn, true);
 
   try {
-    releaseAudioUrl();
+    releaseAudio();
     releaseMicrophone();
 
-    currentAudio = null;
-    audioChunks = [];
+    chunks = [];
 
-    elements.retryBtn.classList.add("hidden");
-    elements.nextBtn.disabled = true;
-
-    elements.recordingStatus.textContent =
-      "Requesting microphone access...";
+    setText(
+      elements.recordingStatus,
+      "Requesting microphone access..."
+    );
 
     mediaStream =
       await navigator.mediaDevices.getUserMedia({
@@ -775,200 +716,175 @@ async function startRecording() {
         }
       });
 
-    const mimeType = getSupportedAudioType();
+    const type = getAudioType();
 
-    mediaRecorder = mimeType
-      ? new MediaRecorder(mediaStream, { mimeType })
+    mediaRecorder = type
+      ? new MediaRecorder(mediaStream, {
+          mimeType: type
+        })
       : new MediaRecorder(mediaStream);
 
-    mediaRecorder.ondataavailable = event => {
-      if (event.data && event.data.size > 0) {
-        audioChunks.push(event.data);
+    const recorder = mediaRecorder;
+
+    recorder.ondataavailable = event => {
+      if (event.data?.size) {
+        chunks.push(event.data);
       }
     };
 
-    mediaRecorder.onstop = finishRecording;
+    recorder.onstop = () => finishRecording(recorder);
 
-    mediaRecorder.onerror = event => {
-      console.error("Recording error:", event);
+    recorder.onerror = error => {
+      console.error("Recording error:", error);
 
       clearInterval(timerInterval);
       releaseMicrophone();
 
-      isRecording = false;
+      recording = false;
 
-      elements.recordBtn.classList.remove("recording");
-      elements.recordingIndicator.classList.remove("active");
+      setText(elements.recordingStatus, "Recording failed");
+      setText(elements.recordingHint, "Please try again.");
 
-      elements.recordingStatus.textContent =
-        "Recording failed";
-
-      elements.recordingHint.textContent =
-        "Please try recording again.";
-
-      elements.retryBtn.classList.remove("hidden");
+      setHidden(elements.retryBtn, false);
+      setDisabled(elements.recordBtn, false);
     };
 
-    mediaRecorder.start(250);
+    recorder.start(250);
 
-    recordingStartedAt = Date.now();
+    startedAt = Date.now();
+    recording = true;
 
-    isRecording = true;
+    setDisabled(elements.recordBtn, false);
 
-    elements.recordBtn.disabled = false;
+    elements.recordBtn?.classList.add("recording");
+    elements.recordingIndicator?.classList.add("active");
 
-    elements.recordBtn.classList.add("recording");
+    setText(elements.recordingStatus, "Recording...");
 
-    elements.recordingIndicator.classList.add("active");
-
-    elements.recordingStatus.textContent =
-      "Recording...";
-
-    elements.recordingHint.textContent =
-      "Speak naturally. Press the microphone to finish.";
+    setText(
+      elements.recordingHint,
+      "Speak naturally. Press again to finish."
+    );
 
     startTimer();
 
   } catch (error) {
-    console.error("Microphone error:", error);
+    console.error("Microphone:", error);
 
     releaseMicrophone();
 
-    elements.recordingStatus.textContent =
-      "Microphone access failed";
+    setText(
+      elements.recordingStatus,
+      "Microphone access failed"
+    );
 
-    elements.recordingHint.textContent =
-      "Allow microphone access in your browser and try again.";
+    setText(
+      elements.recordingHint,
+      "Allow microphone access and try again."
+    );
 
   } finally {
-    isPreparing = false;
+    preparing = false;
 
-    if (!isRecording) {
-      elements.recordBtn.disabled = false;
+    if (!recording) {
+      setDisabled(elements.recordBtn, false);
     }
   }
 }
 
 function stopRecording() {
   if (
-    !isRecording ||
+    !recording ||
     !mediaRecorder ||
     mediaRecorder.state === "inactive"
-  ) {
-    return;
-  }
+  ) return;
 
   clearInterval(timerInterval);
 
-  isRecording = false;
-
-  elements.recordBtn.disabled = true;
+  recording = false;
+  setDisabled(elements.recordBtn, true);
 
   mediaRecorder.stop();
 }
 
-function finishRecording() {
-  const mimeType =
-    mediaRecorder?.mimeType ||
-    audioChunks[0]?.type ||
+function finishRecording(recorder) {
+  const type =
+    recorder.mimeType ||
+    chunks[0]?.type ||
     "audio/webm";
 
-  const blob = new Blob(audioChunks, {
-    type: mimeType
-  });
+  const blob = new Blob(chunks, { type });
 
   const durationSeconds = Math.min(
     currentTasks[taskIndex].time,
-    Math.round(
-      (Date.now() - recordingStartedAt) / 1000
-    )
+    Math.round((Date.now() - startedAt) / 1000)
   );
 
   releaseMicrophone();
 
-  elements.recordBtn.classList.remove("recording");
-
-  elements.recordingIndicator.classList.remove(
-    "active"
-  );
-
-  elements.recordBtn.disabled = true;
+  elements.recordBtn?.classList.remove("recording");
+  elements.recordingIndicator?.classList.remove("active");
 
   if (blob.size < 1000 || durationSeconds < 3) {
     currentAudio = null;
 
-    elements.recordingStatus.textContent =
-      "Recording is too short";
+    setText(elements.recordingStatus, "Recording too short");
 
-    elements.recordingHint.textContent =
-      "Please record a longer spoken answer.";
+    setText(
+      elements.recordingHint,
+      "Please record at least 3 seconds."
+    );
 
-    elements.retryBtn.classList.remove("hidden");
-
-    elements.nextBtn.disabled = true;
+    setHidden(elements.retryBtn, false);
+    setDisabled(elements.nextBtn, true);
 
     return;
   }
 
   currentAudio = {
     blob,
-    mimeType,
+    mimeType: type,
     durationSeconds
   };
 
-  currentAudioUrl = URL.createObjectURL(blob);
+  audioURL = URL.createObjectURL(blob);
 
-  elements.audioPreview.src = currentAudioUrl;
+  if (elements.audioPreview) {
+    elements.audioPreview.src = audioURL;
+    setHidden(elements.audioPreview, false);
+  }
 
-  elements.audioPreview.classList.remove("hidden");
+  setText(elements.recordingStatus, "Answer recorded");
 
-  elements.recordingStatus.textContent =
-    "Answer recorded";
+  setText(
+    elements.recordingHint,
+    "Listen to your answer or continue."
+  );
 
-  elements.recordingHint.textContent =
-    "Listen to your answer or continue.";
-
-  elements.retryBtn.classList.remove("hidden");
-
-  elements.nextBtn.disabled = false;
+  setHidden(elements.retryBtn, false);
+  setDisabled(elements.nextBtn, false);
 }
 
 function retryRecording() {
-  if (isRecording || isPreparing) {
-    return;
-  }
+  if (recording || preparing) return;
 
   currentAudio = null;
-  audioChunks = [];
+  chunks = [];
 
-  releaseAudioUrl();
+  releaseAudio();
 
   remainingTime = currentTasks[taskIndex].time;
 
-  elements.timerBox.classList.remove("warning");
+  elements.timerBox?.classList.remove("warning");
 
-  elements.recordingStatus.textContent =
-    "Ready to record again";
+  setText(elements.recordingStatus, "Ready to record again");
+  setText(elements.recordingHint, "Press the microphone.");
 
-  elements.recordingHint.textContent =
-    "Press the microphone and start speaking.";
-
-  elements.recordBtn.disabled = false;
-
-  elements.retryBtn.classList.add("hidden");
-
-  elements.nextBtn.disabled = true;
+  setDisabled(elements.recordBtn, false);
+  setDisabled(elements.nextBtn, true);
+  setHidden(elements.retryBtn, true);
 
   updateTimer();
-}
-
-// ==================================================
-// TIMER
-// ==================================================
-
-function updateTimer() {
-  elements.timer.textContent =
-    formatTime(remainingTime);
 }
 
 function startTimer() {
@@ -986,7 +902,7 @@ function startTimer() {
     updateTimer();
 
     if (remainingTime <= 15) {
-      elements.timerBox.classList.add("warning");
+      elements.timerBox?.classList.add("warning");
     }
 
     if (remainingTime === 0) {
@@ -995,14 +911,12 @@ function startTimer() {
   }, 250);
 }
 
-// ==================================================
+// ==========================================
 // NEXT TASK
-// ==================================================
+// ==========================================
 
 function nextTask() {
-  if (!currentAudio || isRecording || isPreparing) {
-    return;
-  }
+  if (!currentAudio || recording || preparing) return;
 
   const task = currentTasks[taskIndex];
 
@@ -1011,112 +925,90 @@ function nextTask() {
     type: task.type,
     question: task.question,
     instruction: task.instruction,
-    durationSeconds:
-      currentAudio.durationSeconds,
+    durationSeconds: currentAudio.durationSeconds,
     mimeType: currentAudio.mimeType,
     blob: currentAudio.blob
   };
 
   if (taskIndex < currentTasks.length - 1) {
     taskIndex++;
-
     renderTask();
-
-    return;
+  } else {
+    submitAssessment();
   }
-
-  submitAssessment();
 }
 
-// ==================================================
-// AUDIO FILE EXTENSIONS
-// ==================================================
+// ==========================================
+// AI REQUEST
+// ==========================================
 
-function getExtension(mimeType) {
-  if (mimeType.includes("mp4")) {
-    return "m4a";
-  }
-
-  if (mimeType.includes("ogg")) {
-    return "ogg";
-  }
-
-  if (mimeType.includes("wav")) {
-    return "wav";
-  }
-
+function getExtension(type) {
+  if (type.includes("mp4")) return "m4a";
+  if (type.includes("ogg")) return "ogg";
+  if (type.includes("wav")) return "wav";
   return "webm";
 }
 
-// ==================================================
-// AI ANALYSIS
-// ==================================================
-
 async function requestAIAnalysis() {
-  const formData = new FormData();
+  const form = new FormData();
 
-  const metadata = {
-    currentLevel,
-    targetLevel,
-    language: "en",
-    passingScore: PASS_SCORE,
+  // Exact fields expected by your Cloudflare Worker.
 
-    criteria: CRITERIA.map(item => item.key),
+  form.append("currentLevel", currentLevel);
+  form.append("targetLevel", targetLevel);
 
-    tasks: answers.map(answer => ({
-      taskNumber: answer.taskNumber,
-      type: answer.type,
-      question: answer.question,
-      instruction: answer.instruction,
-      durationSeconds: answer.durationSeconds
-    }))
-  };
-
-  formData.append(
-    "metadata",
-    JSON.stringify(metadata)
+  form.append(
+    "tasks",
+    JSON.stringify(
+      answers.map(answer => ({
+        title: answer.type,
+        question: answer.question,
+        instruction: answer.instruction,
+        durationSeconds: answer.durationSeconds
+      }))
+    )
   );
 
   answers.forEach(answer => {
-    const extension = getExtension(
-      answer.mimeType
-    );
-
-    formData.append(
+    form.append(
       "audio_" + answer.taskNumber,
       answer.blob,
-      "task_" + answer.taskNumber + "." + extension
+      "task_" + answer.taskNumber + "." +
+        getExtension(answer.mimeType)
     );
   });
 
   const controller = new AbortController();
 
-  const timeoutId = setTimeout(() => {
-    controller.abort();
-  }, 120000);
+  const timeout = setTimeout(
+    () => controller.abort(),
+    120000
+  );
 
   try {
     const response = await fetch(AI_URL, {
       method: "POST",
-      body: formData,
+      body: form,
       signal: controller.signal
     });
 
-    const contentType =
-      response.headers.get("content-type") || "";
+    const raw = await response.text();
 
-    if (!contentType.includes("application/json")) {
+    let data;
+
+    try {
+      data = JSON.parse(raw);
+    } catch {
       throw new Error(
-        "The AI service returned an unexpected response."
+        "Worker returned an invalid response (HTTP " +
+        response.status + ")."
       );
     }
 
-    const data = await response.json();
-
-    if (!response.ok) {
+    if (!response.ok || data.success === false) {
       throw new Error(
         data.error ||
-        "The AI service could not analyse your answers."
+        "AI service error (HTTP " + response.status + ")."
       );
     }
 
@@ -1125,325 +1017,345 @@ async function requestAIAnalysis() {
   } catch (error) {
     if (error.name === "AbortError") {
       throw new Error(
-        "AI analysis timed out. Please submit again."
+        "AI analysis timed out. Try submitting again."
       );
     }
 
     throw error;
 
   } finally {
-    clearTimeout(timeoutId);
+    clearTimeout(timeout);
   }
 }
 
-// ==================================================
-// VALIDATE AI RESULT
-// ==================================================
+// ==========================================
+// VALIDATE RESULTS
+// ==========================================
 
 function validateAnalysis(data) {
-  if (!data || typeof data !== "object") {
-    throw new Error("Invalid AI analysis.");
-  }
-
   if (
     data.status !== "complete" ||
-    !data.audioEvaluated
+    data.targetLevel !== targetLevel ||
+    !data.criteria
   ) {
     throw new Error(
-      "The AI service did not confirm that the audio was evaluated."
-    );
-  }
-
-  if (
-    data.targetLevel &&
-    data.targetLevel !== targetLevel
-  ) {
-    throw new Error(
-      "The AI returned a result for a different level."
-    );
-  }
-
-  if (!data.criteria) {
-    throw new Error(
-      "The AI did not return the six speaking criteria."
+      "The AI returned incomplete assessment data."
     );
   }
 
   const scores = {};
+  const criterionFeedback = {};
 
   CRITERIA.forEach(criterion => {
-    const value = data.criteria[criterion.key];
+    const item = data.criteria[criterion.key];
 
-    if (value === undefined || value === null) {
-      throw new Error(
-        "Missing AI score: " + criterion.name
-      );
-    }
+    scores[criterion.key] = getScore(
+      typeof item === "object"
+        ? item?.score
+        : item
+    );
 
-    scores[criterion.key] = clampScore(value);
+    criterionFeedback[criterion.key] =
+      item?.feedback || "";
   });
 
-  const overall =
-    CRITERIA.reduce((sum, criterion) => {
-      return sum + scores[criterion.key];
-    }, 0) / CRITERIA.length;
+  const pronunciationVerified =
+    data.pronunciationEvaluated === true &&
+    scores.pronunciation !== null;
 
-  // Compare unrounded scores.
-  const passed = CRITERIA.every(criterion => {
-    return scores[criterion.key] >= PASS_SCORE;
-  });
+  if (!pronunciationVerified) {
+    scores.pronunciation = null;
+  }
 
-  const transcripts = Array.isArray(
-    data.transcripts
-  )
-    ? data.transcripts.slice(0, answers.length)
-    : [];
+  const available = CRITERIA.filter(
+    item => scores[item.key] !== null
+  );
 
-  const strengths = Array.isArray(data.strengths)
-    ? data.strengths.map(String).slice(0, 6)
-    : [];
+  if (!available.length) {
+    throw new Error("No valid AI scores were returned.");
+  }
 
-  const improvements =
-    Array.isArray(data.improvements)
-      ? data.improvements.map(String).slice(0, 6)
-      : [];
+  const calculatedOverall =
+    available.reduce(
+      (sum, item) => sum + scores[item.key],
+      0
+    ) / available.length;
+
+  const overall = getScore(
+    data.overallScore ?? calculatedOverall
+  );
+
+  // Never promote based on an unverified result.
+
+  const passed =
+    pronunciationVerified &&
+    data.passed === true &&
+    CRITERIA.every(
+      item =>
+        scores[item.key] !== null &&
+        scores[item.key] >= PASS_SCORE
+    ) &&
+    overall >= PASS_SCORE;
 
   return {
     scores,
+    criterionFeedback,
     overall,
     passed,
-    transcripts,
-    strengths,
-    improvements,
-    nextFocus: String(data.nextFocus || ""),
+    pronunciationVerified,
+
+    transcripts: Array.isArray(data.transcripts)
+      ? data.transcripts
+      : [],
+
+    strengths: Array.isArray(data.strengths)
+      ? data.strengths
+      : [],
+
+    improvements: Array.isArray(data.improvements)
+      ? data.improvements
+      : [],
+
+    nextFocus: Array.isArray(data.nextFocus)
+      ? data.nextFocus.join(" · ")
+      : String(data.nextFocus || ""),
+
     feedback: String(data.feedback || "")
   };
 }
 
-// ==================================================
-// SUBMIT ASSESSMENT
-// ==================================================
+// ==========================================
+// SUBMISSION
+// ==========================================
 
 async function submitAssessment() {
-  if (isSubmitting) {
-    return;
-  }
+  if (submitting) return;
 
   if (answers.length !== currentTasks.length) {
-    showError(
-      "Complete all five speaking tasks before submitting."
-    );
+    showError("Complete all five speaking tasks.");
     return;
   }
 
-  isSubmitting = true;
-
-  elements.nextBtn.disabled = true;
+  submitting = true;
+  setDisabled(elements.nextBtn, true);
 
   showScreen("processing");
 
   try {
-    const rawResult = await requestAIAnalysis();
+    const data = await requestAIAnalysis();
 
-    lastAnalysis = validateAnalysis(rawResult);
+    lastAnalysis = validateAnalysis(data);
 
     renderResults(lastAnalysis);
-
     showScreen("result");
 
     await saveAssessment(lastAnalysis);
 
   } catch (error) {
-    console.error("Assessment analysis:", error);
+    console.error("Assessment:", error);
 
     showError(
-      error.message ||
-      "Could not analyse your speaking."
+      error.message || "Could not analyse your answers."
     );
 
   } finally {
-    isSubmitting = false;
-
-    if (!currentAudio) {
-      elements.nextBtn.disabled = false;
-    }
+    submitting = false;
+    setDisabled(elements.nextBtn, false);
   }
 }
 
-// ==================================================
+// ==========================================
 // DISPLAY RESULTS
-// ==================================================
+// ==========================================
 
 function renderResults(result) {
-  const overallDisplay =
-    Math.floor(result.overall);
+  setText(elements.resultCurrentLevel, currentLevel);
+  setText(elements.resultTargetLevel, targetLevel);
 
-  elements.resultCurrentLevel.textContent =
-    currentLevel;
+  setText(
+    elements.overallScore,
+    Math.floor(result.overall) + "%"
+  );
 
-  elements.resultTargetLevel.textContent =
-    targetLevel;
-
-  elements.overallScore.textContent =
-    overallDisplay + "%";
-
-  elements.overallScoreBar.style.width =
-    result.overall + "%";
-
-  if (result.passed) {
-    elements.resultBadge.textContent =
-      "TARGET SCORE REACHED";
-
-    elements.resultBadge.className =
-      "result-badge passed";
-
-    elements.resultTitle.textContent =
-      "Excellent speaking performance.";
-
-    elements.resultDescription.textContent =
-      "Your estimated speaking scores reached the 85% threshold in all six criteria.";
-
-  } else {
-    elements.resultBadge.textContent =
-      "MORE PRACTICE NEEDED";
-
-    elements.resultBadge.className =
-      "result-badge failed";
-
-    elements.resultTitle.textContent =
-      "Keep working towards your next level.";
-
-    elements.resultDescription.textContent =
-      "One or more speaking criteria are below the required 85%.";
+  if (elements.overallScoreBar) {
+    elements.overallScoreBar.style.width =
+      result.overall + "%";
   }
 
-  renderCriteria(result.scores);
+  if (result.passed) {
+    setText(elements.resultBadge, "TARGET SCORE REACHED");
+
+    if (elements.resultBadge) {
+      elements.resultBadge.className =
+        "result-badge passed";
+    }
+
+    setText(elements.resultTitle, "Excellent performance.");
+    setText(
+      elements.resultDescription,
+      "All verified criteria reached the required threshold."
+    );
+
+  } else if (!result.pronunciationVerified) {
+    setText(elements.resultBadge, "PRELIMINARY RESULT");
+
+    if (elements.resultBadge) {
+      elements.resultBadge.className = "result-badge";
+    }
+
+    setText(
+      elements.resultTitle,
+      "Your speaking analysis is ready."
+    );
+
+    setText(
+      elements.resultDescription,
+      "Pronunciation has not been directly verified. The displayed overall score covers only the available criteria. Your level remains unchanged."
+    );
+
+  } else {
+    setText(elements.resultBadge, "MORE PRACTICE NEEDED");
+
+    if (elements.resultBadge) {
+      elements.resultBadge.className =
+        "result-badge failed";
+    }
+
+    setText(
+      elements.resultTitle,
+      "Keep working towards your next level."
+    );
+
+    setText(
+      elements.resultDescription,
+      "One or more criteria are below 85%."
+    );
+  }
+
+  renderCriteria(result);
 
   renderFeedbackList(
     elements.strengthsList,
     result.strengths,
-    "Continue developing your existing strengths."
+    "Continue developing your strengths."
   );
 
   renderFeedbackList(
     elements.improvementsList,
     result.improvements,
-    "Continue practising all six speaking criteria."
+    "Continue practising spoken English."
   );
 
-  elements.nextFocus.textContent =
-    result.nextFocus ||
-    "Focus on the criterion with your lowest score.";
+  setText(
+    elements.nextFocus,
+    result.nextFocus || "Develop your weakest skill."
+  );
 
-  elements.saveStatus.className =
-    "save-status";
-
-  elements.saveStatus.textContent =
-    "Saving your assessment...";
+  setText(elements.saveStatus, "Saving your assessment...");
 }
 
-function renderCriteria(scores) {
-  elements.criteriaResults.innerHTML = "";
+function renderCriteria(result) {
+  if (!elements.criteriaResults) return;
+
+  elements.criteriaResults.replaceChildren();
 
   CRITERIA.forEach(criterion => {
-    const score = scores[criterion.key];
-
-    const passed = score >= PASS_SCORE;
+    const score = result.scores[criterion.key];
 
     const item = document.createElement("div");
-
     item.className = "criterion";
 
     const top = document.createElement("div");
-
     top.className = "criterion-top";
 
     const name = document.createElement("span");
-
     name.textContent = criterion.name;
 
     const value = document.createElement("strong");
 
-    value.className = passed ? "good" : "low";
+    value.textContent = score === null
+      ? "Not verified"
+      : Math.floor(score) + "%";
 
-    value.textContent =
-      Math.floor(score) + "%";
+    if (score !== null) {
+      value.className = score >= PASS_SCORE
+        ? "good"
+        : "low";
+    }
 
     top.append(name, value);
+    item.appendChild(top);
 
-    const track = document.createElement("div");
+    if (score !== null) {
+      const track = document.createElement("div");
+      track.className = "criterion-track";
 
-    track.className = "criterion-track";
+      const fill = document.createElement("div");
 
-    const fill = document.createElement("div");
+      fill.className = score >= PASS_SCORE
+        ? "criterion-fill"
+        : "criterion-fill low";
 
-    fill.className = passed
-      ? "criterion-fill"
-      : "criterion-fill low";
+      fill.style.width = score + "%";
 
-    fill.style.width = score + "%";
+      track.appendChild(fill);
+      item.appendChild(track);
+    }
 
-    track.appendChild(fill);
+    const feedback =
+      result.criterionFeedback[criterion.key];
 
-    item.append(top, track);
+    if (feedback) {
+      const text = document.createElement("p");
+      text.textContent = feedback;
+      item.appendChild(text);
+    }
 
     elements.criteriaResults.appendChild(item);
   });
 }
 
-function renderFeedbackList(
-  container,
-  items,
-  fallback
-) {
-  container.innerHTML = "";
+function renderFeedbackList(container, items, fallback) {
+  if (!container) return;
+
+  container.replaceChildren();
 
   const list = items.length ? items : [fallback];
 
-  list.forEach(item => {
-    const element = document.createElement("div");
+  list.forEach(value => {
+    const item = document.createElement("div");
 
-    element.className = "feedback-item";
+    item.className = "feedback-item";
+    item.textContent = String(value);
 
-    element.textContent = item;
-
-    container.appendChild(element);
+    container.appendChild(item);
   });
 }
 
-// ==================================================
+// ==========================================
 // SAVE TO SUPABASE
-// ==================================================
+// ==========================================
 
-function buildAssessmentRecord(result) {
-  return {
+async function saveAssessment(result) {
+  const record = {
     user_id: currentUser.id,
 
     level_before: currentLevel,
-
     target_level: targetLevel,
 
     overall_score: result.overall,
-
-    grammar_score: result.scores.grammar,
-
-    vocabulary_score:
-      result.scores.vocabulary,
-
     speaking_score: result.overall,
 
+    grammar_score: result.scores.grammar,
+    vocabulary_score: result.scores.vocabulary,
     fluency_score: result.scores.fluency,
-
     coherence_score: result.scores.coherence,
-
-    pronunciation_score:
-      result.scores.pronunciation,
+    pronunciation_score: result.scores.pronunciation,
 
     task_achievement_score:
       result.scores.task_achievement,
 
-    passed: result.passed,
-
+    passed: false,
     verification_status: "pending",
 
     transcript: result.transcripts.join("\n\n"),
@@ -1454,12 +1366,13 @@ function buildAssessmentRecord(result) {
       question: answer.question,
       instruction: answer.instruction,
       duration_seconds: answer.durationSeconds,
-      transcript:
-        result.transcripts[index] || ""
+      transcript: result.transcripts[index] || ""
     })),
 
     feedback: {
       criteria: result.scores,
+      criterion_feedback: result.criterionFeedback,
+      pronunciation_verified: result.pronunciationVerified,
       strengths: result.strengths,
       improvements: result.improvements,
       next_focus: result.nextFocus,
@@ -1468,75 +1381,52 @@ function buildAssessmentRecord(result) {
 
     completed_at: new Date().toISOString()
   };
-}
 
-async function saveAssessment(result) {
   try {
-    pendingSave = buildAssessmentRecord(result);
+    const response = await withTimeout(
+      client.from("level_assessments").insert(record),
+      15000,
+      "Saving timed out."
+    );
 
-    const { error } = await client
-      .from("level_assessments")
-      .insert(pendingSave);
+    if (response.error) throw response.error;
 
-    if (error) {
-      throw error;
-    }
-
-    pendingSave = null;
-
-    elements.saveStatus.className =
-      "save-status";
-
-    elements.saveStatus.textContent =
-      result.passed
-        ? "Result saved. Level transition requires server verification."
-        : "Result saved. Continue practising your current level.";
+    setText(
+      elements.saveStatus,
+      "Preliminary result saved. Your current level remains unchanged."
+    );
 
   } catch (error) {
-    console.error("Save assessment:", error);
+    console.error("Supabase save:", error);
 
-    elements.saveStatus.className =
-      "save-status error";
+    elements.saveStatus?.classList.add("error");
 
-    elements.saveStatus.textContent =
-      "Your result is visible, but could not be saved: " +
-      error.message;
+    setText(
+      elements.saveStatus,
+      "Result could not be saved: " + error.message
+    );
   }
 }
 
-// ==================================================
+// ==========================================
 // EVENTS
-// ==================================================
+// ==========================================
 
-elements.startBtn.addEventListener(
-  "click",
-  startAssessment
-);
+function setupEvents() {
+  listen(elements.startBtn, "click", startAssessment);
 
-elements.recordBtn.addEventListener(
-  "click",
-  () => {
-    if (isRecording) {
+  listen(elements.recordBtn, "click", () => {
+    if (recording) {
       stopRecording();
     } else {
       startRecording();
     }
-  }
-);
+  });
 
-elements.retryBtn.addEventListener(
-  "click",
-  retryRecording
-);
+  listen(elements.retryBtn, "click", retryRecording);
+  listen(elements.nextBtn, "click", nextTask);
 
-elements.nextBtn.addEventListener(
-  "click",
-  nextTask
-);
-
-elements.retryConnectionBtn.addEventListener(
-  "click",
-  () => {
+  listen(elements.retryConnectionBtn, "click", () => {
     if (
       answers.length === currentTasks.length &&
       !lastAnalysis
@@ -1545,20 +1435,37 @@ elements.retryConnectionBtn.addEventListener(
     } else {
       initialize();
     }
+  });
+}
+
+// ==========================================
+// BOOT
+// ==========================================
+
+function bootAssessment() {
+  try {
+    setupElements();
+    setupEvents();
+    initialize();
+
+  } catch (error) {
+    console.error("Assessment boot:", error);
+
+    showError(error.message);
   }
-);
+}
 
 window.addEventListener("beforeunload", () => {
   clearInterval(timerInterval);
   releaseMicrophone();
-  releaseAudioUrl();
+  releaseAudio();
 });
 
-// ==================================================
-// INITIALIZE
-// ==================================================
-
-document.addEventListener(
-  "DOMContentLoaded",
-  initialize
-);
+if (document.readyState === "loading") {
+  document.addEventListener(
+    "DOMContentLoaded",
+    bootAssessment
+  );
+} else {
+  bootAssessment();
+}
