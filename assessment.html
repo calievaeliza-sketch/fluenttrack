@@ -2,15 +2,12 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta
-    name="viewport"
-    content="width=device-width, initial-scale=1.0"
-  >
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#f7f8fa">
 
   <title>Speaking Assessment | FluentTrack</title>
 
-  <link rel="stylesheet" href="assessment.css">
+  <link rel="stylesheet" href="assessment.css?v=5">
 </head>
 
 <body>
@@ -40,8 +37,7 @@
       <h1>Ready for the next level?</h1>
 
       <p class="subtitle">
-        Demonstrate your speaking ability and unlock your next
-        learning level.
+        Demonstrate your speaking ability and unlock your next level.
       </p>
 
       <div class="level-card">
@@ -69,19 +65,19 @@
         <div class="info-card">
           <span>02</span>
           <strong>6 evaluation criteria</strong>
-          <p>Your speaking skills will be assessed together.</p>
+          <p>Get detailed speaking feedback.</p>
         </div>
 
         <div class="info-card">
           <span>03</span>
           <strong>85% passing score</strong>
-          <p>Every individual criterion must reach at least 85%.</p>
+          <p>Every criterion must reach at least 85%.</p>
         </div>
 
         <div class="info-card">
           <span>04</span>
-          <strong>One complete assessment</strong>
-          <p>Finish all five tasks before submitting your answers.</p>
+          <strong>Complete assessment</strong>
+          <p>Finish all five tasks before submitting.</p>
         </div>
 
       </div>
@@ -127,9 +123,7 @@
 
       <div class="question-card">
 
-        <span id="taskType" class="task-type">
-          PERSONAL RESPONSE
-        </span>
+        <span id="taskType" class="task-type"></span>
 
         <h1 id="taskQuestion"></h1>
 
@@ -145,11 +139,13 @@
         </div>
 
         <div class="microphone-wrapper">
+
           <button
             id="recordBtn"
             class="microphone-btn"
             aria-label="Start recording"
           >
+
             <svg
               width="38"
               height="38"
@@ -165,33 +161,24 @@
               <path d="M12 19v3"/>
               <path d="M8 22h8"/>
             </svg>
+
           </button>
+
         </div>
 
         <p id="recordingHint">
           Press the microphone and start speaking.
         </p>
 
-        <audio
-          id="audioPreview"
-          controls
-          class="hidden"
-        ></audio>
+        <audio id="audioPreview" controls class="hidden"></audio>
 
         <div class="recording-actions">
 
-          <button
-            id="retryBtn"
-            class="secondary-btn hidden"
-          >
+          <button id="retryBtn" class="secondary-btn hidden">
             Record again
           </button>
 
-          <button
-            id="nextTaskBtn"
-            class="primary-btn"
-            disabled
-          >
+          <button id="nextTaskBtn" class="primary-btn" disabled>
             Next task
           </button>
 
@@ -210,7 +197,7 @@
       <h2>Evaluating your speaking...</h2>
 
       <p class="subtitle">
-        Your answers are being analysed across all six criteria.
+        Your answers are being analysed.
       </p>
 
       <div class="processing-list">
@@ -243,18 +230,16 @@
       <p id="resultDescription" class="subtitle"></p>
 
       <div class="result-levels">
-
         <strong id="resultCurrentLevel">—</strong>
         <span>→</span>
         <strong id="resultTargetLevel">—</strong>
-
       </div>
 
       <div class="score-card">
 
         <span>Overall speaking score</span>
 
-        <strong id="overallScore">0%</strong>
+        <strong id="overallScore">—</strong>
 
         <div class="score-track">
           <div id="overallScoreBar"></div>
@@ -265,35 +250,23 @@
       </div>
 
       <div class="criteria-card">
-
         <h3>Speaking performance</h3>
-
         <div id="criteriaResults"></div>
-
       </div>
 
       <div class="feedback-card">
-
         <h3>What you did well</h3>
-
         <div id="strengthsList"></div>
-
       </div>
 
       <div class="feedback-card">
-
         <h3>What to improve</h3>
-
         <div id="improvementsList"></div>
-
       </div>
 
       <div class="feedback-card">
-
         <h3>Your next focus</h3>
-
         <p id="nextFocus"></p>
-
       </div>
 
       <div id="saveStatus" class="save-status"></div>
@@ -331,8 +304,8 @@
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="supabase.js"></script>
-  <script src="assessment.js"></script>
+  <script src="supabase.js?v=5"></script>
+  <script src="assessment.js?v=5" defer></script>
 
 </body>
 </html>
