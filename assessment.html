@@ -1,296 +1,338 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#f7f8fa">
+  <meta charset="UTF-8">
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+  >
+  <meta name="theme-color" content="#f7f8fa">
 
-    <title>Level Assessment | FluentTrack</title>
+  <title>Speaking Assessment | FluentTrack</title>
 
-    <link rel="stylesheet" href="assessment.css">
+  <link rel="stylesheet" href="assessment.css">
 </head>
 
 <body>
 
-    <header class="header">
-        <a href="index.html" class="logo">
-            FluentTrack<span>.</span>
-        </a>
+  <header class="header">
+    <a href="index.html" class="logo">
+      Fluent<span>Track.</span>
+    </a>
 
-        <nav>
-            <a href="index.html">Overview</a>
-            <a href="learning-path.html">Learning Path</a>
-            <a href="progress.html">Progress</a>
-        </nav>
-    </header>
+    <a href="learning-path.html" class="back-link">
+      Back to learning path
+    </a>
+  </header>
 
-    <main class="container">
+  <main class="container">
 
-        <section class="intro">
-            <p class="eyebrow">FLUENTTRACK ASSESSMENT</p>
+    <section id="loadingScreen" class="screen">
+      <div class="loader"></div>
+      <h2>Preparing your assessment...</h2>
+      <p>Please wait a moment.</p>
+    </section>
 
-            <h1>Prove your progress.</h1>
+    <section id="introScreen" class="screen hidden">
 
-            <p>
-                Complete your level assessment and find out
-                whether you are ready for the next stage.
-            </p>
-        </section>
+      <div class="eyebrow">SPEAKING LEVEL ASSESSMENT</div>
 
-        <div id="message" class="message hidden"></div>
+      <h1>Ready for the next level?</h1>
 
-        <!-- LOADING -->
+      <p class="subtitle">
+        Demonstrate your speaking ability and unlock your next
+        learning level.
+      </p>
 
-        <section id="loadingScreen" class="panel">
-            <h2>Loading your assessment...</h2>
-        </section>
+      <div class="level-card">
+        <div>
+          <span>Current level</span>
+          <strong id="currentLevel">—</strong>
+        </div>
 
-        <!-- WELCOME -->
+        <div class="level-arrow">→</div>
 
-        <section id="welcomeScreen" class="hidden">
+        <div>
+          <span>Target level</span>
+          <strong id="targetLevel">—</strong>
+        </div>
+      </div>
 
-            <div class="level-card">
+      <div class="info-grid">
 
-                <div>
-                    <p class="muted">CURRENT LEVEL</p>
-                    <h1 id="currentLevel">—</h1>
-                </div>
+        <div class="info-card">
+          <span>01</span>
+          <strong>5 speaking tasks</strong>
+          <p>Answer naturally using your microphone.</p>
+        </div>
+
+        <div class="info-card">
+          <span>02</span>
+          <strong>6 evaluation criteria</strong>
+          <p>Your speaking skills will be assessed together.</p>
+        </div>
+
+        <div class="info-card">
+          <span>03</span>
+          <strong>85% passing score</strong>
+          <p>Every individual criterion must reach at least 85%.</p>
+        </div>
+
+        <div class="info-card">
+          <span>04</span>
+          <strong>One complete assessment</strong>
+          <p>Finish all five tasks before submitting your answers.</p>
+        </div>
+
+      </div>
+
+      <div class="criteria-card">
+
+        <h3>What we evaluate</h3>
+
+        <div class="criteria-list">
+          <span>Fluency</span>
+          <span>Grammar</span>
+          <span>Vocabulary</span>
+          <span>Coherence</span>
+          <span>Pronunciation</span>
+          <span>Task achievement</span>
+        </div>
+
+      </div>
+
+      <button id="startAssessmentBtn" class="primary-btn">
+        Start assessment
+      </button>
+
+    </section>
+
+    <section id="taskScreen" class="screen hidden">
+
+      <div class="task-top">
 
-                <div class="arrow">→</div>
+        <div>
+          <div class="eyebrow">YOUR SPEAKING ASSESSMENT</div>
+          <h2 id="taskCounter">Task 1 of 5</h2>
+        </div>
 
-                <div>
-                    <p class="muted">TARGET LEVEL</p>
-                    <h1 id="targetLevel">—</h1>
-                </div>
+        <div class="timer-box">
+          <span>Time left</span>
+          <strong id="timer">01:00</strong>
+        </div>
 
-            </div>
+      </div>
 
-            <div class="panel">
+      <div id="progressDots" class="progress-dots"></div>
+
+      <div class="question-card">
 
-                <h2>Assessment structure</h2>
+        <span id="taskType" class="task-type">
+          PERSONAL RESPONSE
+        </span>
 
-                <div class="skills">
+        <h1 id="taskQuestion"></h1>
 
-                    <div class="skill">
-                        <span>01</span>
-                        <div>
-                            <strong>Grammar</strong>
-                            <p>Accuracy and sentence structure</p>
-                        </div>
-                    </div>
+        <p id="taskInstruction"></p>
 
-                    <div class="skill">
-                        <span>02</span>
-                        <div>
-                            <strong>Vocabulary</strong>
-                            <p>Meaning and appropriate word choice</p>
-                        </div>
-                    </div>
+      </div>
 
-                    <div class="skill">
-                        <span>03</span>
-                        <div>
-                            <strong>Reading</strong>
-                            <p>Comprehension and interpretation</p>
-                        </div>
-                    </div>
+      <div class="recording-card">
 
-                    <div class="skill">
-                        <span>04</span>
-                        <div>
-                            <strong>Speaking</strong>
-                            <p>Fluency, arguments and coherence</p>
-                        </div>
-                    </div>
+        <div id="recordingIndicator" class="recording-indicator">
+          <span class="recording-dot"></span>
+          <span id="recordingStatus">Ready to record</span>
+        </div>
 
-                </div>
+        <div class="microphone-wrapper">
+          <button
+            id="recordBtn"
+            class="microphone-btn"
+            aria-label="Start recording"
+          >
+            <svg
+              width="38"
+              height="38"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <rect x="9" y="2" width="6" height="12" rx="3"/>
+              <path d="M5 10v2a7 7 0 0 0 14 0v-2"/>
+              <path d="M12 19v3"/>
+              <path d="M8 22h8"/>
+            </svg>
+          </button>
+        </div>
 
-                <div class="requirements">
+        <p id="recordingHint">
+          Press the microphone and start speaking.
+        </p>
 
-                    <h3>Passing requirements</h3>
+        <audio
+          id="audioPreview"
+          controls
+          class="hidden"
+        ></audio>
 
-                    <p>At least 70% in every section.</p>
-                    <p>At least 75% overall.</p>
+        <div class="recording-actions">
 
-                </div>
+          <button
+            id="retryBtn"
+            class="secondary-btn hidden"
+          >
+            Record again
+          </button>
 
-                <button id="startBtn" class="primary">
-                    Start assessment
-                </button>
+          <button
+            id="nextTaskBtn"
+            class="primary-btn"
+            disabled
+          >
+            Next task
+          </button>
 
-            </div>
+        </div>
 
-        </section>
+      </div>
 
-        <!-- TEST -->
+    </section>
 
-        <section id="testScreen" class="hidden">
+    <section id="processingScreen" class="screen hidden">
 
-            <div class="test-header">
+      <div class="loader"></div>
 
-                <div>
-                    <p class="eyebrow" id="partNumber">
-                        PART 1 OF 4
-                    </p>
+      <div class="eyebrow">AI SPEAKING ANALYSIS</div>
 
-                    <h2 id="partTitle">Grammar</h2>
-                </div>
+      <h2>Evaluating your speaking...</h2>
 
-                <span id="progressText">0%</span>
+      <p class="subtitle">
+        Your answers are being analysed across all six criteria.
+      </p>
 
-            </div>
+      <div class="processing-list">
 
-            <div class="progress-track">
-                <div id="progressFill"></div>
-            </div>
+        <div class="processing-item">
+          <span class="processing-dot"></span>
+          Analysing your responses
+        </div>
 
-            <div id="questionsContainer"></div>
+        <div class="processing-item">
+          <span class="processing-dot"></span>
+          Evaluating speaking skills
+        </div>
 
-            <!-- SPEAKING -->
+        <div class="processing-item">
+          <span class="processing-dot"></span>
+          Preparing personalised feedback
+        </div>
 
-            <div id="speakingContainer" class="panel hidden">
+      </div>
 
-                <h2>Speaking challenge</h2>
+    </section>
 
-                <p id="speakingTopic" class="speaking-topic"></p>
+    <section id="resultScreen" class="screen hidden">
 
-                <p class="muted">
-                    Record your answer or type it below.
-                    Aim for a clear, developed answer.
-                </p>
+      <div id="resultBadge" class="result-badge"></div>
 
-                <div class="record-controls">
+      <h1 id="resultTitle"></h1>
 
-                    <button id="recordBtn" class="secondary">
-                        Start recording
-                    </button>
+      <p id="resultDescription" class="subtitle"></p>
 
-                    <button
-                        id="stopBtn"
-                        class="secondary"
-                        disabled>
-                        Stop recording
-                    </button>
+      <div class="result-levels">
 
-                </div>
+        <strong id="resultCurrentLevel">—</strong>
+        <span>→</span>
+        <strong id="resultTargetLevel">—</strong>
 
-                <p id="recordStatus" class="muted"></p>
+      </div>
 
-                <textarea
-                    id="speakingAnswer"
-                    placeholder="Your spoken or written answer..."
-                    rows="8"></textarea>
+      <div class="score-card">
 
-                <p id="wordCount" class="muted">
-                    0 words
-                </p>
+        <span>Overall speaking score</span>
 
-                <p class="note">
-                    Speaking feedback is based on recognized
-                    or typed words. Pronunciation and intonation
-                    are not measured.
-                </p>
+        <strong id="overallScore">0%</strong>
 
-            </div>
+        <div class="score-track">
+          <div id="overallScoreBar"></div>
+        </div>
 
-            <div class="actions">
+        <p>Required: 85% in every criterion</p>
 
-                <button
-                    id="backBtn"
-                    class="secondary hidden">
-                    Back
-                </button>
+      </div>
 
-                <button id="nextBtn" class="primary">
-                    Continue
-                </button>
+      <div class="criteria-card">
 
-            </div>
+        <h3>Speaking performance</h3>
 
-        </section>
+        <div id="criteriaResults"></div>
 
-        <!-- PROCESSING -->
+      </div>
 
-        <section
-            id="processingScreen"
-            class="panel hidden">
+      <div class="feedback-card">
 
-            <div class="spinner"></div>
+        <h3>What you did well</h3>
 
-            <h2>Analyzing your performance...</h2>
+        <div id="strengthsList"></div>
 
-            <p class="muted">
-                We are checking your answers
-                and preparing feedback.
-            </p>
+      </div>
 
-        </section>
+      <div class="feedback-card">
 
-        <!-- RESULTS -->
+        <h3>What to improve</h3>
 
-        <section id="resultScreen" class="hidden">
+        <div id="improvementsList"></div>
 
-            <div class="result-hero">
+      </div>
 
-                <p class="eyebrow">
-                    ASSESSMENT RESULT
-                </p>
+      <div class="feedback-card">
 
-                <div
-                    id="overallScore"
-                    class="overall-score">
-                    0%
-                </div>
+        <h3>Your next focus</h3>
 
-                <h1 id="resultTitle"></h1>
+        <p id="nextFocus"></p>
 
-                <p id="resultDescription"></p>
+      </div>
 
-            </div>
+      <div id="saveStatus" class="save-status"></div>
 
-            <div class="panel">
+      <a
+        href="learning-path.html"
+        class="primary-btn button-link"
+      >
+        Back to learning path
+      </a>
 
-                <h2>Skill breakdown</h2>
+    </section>
 
-                <div id="skillResults"></div>
+    <section id="errorScreen" class="screen hidden">
 
-            </div>
+      <div class="eyebrow">SOMETHING WENT WRONG</div>
 
-            <div class="panel">
+      <h1>We couldn't complete the assessment.</h1>
 
-                <h2>Speaking feedback</h2>
+      <p id="errorMessage" class="subtitle"></p>
 
-                <p id="speakingFeedback"></p>
+      <button id="retryConnectionBtn" class="primary-btn">
+        Try again
+      </button>
 
-                <h3>Next steps</h3>
+      <a
+        href="learning-path.html"
+        class="secondary-btn button-link"
+      >
+        Back to learning path
+      </a>
 
-                <div id="nextSteps"></div>
+    </section>
 
-            </div>
+  </main>
 
-            <div id="saveStatus" class="message"></div>
-
-            <a
-                href="learning-path.html"
-                class="primary link-button">
-                Back to Learning Path
-            </a>
-
-        </section>
-
-    </main>
-
-    <!-- SUPABASE LIBRARY -->
-
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
-    <!-- SUPABASE CONNECTION -->
-
-    <script src="supabase.js"></script>
-
-    <!-- ASSESSMENT LOGIC -->
-
-    <script src="assessment.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase.js"></script>
+  <script src="assessment.js"></script>
 
 </body>
 </html>
