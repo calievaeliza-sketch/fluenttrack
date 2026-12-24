@@ -1,247 +1,512 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#f5f7fa">
-  <title>Diagnostic Test | FluentTrack</title>
-  <link rel="stylesheet" href="diagnostic.css">
+
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+  >
+
+  <meta
+    name="theme-color"
+    content="#f7f8fa"
+  >
+
+  <title>
+    Speaking Diagnostic — FluentTrack
+  </title>
+
+  <link
+    rel="stylesheet"
+    href="styles.css"
+  >
+
+  <link
+    rel="stylesheet"
+    href="diagnostic.css"
+  >
+
+  <style>
+    .hidden {
+      display: none !important;
+    }
+
+    .ft-diagnostic {
+      width: min(100% - 32px, 760px);
+      margin: 45px auto 80px;
+      color: #18212f;
+    }
+
+    .ft-back {
+      display: inline-flex;
+      margin-bottom: 22px;
+      color: #64748b;
+      font-size: 14px;
+      text-decoration: none;
+    }
+
+    .ft-card {
+      background: #fff;
+      border: 1px solid #e6eaf0;
+      border-radius: 24px;
+      padding: 36px;
+      box-shadow: 0 12px 35px rgba(15,23,42,.05);
+    }
+
+    .ft-eyebrow {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      color: #64748b;
+      text-transform: uppercase;
+    }
+
+    .ft-title {
+      margin: 14px 0;
+      font-size: clamp(32px, 6vw, 46px);
+      line-height: 1.12;
+      letter-spacing: -1.8px;
+    }
+
+    .ft-description {
+      color: #64748b;
+      font-size: 15px;
+      line-height: 1.7;
+      max-width: 520px;
+    }
+
+    .ft-feature-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin: 26px 0;
+    }
+
+    .ft-feature {
+      border: 1px solid #e8ebf0;
+      background: #fafbfc;
+      border-radius: 15px;
+      padding: 17px;
+    }
+
+    .ft-feature-icon {
+      font-size: 23px;
+      margin-bottom: 10px;
+    }
+
+    .ft-feature strong {
+      display: block;
+      font-size: 14px;
+      margin-bottom: 5px;
+    }
+
+    .ft-feature span {
+      color: #718096;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .ft-button {
+      width: 100%;
+      min-height: 52px;
+      border: none;
+      border-radius: 12px;
+      background: #172033;
+      color: white;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity .2s;
+    }
+
+    .ft-button:hover {
+      opacity: .88;
+    }
+
+    .ft-button:disabled {
+      opacity: .5;
+      cursor: not-allowed;
+    }
+
+    .ft-secondary {
+      background: #edf0f4;
+      color: #263244;
+    }
+
+    .ft-note {
+      margin-top: 16px;
+      text-align: center;
+      color: #8490a0;
+      font-size: 12px;
+    }
+
+    .ft-progress-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      color: #64748b;
+      margin-bottom: 10px;
+    }
+
+    .ft-progress-track {
+      width: 100%;
+      height: 7px;
+      background: #edf0f4;
+      border-radius: 10px;
+      overflow: hidden;
+      margin-bottom: 25px;
+    }
+
+    .ft-progress-fill {
+      width: 0;
+      height: 100%;
+      background: #64748b;
+      border-radius: 10px;
+      transition: width .3s;
+    }
+
+    .ft-recorder {
+      margin: 24px 0;
+      padding: 24px;
+      text-align: center;
+      border: 1px solid #e8ebf0;
+      border-radius: 18px;
+      background: #fafbfc;
+    }
+
+    .ft-microphone {
+      width: 64px;
+      height: 64px;
+      display: grid;
+      place-items: center;
+      margin: 0 auto 15px;
+      border-radius: 50%;
+      background: #e9edf3;
+      font-size: 28px;
+    }
+
+    .ft-time {
+      font-size: 32px;
+      font-weight: 650;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 2px;
+      margin: 10px 0;
+    }
+
+    .ft-status {
+      font-size: 13px;
+      color: #64748b;
+      margin-bottom: 20px;
+    }
+
+    .ft-recorder .ft-button {
+      max-width: 300px;
+      margin: 5px auto;
+    }
+
+    .ft-error {
+      color: #dc2626;
+      font-size: 13px;
+      line-height: 1.6;
+      margin: 12px 0;
+    }
+
+    .ft-loading {
+      text-align: center;
+      padding: 45px 15px;
+    }
+
+    .ft-spinner {
+      width: 42px;
+      height: 42px;
+      border: 3px solid #e5e7eb;
+      border-top-color: #64748b;
+      border-radius: 50%;
+      margin: 0 auto 20px;
+      animation: ft-spin .8s linear infinite;
+    }
+
+    @keyframes ft-spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    @media (max-width: 550px) {
+      .ft-card {
+        padding: 22px;
+        border-radius: 19px;
+      }
+
+      .ft-feature-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+
+      .ft-feature {
+        padding: 13px;
+      }
+    }
+  </style>
 </head>
+
 <body>
 
-  <header class="header">
-    <a href="index.html" class="logo">FluentTrack</a>
-    <a href="index.html" class="back-link">Back to dashboard</a>
-  </header>
+  <main class="ft-diagnostic">
 
-  <main class="main">
+    <a
+      class="ft-back"
+      href="index.html"
+    >
+      ← Back to dashboard
+    </a>
 
-    <section class="intro" id="intro">
-      <span class="eyebrow">YOUR ENGLISH JOURNEY</span>
-      <h1>Discover your English level</h1>
-      <p>
-        Take this diagnostic assessment to find out your current English
-        level and discover which skills you should improve.
+    <!-- ==========================================
+         INTRODUCTION
+    =========================================== -->
+
+    <section
+      id="intro"
+      class="ft-card"
+    >
+
+      <div class="ft-eyebrow">
+        FluentTrack · Speaking Diagnostic
+      </div>
+
+      <h1 class="ft-title">
+        Discover your<br>
+        speaking level.
+      </h1>
+
+      <p class="ft-description">
+        Find out how confidently you communicate
+        in English, discover your strengths and
+        build a learning path around your actual
+        speaking ability.
       </p>
 
-      <div class="skill-preview">
-        <div class="skill">
-          <span class="skill-icon">G</span>
-          <div>
-            <strong>Grammar</strong>
-            <small>Test your grammar knowledge</small>
-          </div>
+      <div class="ft-feature-grid">
+
+        <div class="ft-feature">
+          <div class="ft-feature-icon">🎙️</div>
+          <strong>5 speaking tasks</strong>
+          <span>Real spoken answers</span>
         </div>
 
-        <div class="skill">
-          <span class="skill-icon">V</span>
-          <div>
-            <strong>Vocabulary</strong>
-            <small>Check your vocabulary range</small>
-          </div>
+        <div class="ft-feature">
+          <div class="ft-feature-icon">◷</div>
+          <strong>8–10 minutes</strong>
+          <span>Complete assessment</span>
         </div>
 
-        <div class="skill">
-          <span class="skill-icon">R</span>
-          <div>
-            <strong>Reading</strong>
-            <small>Understand written English</small>
-          </div>
+        <div class="ft-feature">
+          <div class="ft-feature-icon">↗</div>
+          <strong>A1–C2</strong>
+          <span>Including B1+</span>
         </div>
 
-        <div class="skill">
-          <span class="skill-icon">S</span>
-          <div>
-            <strong>Speaking</strong>
-            <small>Complete a speaking assessment</small>
-          </div>
+        <div class="ft-feature">
+          <div class="ft-feature-icon">◎</div>
+          <strong>Personal feedback</strong>
+          <span>Strengths and next steps</span>
         </div>
+
       </div>
 
-      <div class="test-info">
-        <span>18 questions</span>
-        <span>4 skills</span>
-        <span>Approximately 15–20 minutes</span>
-      </div>
-
-      <button class="primary-btn" id="beginBtn">
-        Start diagnostic test
-        <span>→</span>
+      <button
+        id="beginBtn"
+        class="ft-button"
+        type="button"
+      >
+        Start speaking diagnostic →
       </button>
 
-      <p class="notice">
-        Your results will be saved to your FluentTrack account.
+      <p class="ft-note">
+        Microphone access is required.
       </p>
-    </section>
-
-    <section class="test-section hidden" id="testSection">
-
-      <div class="test-top">
-        <div>
-          <span class="eyebrow" id="sectionLabel">GRAMMAR</span>
-          <h2 id="questionCounter">Question 1 of 18</h2>
-        </div>
-        <span class="progress-percent" id="progressPercent">0%</span>
-      </div>
-
-      <div class="progress-track">
-        <div class="progress-fill" id="progressFill"></div>
-      </div>
-
-      <div class="question-card" id="questionCard">
-        <p class="question-number" id="questionNumber">QUESTION 01</p>
-        <h2 id="questionText"></h2>
-        <div class="options" id="options"></div>
-      </div>
-
-      <div class="test-navigation">
-        <button class="secondary-btn" id="previousBtn" disabled>
-          Previous
-        </button>
-        <button class="primary-btn" id="nextBtn" disabled>
-          Next question →
-        </button>
-      </div>
 
     </section>
 
-    <section class="speaking-section hidden" id="speakingSection">
+    <!-- ==========================================
+         LEGACY QUESTION ELEMENTS
+         Hidden compatibility elements.
+         No grammar/reading test is displayed.
+    =========================================== -->
 
-      <span class="eyebrow">FINAL PART · SPEAKING</span>
-      <h1>Let's check your speaking</h1>
+    <section
+      id="testSection"
+      class="hidden"
+    >
 
-      <p class="section-description">
-        Speak naturally and express your ideas. Try to give a detailed answer
-        with explanations and examples.
-      </p>
+      <span id="questionCounter"></span>
+      <span id="questionNumber"></span>
+      <span id="sectionLabel"></span>
+      <div id="questionText"></div>
+      <div id="options"></div>
 
-      <div class="speaking-prompt">
-        <span class="prompt-label">YOUR TOPIC</span>
-        <h2>Learning and personal development</h2>
-        <p>
-          Do you think learning English can change a person's future?
-          Explain your opinion and give examples.
-        </p>
-        <ul>
-          <li>Why do people learn foreign languages?</li>
-          <li>What difficulties can language learners face?</li>
-          <li>How can technology make learning more effective?</li>
-        </ul>
+      <button
+        id="previousBtn"
+        type="button"
+      ></button>
+
+      <button
+        id="nextBtn"
+        type="button"
+      ></button>
+
+    </section>
+
+    <!-- ==========================================
+         SPEAKING TASKS
+    =========================================== -->
+
+    <section
+      id="speakingSection"
+      class="ft-card hidden"
+    >
+
+      <div class="ft-progress-header">
+
+        <span>Speaking diagnostic</span>
+
+        <span id="progressPercent">
+          0%
+        </span>
+
       </div>
 
-      <div class="recording-card">
-        <div class="recording-status" id="recordingStatus">
-          Ready when you are
-        </div>
+      <div class="ft-progress-track">
 
-        <div class="recording-time" id="recordingTime">00:00</div>
+        <div
+          id="progressFill"
+          class="ft-progress-fill"
+        ></div>
 
-        <div class="recording-buttons">
-          <button class="primary-btn" id="startSpeakingBtn">
-            Start speaking
-          </button>
-          <button class="secondary-btn hidden" id="stopSpeakingBtn">
-            Finish speaking
-          </button>
-        </div>
-
-        <p class="notice">
-          You can also type your answer below if speech recognition
-          is unavailable.
-        </p>
-
-        <label for="speakingTranscript">Your answer</label>
-        <textarea
-          id="speakingTranscript"
-          placeholder="Your spoken answer will appear here. You can also type your answer..."
-          rows="7"
-        ></textarea>
       </div>
 
-      <button class="primary-btn full-btn" id="finishDiagnosticBtn">
-        Analyse my results →
+      <!-- Task content is generated by JS -->
+
+      <div class="ft-recorder">
+
+        <div class="ft-microphone">
+          🎙️
+        </div>
+
+        <div
+          id="recordingTime"
+          class="ft-time"
+        >
+          00:00
+        </div>
+
+        <div
+          id="recordingStatus"
+          class="ft-status"
+          aria-live="polite"
+        >
+          Ready to record
+        </div>
+
+        <button
+          id="startSpeakingBtn"
+          class="ft-button"
+          type="button"
+        >
+          Start recording
+        </button>
+
+        <button
+          id="stopSpeakingBtn"
+          class="ft-button ft-secondary hidden"
+          type="button"
+        >
+          Stop recording
+        </button>
+
+      </div>
+
+      <p
+        id="speakingError"
+        class="ft-error"
+        role="alert"
+      ></p>
+
+      <!-- Old written-answer input is disabled -->
+
+      <textarea
+        id="speakingTranscript"
+        class="hidden"
+        disabled
+      ></textarea>
+
+      <button
+        id="finishDiagnosticBtn"
+        class="ft-button hidden"
+        type="button"
+      >
+        Next speaking task →
       </button>
 
-      <p class="error-message" id="speakingError"></p>
+    </section>
+
+    <!-- ==========================================
+         AI ANALYSIS
+    =========================================== -->
+
+    <section
+      id="loadingSection"
+      class="ft-card ft-loading hidden"
+    >
+
+      <div class="ft-spinner"></div>
+
+      <h2>
+        Analysing your speaking
+      </h2>
+
+      <p class="ft-description">
+        We are processing your spoken answers
+        and identifying your current speaking
+        level.
+      </p>
+
+      <p class="ft-note">
+        This may take a few minutes.
+        Please keep this page open.
+      </p>
 
     </section>
 
-    <section class="loading-section hidden" id="loadingSection">
-      <div class="loader"></div>
-      <h2>Analysing your English...</h2>
-      <p>
-        We're evaluating your answers and preparing your diagnostic report.
-      </p>
-    </section>
+    <!-- ==========================================
+         RESULTS
+    =========================================== -->
 
-    <section class="results-section hidden" id="resultsSection">
+    <section
+      id="resultsSection"
+      class="ft-card hidden"
+    >
 
-      <span class="eyebrow">YOUR DIAGNOSTIC RESULTS</span>
-      <h1>Your English level</h1>
-
-      <div class="level-card">
-        <span>ESTIMATED CEFR LEVEL</span>
-        <div class="level-value" id="levelValue">B1</div>
-        <p id="levelDescription"></p>
-      </div>
-
-      <div class="overall-result">
-        <div>
-          <span>Overall score</span>
-          <strong id="overallScore">0%</strong>
-        </div>
-        <div class="score-track">
-          <div class="score-fill" id="overallFill"></div>
-        </div>
-      </div>
-
-      <h2 class="results-heading">Your skill breakdown</h2>
-
-      <div class="skill-results">
-        <div class="result-skill">
-          <div><span>Grammar</span><strong id="grammarScore">0%</strong></div>
-          <div class="score-track"><div class="score-fill" id="grammarFill"></div></div>
-        </div>
-
-        <div class="result-skill">
-          <div><span>Vocabulary</span><strong id="vocabularyScore">0%</strong></div>
-          <div class="score-track"><div class="score-fill" id="vocabularyFill"></div></div>
-        </div>
-
-        <div class="result-skill">
-          <div><span>Reading</span><strong id="readingScore">0%</strong></div>
-          <div class="score-track"><div class="score-fill" id="readingFill"></div></div>
-        </div>
-
-        <div class="result-skill">
-          <div><span>Speaking</span><strong id="speakingScore">0%</strong></div>
-          <div class="score-track"><div class="score-fill" id="speakingFill"></div></div>
-        </div>
-      </div>
-
-      <div class="recommendation-card">
-        <h2>Your next steps</h2>
-        <div id="recommendations"></div>
-      </div>
-
-      <p class="notice result-note">
-        This is an initial estimate based on this diagnostic test, not an
-        official CEFR certification. Speaking is evaluated from the text
-        of your answer; pronunciation and intonation are not assessed.
-      </p>
-
-      <div class="result-actions">
-        <a href="progress.html" class="primary-btn">View my progress →</a>
-        <a href="index.html" class="secondary-btn">Back to dashboard</a>
-      </div>
+      <!-- Results are generated by diagnostic.js -->
 
     </section>
 
   </main>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <!-- ==========================================
+       SUPABASE
+  =========================================== -->
+
+  <script
+    src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"
+  ></script>
+
   <script src="supabase.js"></script>
-  <script src="diagnostic.js"></script>
+
+  <script src="diagnostic.js?v=8"></script>
 
 </body>
+
 </html>
