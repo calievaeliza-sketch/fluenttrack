@@ -15,39 +15,64 @@
   </header>
 
   <main class="container">
+
     <section class="intro">
       <span class="eyebrow">YOUR PERSONAL LEARNING JOURNEY</span>
       <h1>Learning Path</h1>
-      <p>Set your learning goals, choose your assessment schedule and work towards your next English level.</p>
+      <p>
+        Build your personal speaking improvement plan
+        based on your diagnostic results.
+      </p>
     </section>
 
     <section class="level-card">
       <div>
-        <span class="card-label">YOUR CURRENT LEVEL</span>
+        <span class="card-label">YOUR CURRENT SPEAKING LEVEL</span>
         <div class="level-value" id="currentLevel">—</div>
-        <p id="levelDescription">Your diagnostic result will appear here.</p>
+        <p id="levelDescription">
+          Your diagnostic result will appear here.
+        </p>
       </div>
-      <a href="diagnostic.html" class="text-link">Retake diagnostic test →</a>
+
+      <a href="diagnostic.html" class="text-link">
+        Take diagnostic test →
+      </a>
     </section>
 
-    <section class="settings-card">
+    <section id="diagnosticNotice" class="settings-card">
+      <h2 id="diagnosticNoticeTitle">Checking your diagnostic results...</h2>
+      <p id="diagnosticNoticeText" class="muted">
+        Please wait while we load your speaking level.
+      </p>
+      <a
+        id="diagnosticLink"
+        href="diagnostic.html"
+        class="text-link"
+        style="display:none"
+      >
+        Start speaking diagnostic →
+      </a>
+    </section>
+
+    <section id="settingsCard" class="settings-card" hidden>
       <span class="eyebrow">PLAN YOUR PROGRESS</span>
       <h2>Set your learning goals</h2>
-      <p class="muted">Choose where you want to go and how often you want to check your progress.</p>
+      <p class="muted">
+        Choose your target level and how often you want
+        to assess your speaking progress.
+      </p>
 
       <form id="learningPathForm">
+
         <label for="targetLevel">Target level</label>
         <select id="targetLevel" required>
           <option value="">Choose your target level</option>
-          <option value="A1">A1 — Beginner</option>
-          <option value="A2">A2 — Elementary</option>
-          <option value="B1">B1 — Intermediate</option>
-          <option value="B2">B2 — Upper-intermediate</option>
-          <option value="C1">C1 — Advanced</option>
-          <option value="C2">C2 — Proficient</option>
         </select>
 
-        <label for="assessmentInterval">How often would you like to take an assessment?</label>
+        <label for="assessmentInterval">
+          How often would you like to take an assessment?
+        </label>
+
         <select id="assessmentInterval" required>
           <option value="7">Every 7 days</option>
           <option value="14">Every 14 days</option>
@@ -59,52 +84,71 @@
 
         <div class="schedule-preview">
           <span>YOUR NEXT ASSESSMENT</span>
-          <strong id="nextAssessmentPreview">Choose your schedule</strong>
-          <small>You can change this schedule whenever you need.</small>
+          <strong id="nextAssessmentPreview">
+            Choose your schedule
+          </strong>
+          <small>
+            You can change this schedule whenever you need.
+          </small>
         </div>
 
-        <button type="submit" class="primary-btn" id="savePathBtn">
+        <button
+          type="submit"
+          class="primary-btn"
+          id="savePathBtn"
+        >
           Save my learning path →
         </button>
 
         <p id="formMessage" class="message" role="status"></p>
+
       </form>
     </section>
 
     <section class="journey-card">
       <span class="eyebrow">YOUR JOURNEY</span>
       <h2>Level progression</h2>
+
       <div class="level-track" id="levelTrack">
         <div class="track-level">A1</div>
         <div class="track-level">A2</div>
         <div class="track-level">B1</div>
+        <div class="track-level">B1+</div>
         <div class="track-level">B2</div>
         <div class="track-level">C1</div>
         <div class="track-level">C2</div>
       </div>
-      <p class="muted" id="journeyMessage">Complete your diagnostic test to begin your journey.</p>
+
+      <p class="muted" id="journeyMessage">
+        Complete your diagnostic test to begin your journey.
+      </p>
     </section>
 
     <section class="schedule-card">
       <span class="eyebrow">YOUR SCHEDULE</span>
       <h2>Assessment overview</h2>
+
       <div class="schedule-row">
         <span>Assessment frequency</span>
         <strong id="savedInterval">Not set</strong>
       </div>
+
       <div class="schedule-row">
         <span>Next assessment</span>
         <strong id="savedDate">Not scheduled</strong>
       </div>
+
       <div class="schedule-row">
         <span>Learning path status</span>
         <strong id="pathStatus">Not started</strong>
       </div>
     </section>
+
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase.js"></script>
-  <script src="learning-path.js"></script>
+  <script src="learning-path.js?v=10"></script>
+
 </body>
 </html>
