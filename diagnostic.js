@@ -1,929 +1,1214 @@
-const client = window.supabaseClient;
+"use strict";
 
-const AI_URL = "https://fluenttrack-ai.calievaeliza.workers.dev/";
+const AI_URL =
+  "https://fluenttrack-ai.calievaeliza.workers.dev/diagnostic";
 
-const questions = [
-  // GRAMMAR — 6 questions
-  {
-    id: "g1",
-    section: "Grammar",
-    question: "She _____ to school every day.",
-    options: ["go", "goes", "going", "gone"],
-    answer: 1
-  },
-  {
-    id: "g2",
-    section: "Grammar",
-    question: "If I _____ more time, I would learn another language.",
-    options: ["have", "will have", "had", "would have"],
-    answer: 2
-  },
-  {
-    id: "g3",
-    section: "Grammar",
-    question: "By the time we arrived, the film _____.",
-    options: [
-      "already started",
-      "has already started",
-      "had already started",
-      "was already starting"
-    ],
-    answer: 2
-  },
-  {
-    id: "g4",
-    section: "Grammar",
-    question: "Not only _____ the exam, but she also received the highest score.",
-    options: [
-      "she passed",
-      "did she pass",
-      "she had passed",
-      "passed she"
-    ],
-    answer: 1
-  },
-  {
-    id: "g5",
-    section: "Grammar",
-    question: "The report _____ by the time the manager arrives tomorrow.",
-    options: [
-      "will complete",
-      "will have completed",
-      "will have been completed",
-      "has been completing"
-    ],
-    answer: 2
-  },
-  {
-    id: "g6",
-    section: "Grammar",
-    question: "I wish I _____ so much time on that project yesterday.",
-    options: [
-      "didn't waste",
-      "haven't wasted",
-      "wouldn't waste",
-      "hadn't wasted"
-    ],
-    answer: 3
-  },
+const LEVELS = [
+  "A1",
+  "A2",
+  "B1",
+  "B1+",
+  "B2",
+  "C1",
+  "C2"
+];
 
-  // VOCABULARY — 6 questions
+const TASKS = [
   {
-    id: "v1",
-    section: "Vocabulary",
-    question: "Choose the closest meaning of 'reliable'.",
-    options: [
-      "Difficult to understand",
-      "Able to be trusted",
-      "Extremely expensive",
-      "Likely to change"
-    ],
-    answer: 1
+    title: "Introduce yourself",
+    prompt:
+      "Tell us about yourself, your interests and your daily life.",
+    time: 45
   },
   {
-    id: "v2",
-    section: "Vocabulary",
-    question: "The company needs to _____ its resources more effectively.",
-    options: [
-      "allocate",
-      "hesitate",
-      "persuade",
-      "interpret"
-    ],
-    answer: 0
+    title: "Describe an experience",
+    prompt:
+      "Describe a situation in which you learned something important. What happened and what did you learn?",
+    time: 60
   },
   {
-    id: "v3",
-    section: "Vocabulary",
-    question: "Which word means 'to make something less severe'?",
-    options: [
-      "intensify",
-      "complicate",
-      "mitigate",
-      "undermine"
-    ],
-    answer: 2
+    title: "Express your opinion",
+    prompt:
+      "Do you think technology improves communication between people? Explain your opinion and give an example.",
+    time: 90
   },
   {
-    id: "v4",
-    section: "Vocabulary",
-    question: "Her explanation was so _____ that nobody misunderstood the instructions.",
-    options: [
-      "ambiguous",
-      "coherent",
-      "reluctant",
-      "redundant"
-    ],
-    answer: 1
+    title: "Develop an argument",
+    prompt:
+      "Should schools focus more on practical skills than traditional academic subjects? Discuss both sides and explain your position.",
+    time: 120
   },
   {
-    id: "v5",
-    section: "Vocabulary",
-    question: "The new policy may have serious _____ for small businesses.",
-    options: [
-      "implications",
-      "permissions",
-      "intentions",
-      "assumptions"
-    ],
-    answer: 0
-  },
-  {
-    id: "v6",
-    section: "Vocabulary",
-    question: "Choose the best word: The evidence was not _____ enough to support the conclusion.",
-    options: [
-      "substantial",
-      "temporary",
-      "conventional",
-      "reluctant"
-    ],
-    answer: 0
-  },
-
-  // READING — 6 questions
-  {
-    id: "r1",
-    section: "Reading",
-    passage:
-      "Many students believe that studying for long hours is the best way to achieve good results. However, research suggests that short, focused study sessions with regular breaks can improve concentration and memory. The quality of study is often more important than the number of hours spent studying.",
-    question: "What is the main idea of the passage?",
-    options: [
-      "Students should study for as many hours as possible.",
-      "Study quality can matter more than study duration.",
-      "Taking breaks prevents students from learning.",
-      "Memory is unrelated to concentration."
-    ],
-    answer: 1
-  },
-  {
-    id: "r2",
-    section: "Reading",
-    passage:
-      "Many students believe that studying for long hours is the best way to achieve good results. However, research suggests that short, focused study sessions with regular breaks can improve concentration and memory. The quality of study is often more important than the number of hours spent studying.",
-    question: "According to the passage, what can regular breaks improve?",
-    options: [
-      "Concentration and memory",
-      "The number of school subjects",
-      "The length of examinations",
-      "The difficulty of assignments"
-    ],
-    answer: 0
-  },
-  {
-    id: "r3",
-    section: "Reading",
-    passage:
-      "Urban green spaces provide more than visual beauty. Parks and gardens can reduce the effects of heat, support biodiversity and create opportunities for social interaction. Nevertheless, their benefits are not always distributed equally, as some neighbourhoods have far less access to green areas than others.",
-    question: "Which benefit of green spaces is NOT mentioned?",
-    options: [
-      "Reducing the effects of heat",
-      "Supporting biodiversity",
-      "Creating opportunities for social interaction",
-      "Increasing public transport availability"
-    ],
-    answer: 3
-  },
-  {
-    id: "r4",
-    section: "Reading",
-    passage:
-      "Urban green spaces provide more than visual beauty. Parks and gardens can reduce the effects of heat, support biodiversity and create opportunities for social interaction. Nevertheless, their benefits are not always distributed equally, as some neighbourhoods have far less access to green areas than others.",
-    question: "What problem does the writer highlight?",
-    options: [
-      "Parks are too expensive to maintain.",
-      "Some neighbourhoods have less access to green spaces.",
-      "Green spaces reduce biodiversity.",
-      "People no longer use public gardens."
-    ],
-    answer: 1
-  },
-  {
-    id: "r5",
-    section: "Reading",
-    passage:
-      "The rapid development of artificial intelligence has encouraged schools to reconsider traditional assessment methods. Although automated tools can provide immediate feedback, they cannot always evaluate creativity, context or the reasoning behind a student's answer. For this reason, educators are increasingly exploring ways to combine technology with human judgement.",
-    question: "What is the writer's main concern about automated assessment?",
-    options: [
-      "It is always slower than human assessment.",
-      "It cannot be used in schools.",
-      "It may fail to recognise some complex aspects of learning.",
-      "It makes feedback completely unnecessary."
-    ],
-    answer: 2
-  },
-  {
-    id: "r6",
-    section: "Reading",
-    passage:
-      "The rapid development of artificial intelligence has encouraged schools to reconsider traditional assessment methods. Although automated tools can provide immediate feedback, they cannot always evaluate creativity, context or the reasoning behind a student's answer. For this reason, educators are increasingly exploring ways to combine technology with human judgement.",
-    question: "What does the writer suggest educators should do?",
-    options: [
-      "Replace all teachers with automated systems.",
-      "Stop using technology in education.",
-      "Use only traditional examinations.",
-      "Combine technological tools with human judgement."
-    ],
-    answer: 3
+    title: "Discuss an abstract idea",
+    prompt:
+      "Can failure be more valuable than success? Consider different perspectives and justify your answer.",
+    time: 150
   }
 ];
 
-const intro = document.getElementById("intro");
-const testSection = document.getElementById("testSection");
-const speakingSection = document.getElementById("speakingSection");
-const loadingSection = document.getElementById("loadingSection");
-const resultsSection = document.getElementById("resultsSection");
+const CRITERIA = [
+  { key: "fluency", label: "Fluency", weight: 25 },
+  { key: "grammar", label: "Grammar in speech", weight: 15 },
+  { key: "vocabulary", label: "Vocabulary in speech", weight: 15 },
+  { key: "coherence", label: "Coherence", weight: 15 },
+  { key: "pronunciation", label: "Pronunciation", weight: 15 },
+  { key: "task_achievement", label: "Task achievement", weight: 15 }
+];
 
-const beginBtn = document.getElementById("beginBtn");
-const previousBtn = document.getElementById("previousBtn");
-const nextBtn = document.getElementById("nextBtn");
-
-const questionCounter = document.getElementById("questionCounter");
-const questionNumber = document.getElementById("questionNumber");
-const sectionLabel = document.getElementById("sectionLabel");
-const questionText = document.getElementById("questionText");
-const optionsContainer = document.getElementById("options");
-
-const progressFill = document.getElementById("progressFill");
-const progressPercent = document.getElementById("progressPercent");
-
-const startSpeakingBtn = document.getElementById("startSpeakingBtn");
-const stopSpeakingBtn = document.getElementById("stopSpeakingBtn");
-const finishDiagnosticBtn = document.getElementById("finishDiagnosticBtn");
-const speakingTranscript = document.getElementById("speakingTranscript");
-const speakingStatus = document.getElementById("recordingStatus");
-const speakingTime = document.getElementById("recordingTime");
-const speakingError = document.getElementById("speakingError");
-
-let currentQuestion = 0;
-let userAnswers = {};
-
+let client = null;
 let currentUser = null;
-let recognition = null;
-let finalTranscript = "";
-let speakingStarted = false;
-let speakingStartTime = null;
-let speakingInterval = null;
-let speakingDuration = 0;
+let taskIndex = 0;
+let recordings = [];
+let recorder = null;
+let stream = null;
+let chunks = [];
+let timer = null;
+let elapsed = 0;
+let recording = false;
+let submitting = false;
+let diagnosticSaved = false;
 
-const TOTAL_QUESTIONS = questions.length;
-const MAX_SPEAKING_SECONDS = 120;
+const $ = id => document.getElementById(id);
 
-// --------------------------------------------------
-// AUTHENTICATION
-// --------------------------------------------------
+const wait = ms =>
+  new Promise(resolve => setTimeout(resolve, ms));
 
-async function checkUser() {
-  if (!client) {
-    alert("Supabase is not configured. Please check supabase.js.");
-    return false;
-  }
-
-  const { data, error } = await client.auth.getUser();
-
-  if (error || !data.user) {
-    window.location.href = "auth.html";
-    return false;
-  }
-
-  currentUser = data.user;
-  return true;
+function show(id) {
+  $(id)?.classList.remove("hidden");
 }
 
-// --------------------------------------------------
-// START TEST
-// --------------------------------------------------
-
-beginBtn.addEventListener("click", async () => {
-  beginBtn.disabled = true;
-  beginBtn.textContent = "Loading...";
-
-  const authenticated = await checkUser();
-
-  if (!authenticated) {
-    beginBtn.disabled = false;
-    beginBtn.textContent = "Start diagnostic test";
-    return;
-  }
-
-  intro.classList.add("hidden");
-  testSection.classList.remove("hidden");
-
-  currentQuestion = 0;
-  userAnswers = {};
-
-  renderQuestion();
-});
-
-// --------------------------------------------------
-// QUESTION RENDERING
-// --------------------------------------------------
-
-function renderQuestion() {
-  const question = questions[currentQuestion];
-
-  questionCounter.textContent =
-    `Question ${currentQuestion + 1} of ${TOTAL_QUESTIONS}`;
-
-  questionNumber.textContent =
-    `QUESTION ${String(currentQuestion + 1).padStart(2, "0")}`;
-
-  sectionLabel.textContent = question.section.toUpperCase();
-  questionText.textContent = question.question;
-
-  const percent = Math.round(
-    (currentQuestion / TOTAL_QUESTIONS) * 100
-  );
-
-  progressFill.style.width = `${percent}%`;
-  progressPercent.textContent = `${percent}%`;
-
-  optionsContainer.innerHTML = "";
-
-  const existingPassage = document.getElementById("readingPassage");
-
-  if (existingPassage) {
-    existingPassage.remove();
-  }
-
-  if (question.passage) {
-    const passage = document.createElement("div");
-    passage.id = "readingPassage";
-    passage.style.cssText = `
-      background:#f8fafd;
-      border:1px solid #e7ebf0;
-      border-radius:10px;
-      padding:17px;
-      margin-bottom:20px;
-      color:#657386;
-      font-size:13px;
-      line-height:1.8;
-    `;
-
-    passage.textContent = question.passage;
-    questionText.before(passage);
-  }
-
-  question.options.forEach((optionText, index) => {
-    const button = document.createElement("button");
-
-    button.type = "button";
-    button.className = "option";
-
-    if (userAnswers[question.id] === index) {
-      button.classList.add("selected");
-    }
-
-    const letter = document.createElement("span");
-    letter.className = "option-letter";
-    letter.textContent = String.fromCharCode(65 + index);
-
-    const label = document.createElement("span");
-    label.textContent = optionText;
-
-    button.append(letter, label);
-
-    button.addEventListener("click", () => {
-      userAnswers[question.id] = index;
-
-      document.querySelectorAll(".option").forEach(item => {
-        item.classList.remove("selected");
-      });
-
-      button.classList.add("selected");
-      nextBtn.disabled = false;
-    });
-
-    optionsContainer.appendChild(button);
-  });
-
-  previousBtn.disabled = currentQuestion === 0;
-
-  nextBtn.textContent =
-    currentQuestion === TOTAL_QUESTIONS - 1
-      ? "Continue to speaking →"
-      : "Next question →";
-
-  nextBtn.disabled = userAnswers[question.id] === undefined;
+function hide(id) {
+  $(id)?.classList.add("hidden");
 }
 
-// --------------------------------------------------
-// NAVIGATION
-// --------------------------------------------------
-
-nextBtn.addEventListener("click", () => {
-  const question = questions[currentQuestion];
-
-  if (userAnswers[question.id] === undefined) {
-    return;
+function setText(id, value) {
+  if ($(id)) {
+    $(id).textContent = value;
   }
-
-  if (currentQuestion < TOTAL_QUESTIONS - 1) {
-    currentQuestion++;
-    renderQuestion();
-    return;
-  }
-
-  progressFill.style.width = "100%";
-  progressPercent.textContent = "100%";
-
-  testSection.classList.add("hidden");
-  speakingSection.classList.remove("hidden");
-
-  window.scrollTo({ top: 0, behavior: "smooth" });
-});
-
-previousBtn.addEventListener("click", () => {
-  if (currentQuestion > 0) {
-    currentQuestion--;
-    renderQuestion();
-  }
-});
-
-// --------------------------------------------------
-// SPEAKING RECOGNITION
-// --------------------------------------------------
+}
 
 function formatTime(seconds) {
-  const minutes = Math.floor(seconds / 60);
-  const remainingSeconds = seconds % 60;
-
   return (
-    String(minutes).padStart(2, "0") +
+    String(Math.floor(seconds / 60)).padStart(2, "0") +
     ":" +
-    String(remainingSeconds).padStart(2, "0")
+    String(seconds % 60).padStart(2, "0")
   );
 }
 
-function stopSpeakingTimer() {
-  if (speakingInterval) {
-    clearInterval(speakingInterval);
-    speakingInterval = null;
-  }
-}
-
-function stopSpeakingRecognition() {
-  if (recognition) {
-    try {
-      recognition.stop();
-    } catch (error) {
-      console.log("Recognition already stopped.");
-    }
-  }
-
-  recognition = null;
-}
-
-function finishRecording() {
-  if (!speakingStarted) return;
-
-  speakingStarted = false;
-
-  stopSpeakingTimer();
-  stopSpeakingRecognition();
-
-  if (speakingStartTime) {
-    speakingDuration = Math.min(
-      MAX_SPEAKING_SECONDS,
-      Math.floor((Date.now() - speakingStartTime) / 1000)
-    );
-  }
-
-  speakingStatus.textContent = "Speaking completed";
-  startSpeakingBtn.classList.remove("hidden");
-  startSpeakingBtn.textContent = "Record again";
-  stopSpeakingBtn.classList.add("hidden");
-
-  speakingTime.textContent = formatTime(speakingDuration);
-}
-
-startSpeakingBtn.addEventListener("click", () => {
-  speakingError.textContent = "";
-  finalTranscript = speakingTranscript.value.trim();
-
-  const SpeechRecognition =
-    window.SpeechRecognition ||
-    window.webkitSpeechRecognition;
-
-  if (!SpeechRecognition) {
-    speakingStatus.textContent =
-      "Speech recognition is unavailable. You can type your answer below.";
-    return;
-  }
-
-  speakingTranscript.value = "";
-  finalTranscript = "";
-  speakingDuration = 0;
-  speakingStartTime = Date.now();
-  speakingStarted = true;
-
-  recognition = new SpeechRecognition();
-  recognition.lang = "en-US";
-  recognition.continuous = true;
-  recognition.interimResults = true;
-
-  recognition.onstart = () => {
-    speakingStatus.textContent = "Listening... Speak naturally.";
-  };
-
-  recognition.onresult = event => {
-    let interimTranscript = "";
-
-    for (let i = event.resultIndex; i < event.results.length; i++) {
-      const text = event.results[i][0].transcript;
-
-      if (event.results[i].isFinal) {
-        finalTranscript += text + " ";
-      } else {
-        interimTranscript += text;
-      }
+async function connectSupabase() {
+  for (let i = 0; i < 50; i++) {
+    if (window.supabaseClient?.auth) {
+      return window.supabaseClient;
     }
 
-    speakingTranscript.value =
-      (finalTranscript + interimTranscript).trim();
-  };
+    await wait(100);
+  }
 
-  recognition.onerror = event => {
-    speakingStatus.textContent =
-      "Speech recognition issue: " + event.error +
-      ". You can type your answer instead.";
-  };
+  throw new Error(
+    "Supabase connection unavailable. Reload the page."
+  );
+}
 
-  recognition.onend = () => {
-    if (speakingStarted) {
-      try {
-        recognition.start();
-      } catch (error) {
-        console.log("Recognition restart unavailable.");
-      }
-    }
-  };
-
+async function initialize() {
   try {
-    recognition.start();
+    client = await connectSupabase();
+
+    const { data, error } =
+      await client.auth.getUser();
+
+    if (error || !data?.user) {
+      window.location.href = "auth.html";
+      return;
+    }
+
+    currentUser = data.user;
+
+    // If a completed diagnostic already exists,
+    // do not overwrite it automatically.
+    const { data: existing, error: existingError } =
+      await client
+        .from("diagnostic_results")
+        .select("*")
+        .eq("user_id", currentUser.id)
+        .order("created_at", { ascending: false })
+        .limit(1);
+
+    if (existingError) {
+      console.warn(
+        "Previous diagnostic lookup:",
+        existingError
+      );
+    }
+
+    if (existing?.length) {
+      console.log(
+        "Existing diagnostic:",
+        existing[0]
+      );
+    }
+
   } catch (error) {
-    speakingStarted = false;
-    speakingStatus.textContent =
-      "Could not start speech recognition. Please type your answer.";
+    console.error(error);
+
+    const notice = document.createElement("p");
+    notice.style.color = "#dc2626";
+    notice.textContent = error.message;
+
+    $("intro")?.appendChild(notice);
+
+    if ($("beginBtn")) {
+      $("beginBtn").disabled = true;
+    }
+  }
+}
+
+// ----------------------------------------
+// INTRO
+// ----------------------------------------
+
+function prepareIntro() {
+  const intro = $("intro");
+
+  if (!intro) return;
+
+  const oldInfo = $("diagnosticSpeakingInfo");
+  oldInfo?.remove();
+
+  const info = document.createElement("div");
+  info.id = "diagnosticSpeakingInfo";
+
+  info.style.cssText = `
+    margin:20px 0;
+    padding:20px;
+    border:1px solid #e5e7eb;
+    border-radius:14px;
+    line-height:1.7;
+  `;
+
+  info.innerHTML = `
+    <strong>5 speaking tasks</strong>
+    <p>Approximately 8–10 minutes</p>
+    <p>Speak naturally. You do not need perfect English.</p>
+    <p>Your microphone is required.</p>
+    <p>The test estimates your speaking level from A1 to C2,
+    including B1+.</p>
+  `;
+
+  $("beginBtn")?.before(info);
+}
+
+// ----------------------------------------
+// TASK INTERFACE
+// ----------------------------------------
+
+function renderTask() {
+  const section = $("speakingSection");
+
+  if (!section) {
+    throw new Error(
+      "speakingSection is missing from diagnostic.html"
+    );
+  }
+
+  const task = TASKS[taskIndex];
+  const existing = $("diagnosticTaskContent");
+
+  existing?.remove();
+
+  const content = document.createElement("div");
+  content.id = "diagnosticTaskContent";
+
+  content.style.cssText = `
+    margin-bottom:24px;
+    padding:22px;
+    border:1px solid #e5e7eb;
+    border-radius:16px;
+    background:transparent;
+  `;
+
+  content.innerHTML = `
+    <div style="font-size:13px;opacity:.65">
+      SPEAKING TASK ${taskIndex + 1} / ${TASKS.length}
+    </div>
+
+    <h2 style="margin:12px 0">
+      ${task.title}
+    </h2>
+
+    <p style="line-height:1.7">
+      ${task.prompt}
+    </p>
+
+    <div style="font-size:13px;opacity:.7">
+      Maximum speaking time:
+      ${formatTime(task.time)}
+    </div>
+
+    <div id="diagnosticAudioArea"
+         style="margin-top:18px"></div>
+  `;
+
+  section.prepend(content);
+
+  setText("recordingTime", "00:00");
+
+  setText(
+    "recordingStatus",
+    "Ready to record"
+  );
+
+  setText("speakingError", "");
+
+  show("startSpeakingBtn");
+  hide("stopSpeakingBtn");
+  hide("finishDiagnosticBtn");
+
+  if ($("startSpeakingBtn")) {
+    $("startSpeakingBtn").textContent =
+      "Start recording";
+  }
+
+  if ($("stopSpeakingBtn")) {
+    $("stopSpeakingBtn").textContent =
+      "Stop recording";
+  }
+
+  // The old textarea must not be used as an answer.
+  hide("speakingTranscript");
+
+  const progress = Math.round(
+    (taskIndex / TASKS.length) * 100
+  );
+
+  if ($("progressFill")) {
+    $("progressFill").style.width =
+      `${progress}%`;
+  }
+
+  setText("progressPercent", `${progress}%`);
+}
+
+async function beginDiagnostic() {
+  if (!currentUser) {
+    alert("Please sign in first.");
     return;
   }
 
-  startSpeakingBtn.classList.add("hidden");
-  stopSpeakingBtn.classList.remove("hidden");
+  taskIndex = 0;
+  recordings = [];
+  diagnosticSaved = false;
 
-  speakingInterval = setInterval(() => {
-    const elapsed = Math.floor(
-      (Date.now() - speakingStartTime) / 1000
-    );
+  hide("intro");
+  hide("testSection");
+  hide("loadingSection");
+  hide("resultsSection");
 
-    speakingTime.textContent = formatTime(elapsed);
+  show("speakingSection");
 
-    if (elapsed >= MAX_SPEAKING_SECONDS) {
-      finishRecording();
-    }
-  }, 1000);
-});
+  renderTask();
 
-stopSpeakingBtn.addEventListener("click", finishRecording);
-
-// --------------------------------------------------
-// CALCULATE OBJECTIVE SCORES
-// --------------------------------------------------
-
-function calculateSectionScore(sectionName) {
-  const sectionQuestions = questions.filter(
-    question => question.section === sectionName
-  );
-
-  let correct = 0;
-
-  sectionQuestions.forEach(question => {
-    if (userAnswers[question.id] === question.answer) {
-      correct++;
-    }
+  window.scrollTo({
+    top: 0,
+    behavior: "smooth"
   });
-
-  return Math.round(
-    (correct / sectionQuestions.length) * 100
-  );
 }
 
-function calculateObjectiveScore() {
-  let correct = 0;
+// ----------------------------------------
+// AUDIO RECORDING
+// ----------------------------------------
 
-  questions.forEach(question => {
-    if (userAnswers[question.id] === question.answer) {
-      correct++;
-    }
-  });
-
-  return Math.round((correct / TOTAL_QUESTIONS) * 100);
-}
-
-// --------------------------------------------------
-// CEFR ESTIMATION
-// --------------------------------------------------
-
-function estimateLevel(score) {
-  if (score < 25) return "A1";
-  if (score < 40) return "A2";
-  if (score < 55) return "B1";
-  if (score < 70) return "B2";
-  if (score < 85) return "C1";
-  return "C2";
-}
-
-function getLevelDescription(level) {
-  const descriptions = {
-    A1: "You are at the beginner stage. Focus on basic grammar, everyday vocabulary and simple communication.",
-    A2: "You can understand and use basic English. Your next goal is to become more confident with everyday communication.",
-    B1: "You have an intermediate foundation. Work on more complex grammar, vocabulary and expressing your ideas clearly.",
-    B2: "You have an upper-intermediate foundation. Focus on precision, complex language and developing detailed arguments.",
-    C1: "You demonstrate advanced English skills. Continue improving accuracy, flexibility and nuanced expression.",
-    C2: "Your results indicate a very advanced level. Continue developing precision and confidence across different contexts."
-  };
-
-  return descriptions[level];
-}
-
-// --------------------------------------------------
-// RECOMMENDATIONS
-// --------------------------------------------------
-
-function createRecommendations(scores) {
-  const recommendations = [];
-
-  const skillAdvice = [
-    {
-      name: "Grammar",
-      score: scores.grammar,
-      advice: "Review grammar structures and practise using them in context."
-    },
-    {
-      name: "Vocabulary",
-      score: scores.vocabulary,
-      advice: "Build your vocabulary through collocations, word formation and contextual practice."
-    },
-    {
-      name: "Reading",
-      score: scores.reading,
-      advice: "Practise identifying main ideas, implied meaning and specific information."
-    },
-    {
-      name: "Speaking",
-      score: scores.speaking,
-      advice: "Practise giving longer answers, supporting opinions and using examples."
-    }
+function getMimeType() {
+  const formats = [
+    "audio/webm;codecs=opus",
+    "audio/webm",
+    "audio/mp4",
+    "audio/ogg;codecs=opus"
   ];
 
-  skillAdvice
-    .sort((a, b) => a.score - b.score)
-    .slice(0, 2)
-    .forEach(skill => {
-      recommendations.push(
-        `${skill.name}: ${skill.advice}`
-      );
-    });
-
-  recommendations.push(
-    "Complete regular practice sessions and take another assessment after further study."
+  return formats.find(type =>
+    MediaRecorder.isTypeSupported(type)
   );
-
-  return recommendations;
 }
 
-// --------------------------------------------------
-// AI SPEAKING ANALYSIS
-// --------------------------------------------------
+async function startRecording() {
+  if (recording) return;
 
-async function analyseSpeaking(transcript) {
-  const response = await fetch(AI_URL, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json"
-    },
-    body: JSON.stringify({
-      transcript,
-      topic: "Diagnostic speaking assessment: Learning and personal development",
-      duration_seconds: speakingDuration
-    })
+  try {
+    setText("speakingError", "");
+
+    if (
+      !navigator.mediaDevices?.getUserMedia ||
+      !window.MediaRecorder
+    ) {
+      throw new Error(
+        "Audio recording is unavailable in this browser."
+      );
+    }
+
+    stream =
+      await navigator.mediaDevices.getUserMedia({
+        audio: {
+          echoCancellation: true,
+          noiseSuppression: true
+        }
+      });
+
+    const mimeType = getMimeType();
+
+    recorder = mimeType
+      ? new MediaRecorder(stream, { mimeType })
+      : new MediaRecorder(stream);
+
+    chunks = [];
+    elapsed = 0;
+    recording = true;
+
+    recorder.ondataavailable = event => {
+      if (event.data.size > 0) {
+        chunks.push(event.data);
+      }
+    };
+
+    recorder.onstop = handleRecordingStopped;
+
+    recorder.start();
+
+    hide("startSpeakingBtn");
+    show("stopSpeakingBtn");
+
+    setText(
+      "recordingStatus",
+      "Recording... Speak naturally."
+    );
+
+    setText("recordingTime", "00:00");
+
+    clearInterval(timer);
+
+    timer = setInterval(() => {
+      elapsed++;
+
+      setText(
+        "recordingTime",
+        formatTime(elapsed)
+      );
+
+      if (elapsed >= TASKS[taskIndex].time) {
+        stopRecording();
+      }
+    }, 1000);
+
+  } catch (error) {
+    recording = false;
+    stopMicrophone();
+
+    setText(
+      "speakingError",
+      error.message ||
+      "Microphone access failed."
+    );
+
+    show("startSpeakingBtn");
+    hide("stopSpeakingBtn");
+  }
+}
+
+function stopMicrophone() {
+  stream?.getTracks().forEach(track => {
+    track.stop();
   });
 
-  if (!response.ok) {
+  stream = null;
+}
+
+function stopRecording() {
+  if (!recording) return;
+
+  recording = false;
+
+  clearInterval(timer);
+  timer = null;
+
+  if (
+    recorder &&
+    recorder.state !== "inactive"
+  ) {
+    recorder.stop();
+  }
+
+  hide("stopSpeakingBtn");
+
+  setText(
+    "recordingStatus",
+    "Processing recording..."
+  );
+}
+
+function handleRecordingStopped() {
+  stopMicrophone();
+
+  const mimeType =
+    recorder?.mimeType || "audio/webm";
+
+  const blob = new Blob(chunks, {
+    type: mimeType
+  });
+
+  chunks = [];
+
+  if (elapsed < 5 || blob.size < 1000) {
+    setText(
+      "speakingError",
+      "Please record at least 5 seconds."
+    );
+
+    show("startSpeakingBtn");
+    hide("stopSpeakingBtn");
+
+    setText(
+      "recordingStatus",
+      "Recording too short"
+    );
+
+    return;
+  }
+
+  recordings[taskIndex] = {
+    blob,
+    duration: elapsed,
+    title: TASKS[taskIndex].title,
+    prompt: TASKS[taskIndex].prompt
+  };
+
+  showAudioPreview(blob);
+
+  show("startSpeakingBtn");
+
+  setText(
+    "startSpeakingBtn",
+    "Record again"
+  );
+
+  setText(
+    "recordingStatus",
+    "Recording completed"
+  );
+
+  show("finishDiagnosticBtn");
+
+  setText(
+    "finishDiagnosticBtn",
+    taskIndex === TASKS.length - 1
+      ? "Analyse my speaking →"
+      : "Next speaking task →"
+  );
+}
+
+function showAudioPreview(blob) {
+  const area = $("diagnosticAudioArea");
+
+  if (!area) return;
+
+  area.innerHTML = "";
+
+  const audio = document.createElement("audio");
+
+  audio.controls = true;
+  audio.src = URL.createObjectURL(blob);
+  audio.style.width = "100%";
+
+  area.appendChild(audio);
+}
+
+// ----------------------------------------
+// TASK NAVIGATION
+// ----------------------------------------
+
+function nextTask() {
+  if (!recordings[taskIndex]) {
+    setText(
+      "speakingError",
+      "Complete this speaking task first."
+    );
+
+    return;
+  }
+
+  if (taskIndex < TASKS.length - 1) {
+    taskIndex++;
+    renderTask();
+
+    window.scrollTo({
+      top: 0,
+      behavior: "smooth"
+    });
+
+    return;
+  }
+
+  submitDiagnostic();
+}
+
+// ----------------------------------------
+// AI RESPONSE VALIDATION
+// ----------------------------------------
+
+function normalizeScore(value) {
+  if (
+    value === null ||
+    value === undefined ||
+    value === ""
+  ) {
+    return null;
+  }
+
+  const number = Number(value);
+
+  if (
+    !Number.isFinite(number) ||
+    number < 0 ||
+    number > 100
+  ) {
+    return null;
+  }
+
+  return number;
+}
+
+function validateResult(result) {
+  if (!result || result.error) {
     throw new Error(
-      "The AI service could not analyse your answer. Please try again."
+      result?.error ||
+      "Invalid AI response."
     );
   }
 
-  const result = await response.json();
-
-  if (result.error) {
-    throw new Error(result.error);
+  if (result.audioEvaluated !== true) {
+    throw new Error(
+      "The AI service did not confirm that audio was evaluated."
+    );
   }
 
-  const score = Number(
-    result.overall_score ??
-    result.fluency?.score
+  if (!LEVELS.includes(result.estimatedLevel)) {
+    throw new Error(
+      "The AI returned an invalid speaking level."
+    );
+  }
+
+  const criteria = {};
+
+  for (const criterion of CRITERIA) {
+    const raw =
+      result.criteria?.[criterion.key];
+
+    const score = normalizeScore(
+      typeof raw === "object"
+        ? raw?.score
+        : raw
+    );
+
+    criteria[criterion.key] = {
+      score,
+      feedback:
+        typeof raw?.feedback === "string"
+          ? raw.feedback
+          : ""
+    };
+  }
+
+  // Never accept an invented pronunciation score.
+  if (result.pronunciationEvaluated !== true) {
+    criteria.pronunciation.score = null;
+  }
+
+  const available = CRITERIA.filter(
+    criterion =>
+      criteria[criterion.key].score !== null
   );
 
-  if (!Number.isFinite(score)) {
-    throw new Error("The AI returned an invalid speaking score.");
+  if (available.length < 5) {
+    throw new Error(
+      "The AI returned insufficient speaking scores."
+    );
   }
 
+  const totalWeight = available.reduce(
+    (sum, criterion) =>
+      sum + criterion.weight,
+    0
+  );
+
+  const overall = available.reduce(
+    (sum, criterion) =>
+      sum +
+      criteria[criterion.key].score *
+      criterion.weight,
+    0
+  ) / totalWeight;
+
+  const verified =
+    result.pronunciationEvaluated === true &&
+    CRITERIA.every(
+      criterion =>
+        criteria[criterion.key].score !== null
+    );
+
   return {
-    score: Math.max(0, Math.min(100, Math.round(score))),
-    feedback: result
+    level: result.estimatedLevel,
+    overall: Math.round(overall),
+    criteria,
+    verified,
+    transcripts:
+      Array.isArray(result.transcripts)
+        ? result.transcripts
+        : [],
+    strengths:
+      Array.isArray(result.strengths)
+        ? result.strengths
+        : [],
+    improvements:
+      Array.isArray(result.improvements)
+        ? result.improvements
+        : [],
+    recommendations:
+      Array.isArray(result.recommendations)
+        ? result.recommendations
+        : [],
+    feedback:
+      typeof result.feedback === "string"
+        ? result.feedback
+        : ""
   };
 }
 
-// --------------------------------------------------
-// SAVE RESULTS
-// --------------------------------------------------
+// ----------------------------------------
+// SEND REAL AUDIO
+// ----------------------------------------
 
-async function saveDiagnosticResults(data) {
-  const { error } = await client
-    .from("diagnostic_results")
-    .insert({
-      user_id: currentUser.id,
-      overall_score: data.overall,
-      grammar_score: data.grammar,
-      vocabulary_score: data.vocabulary,
-      reading_score: data.reading,
-      speaking_score: data.speaking,
-      estimated_level: data.level,
-      transcript: data.transcript,
-      answers: userAnswers,
-      recommendations: data.recommendations
+async function analyseAudio() {
+  const formData = new FormData();
+
+  formData.append(
+    "tasks",
+    JSON.stringify(
+      recordings.map((item, index) => ({
+        index: index + 1,
+        title: item.title,
+        prompt: item.prompt,
+        duration: item.duration
+      }))
+    )
+  );
+
+  recordings.forEach((item, index) => {
+    const extension =
+      item.blob.type.includes("mp4")
+        ? "mp4"
+        : item.blob.type.includes("ogg")
+          ? "ogg"
+          : "webm";
+
+    formData.append(
+      `audio_${index + 1}`,
+      item.blob,
+      `diagnostic-${index + 1}.${extension}`
+    );
+  });
+
+  const controller = new AbortController();
+
+  const timeout = setTimeout(
+    () => controller.abort(),
+    180000
+  );
+
+  try {
+    const response = await fetch(AI_URL, {
+      method: "POST",
+      body: formData,
+      signal: controller.signal
     });
+
+    const text = await response.text();
+
+    let result;
+
+    try {
+      result = JSON.parse(text);
+    } catch {
+      throw new Error(
+        "The diagnostic AI endpoint returned an invalid response."
+      );
+    }
+
+    if (!response.ok) {
+      throw new Error(
+        result.error ||
+        `AI service error: ${response.status}`
+      );
+    }
+
+    return validateResult(result);
+
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
+// ----------------------------------------
+// SAVE DIAGNOSTIC
+// ----------------------------------------
+
+async function saveResult(result) {
+  if (!result.verified) {
+    throw new Error(
+      "The result is provisional because pronunciation was not evaluated. It cannot unlock Learning Path yet."
+    );
+  }
+
+  const scores = result.criteria;
+
+  const payload = {
+    user_id: currentUser.id,
+
+    overall_score: result.overall,
+
+    // These fields are retained for compatibility
+    // with the existing database structure.
+    // They represent grammar/vocabulary in speech.
+    grammar_score: scores.grammar.score,
+    vocabulary_score: scores.vocabulary.score,
+
+    reading_score: null,
+    speaking_score: result.overall,
+
+    estimated_level: result.level,
+
+    transcript:
+      result.transcripts.join("\n\n"),
+
+    answers: {
+      type: "speaking_only",
+      verified: result.verified,
+      criteria: result.criteria,
+      task_count: TASKS.length
+    },
+
+    recommendations:
+      result.recommendations
+  };
+
+  const { data, error } = await client
+    .from("diagnostic_results")
+    .insert(payload)
+    .select()
+    .single();
 
   if (error) {
     throw new Error(
-      "Your results could not be saved: " + error.message
+      "Diagnostic save failed: " +
+      error.message
     );
   }
 
-  // Update the current level if a user_goals record already exists.
-  const { error: goalError } = await client
-    .from("user_goals")
-    .update({
-      current_level: data.level,
-      updated_at: new Date().toISOString()
-    })
-    .eq("user_id", currentUser.id);
-
-  if (goalError) {
-    console.warn("Could not update current level:", goalError.message);
+  if (!data) {
+    throw new Error(
+      "Supabase did not confirm diagnostic saving."
+    );
   }
+
+  diagnosticSaved = true;
+
+  console.log(
+    "Diagnostic saved:",
+    data
+  );
+
+  return data;
 }
 
-// --------------------------------------------------
-// DISPLAY RESULTS
-// --------------------------------------------------
+// ----------------------------------------
+// RESULTS INTERFACE
+// ----------------------------------------
 
-function setScore(id, fillId, score) {
-  document.getElementById(id).textContent = `${score}%`;
+function createResultRow(label, score, feedback) {
+  const row = document.createElement("div");
 
-  document.getElementById(fillId).style.width =
-    `${score}%`;
+  row.style.cssText = `
+    padding:16px 0;
+    border-bottom:1px solid #e5e7eb;
+  `;
+
+  const header = document.createElement("div");
+
+  header.style.cssText = `
+    display:flex;
+    justify-content:space-between;
+    gap:12px;
+    font-weight:600;
+  `;
+
+  const name = document.createElement("span");
+  name.textContent = label;
+
+  const value = document.createElement("span");
+  value.textContent =
+    score === null
+      ? "Not assessed"
+      : `${Math.round(score)}%`;
+
+  header.append(name, value);
+  row.appendChild(header);
+
+  if (score !== null) {
+    const track = document.createElement("div");
+
+    track.style.cssText = `
+      height:7px;
+      margin-top:10px;
+      border-radius:10px;
+      background:#e5e7eb;
+      overflow:hidden;
+    `;
+
+    const fill = document.createElement("div");
+
+    fill.style.cssText = `
+      height:100%;
+      border-radius:10px;
+      background:#64748b;
+      width:${score}%;
+    `;
+
+    track.appendChild(fill);
+    row.appendChild(track);
+  }
+
+  if (feedback) {
+    const text = document.createElement("p");
+
+    text.style.cssText = `
+      font-size:13px;
+      opacity:.75;
+      line-height:1.6;
+    `;
+
+    text.textContent = feedback;
+    row.appendChild(text);
+  }
+
+  return row;
 }
 
-function displayResults(data) {
-  speakingSection.classList.add("hidden");
-  loadingSection.classList.add("hidden");
-  resultsSection.classList.remove("hidden");
+function createList(title, items) {
+  if (!items.length) return null;
 
-  document.getElementById("levelValue").textContent =
-    data.level;
+  const container = document.createElement("div");
 
-  document.getElementById("levelDescription").textContent =
-    getLevelDescription(data.level);
+  const heading = document.createElement("h3");
+  heading.textContent = title;
 
-  document.getElementById("overallScore").textContent =
-    `${data.overall}%`;
+  container.appendChild(heading);
 
-  document.getElementById("overallFill").style.width =
-    `${data.overall}%`;
+  items.forEach(item => {
+    const paragraph = document.createElement("p");
+    paragraph.textContent = `• ${item}`;
+    paragraph.style.lineHeight = "1.6";
 
-  setScore("grammarScore", "grammarFill", data.grammar);
-  setScore("vocabularyScore", "vocabularyFill", data.vocabulary);
-  setScore("readingScore", "readingFill", data.reading);
-  setScore("speakingScore", "speakingFill", data.speaking);
-
-  const recommendationsContainer =
-    document.getElementById("recommendations");
-
-  recommendationsContainer.innerHTML = "";
-
-  data.recommendations.forEach(recommendation => {
-    const item = document.createElement("div");
-    item.className = "recommendation-item";
-    item.textContent = recommendation;
-
-    recommendationsContainer.appendChild(item);
+    container.appendChild(paragraph);
   });
 
-  window.scrollTo({ top: 0, behavior: "smooth" });
+  return container;
 }
 
-// --------------------------------------------------
-// FINISH DIAGNOSTIC
-// --------------------------------------------------
+function displayResults(result) {
+  hide("speakingSection");
+  hide("loadingSection");
 
-finishDiagnosticBtn.addEventListener("click", async () => {
-  const transcript = speakingTranscript.value.trim();
+  const section = $("resultsSection");
 
-  if (transcript.split(/\s+/).filter(Boolean).length < 15) {
-    speakingError.textContent =
-      "Please provide at least 15 words in your speaking answer before continuing.";
-    return;
+  if (!section) {
+    throw new Error(
+      "resultsSection is missing from diagnostic.html"
+    );
   }
 
-  finishDiagnosticBtn.disabled = true;
-  finishDiagnosticBtn.textContent = "Analysing...";
+  section.innerHTML = "";
 
-  speakingError.textContent = "";
+  const card = document.createElement("div");
 
-  if (speakingStarted) {
-    finishRecording();
+  card.style.cssText = `
+    padding:28px;
+    border:1px solid #e5e7eb;
+    border-radius:18px;
+  `;
+
+  const eyebrow = document.createElement("div");
+  eyebrow.textContent =
+    "YOUR SPEAKING DIAGNOSTIC";
+
+  eyebrow.style.cssText = `
+    font-size:12px;
+    letter-spacing:1px;
+    opacity:.65;
+  `;
+
+  const level = document.createElement("h1");
+  level.textContent = result.level;
+
+  level.style.cssText = `
+    font-size:64px;
+    margin:12px 0;
+  `;
+
+  const overall = document.createElement("p");
+
+  overall.textContent =
+    `Speaking score: ${result.overall}%`;
+
+  overall.style.fontSize = "20px";
+
+  const status = document.createElement("p");
+
+  status.textContent = diagnosticSaved
+    ? "Diagnostic completed and saved."
+    : "Preliminary result — not saved as a verified level.";
+
+  status.style.opacity = ".7";
+
+  card.append(
+    eyebrow,
+    level,
+    overall,
+    status
+  );
+
+  if (result.feedback) {
+    const feedback = document.createElement("p");
+    feedback.textContent = result.feedback;
+    feedback.style.lineHeight = "1.7";
+
+    card.appendChild(feedback);
   }
 
-  speakingSection.classList.add("hidden");
-  loadingSection.classList.remove("hidden");
+  const criteriaTitle = document.createElement("h2");
+  criteriaTitle.textContent = "Speaking breakdown";
+  criteriaTitle.style.marginTop = "28px";
 
-  try {
-    const grammar = calculateSectionScore("Grammar");
-    const vocabulary = calculateSectionScore("Vocabulary");
-    const reading = calculateSectionScore("Reading");
-    const objective = calculateObjectiveScore();
+  card.appendChild(criteriaTitle);
 
-    const speakingAnalysis = await analyseSpeaking(transcript);
-    const speaking = speakingAnalysis.score;
+  CRITERIA.forEach(criterion => {
+    const item =
+      result.criteria[criterion.key];
 
-    // Objective questions account for 75%; speaking accounts for 25%.
-    const overall = Math.round(
-      objective * 0.75 + speaking * 0.25
+    card.appendChild(
+      createResultRow(
+        criterion.label,
+        item.score,
+        item.feedback
+      )
+    );
+  });
+
+  const strengths = createList(
+    "Your strengths",
+    result.strengths
+  );
+
+  const improvements = createList(
+    "Areas to improve",
+    result.improvements
+  );
+
+  const recommendations = createList(
+    "Recommended practice",
+    result.recommendations
+  );
+
+  if (strengths) card.appendChild(strengths);
+  if (improvements) card.appendChild(improvements);
+
+  if (recommendations) {
+    card.appendChild(recommendations);
+  }
+
+  if (diagnosticSaved) {
+    const button = document.createElement("a");
+
+    button.href = "learning-path.html";
+    button.textContent =
+      "Create my learning path →";
+
+    button.style.cssText = `
+      display:block;
+      margin-top:28px;
+      padding:15px;
+      border-radius:12px;
+      background:#111827;
+      color:white;
+      text-align:center;
+      text-decoration:none;
+      font-weight:600;
+    `;
+
+    card.appendChild(button);
+  } else {
+    const notice = document.createElement("p");
+
+    notice.textContent =
+      "Your Learning Path remains locked until a complete speaking diagnostic is saved.";
+
+    notice.style.cssText = `
+      margin-top:24px;
+      font-size:13px;
+      opacity:.7;
+    `;
+
+    card.appendChild(notice);
+  }
+
+  section.appendChild(card);
+
+  show("resultsSection");
+
+  window.scrollTo({
+    top: 0,
+    behavior: "smooth"
+  });
+}
+
+// ----------------------------------------
+// SUBMISSION
+// ----------------------------------------
+
+async function submitDiagnostic() {
+  if (submitting) return;
+
+  if (
+    recordings.length !== TASKS.length ||
+    recordings.some(item => !item?.blob)
+  ) {
+    setText(
+      "speakingError",
+      "Complete all five speaking tasks."
     );
 
-    const level = estimateLevel(overall);
+    return;
+  }
 
-    const scores = {
-      grammar,
-      vocabulary,
-      reading,
-      speaking
-    };
+  submitting = true;
 
-    const recommendations = createRecommendations(scores);
+  if ($("finishDiagnosticBtn")) {
+    $("finishDiagnosticBtn").disabled = true;
+  }
 
-    const resultData = {
-      overall,
-      grammar,
-      vocabulary,
-      reading,
-      speaking,
-      level,
-      transcript,
-      recommendations
-    };
+  hide("speakingSection");
+  show("loadingSection");
 
-    await saveDiagnosticResults(resultData);
+  try {
+    const result = await analyseAudio();
 
-    displayResults(resultData);
+    if (result.verified) {
+      await saveResult(result);
+    }
+
+    displayResults(result);
 
   } catch (error) {
-    console.error("Diagnostic error:", error);
+    console.error(
+      "DIAGNOSTIC ERROR:",
+      error
+    );
 
-    loadingSection.classList.add("hidden");
-    speakingSection.classList.remove("hidden");
+    hide("loadingSection");
+    show("speakingSection");
 
-    speakingError.textContent =
-      error.message ||
-      "Something went wrong. Please try again.";
+    setText(
+      "speakingError",
+      error.name === "AbortError"
+        ? "Analysis timed out. Your recordings are still available. Try again."
+        : error.message ||
+          "Analysis failed. Please try again."
+    );
 
-    finishDiagnosticBtn.disabled = false;
-    finishDiagnosticBtn.textContent = "Analyse my results →";
+  } finally {
+    submitting = false;
+
+    if ($("finishDiagnosticBtn")) {
+      $("finishDiagnosticBtn").disabled = false;
+    }
   }
-});
-
-// --------------------------------------------------
-// INITIALISE
-// --------------------------------------------------
-
-async function initialiseDiagnostic() {
-  if (!client) {
-    speakingError.textContent =
-      "Supabase is not configured. Check your supabase.js file.";
-    return;
-  }
-
-  const { data, error } = await client.auth.getUser();
-
-  if (error || !data.user) {
-    window.location.href = "auth.html";
-    return;
-  }
-
-  currentUser = data.user;
 }
 
-initialiseDiagnostic();
+// ----------------------------------------
+// INITIALIZATION
+// ----------------------------------------
+
+function startApp() {
+  const required = [
+    "intro",
+    "beginBtn",
+    "speakingSection",
+    "startSpeakingBtn",
+    "stopSpeakingBtn",
+    "finishDiagnosticBtn",
+    "loadingSection",
+    "resultsSection"
+  ];
+
+  const missing = required.filter(
+    id => !$(id)
+  );
+
+  if (missing.length) {
+    console.error(
+      "Missing diagnostic HTML elements:",
+      missing
+    );
+
+    const notice = document.createElement("p");
+
+    notice.style.color = "#dc2626";
+    notice.textContent =
+      "Diagnostic HTML is missing: " +
+      missing.join(", ");
+
+    document.body.prepend(notice);
+
+    return;
+  }
+
+  prepareIntro();
+
+  $("beginBtn").addEventListener(
+    "click",
+    beginDiagnostic
+  );
+
+  $("startSpeakingBtn").addEventListener(
+    "click",
+    startRecording
+  );
+
+  $("stopSpeakingBtn").addEventListener(
+    "click",
+    stopRecording
+  );
+
+  $("finishDiagnosticBtn").addEventListener(
+    "click",
+    nextTask
+  );
+
+  initialize();
+}
+
+if (document.readyState === "loading") {
+  document.addEventListener(
+    "DOMContentLoaded",
+    startApp,
+    { once: true }
+  );
+} else {
+  startApp();
+}
