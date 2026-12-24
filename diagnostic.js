@@ -1,3 +1,4 @@
+
 "use strict";
 
 const AI_URL =
@@ -123,8 +124,6 @@ async function initialize() {
 
     currentUser = data.user;
 
-    // If a completed diagnostic already exists,
-    // do not overwrite it automatically.
     const { data: existing, error: existingError } =
       await client
         .from("diagnostic_results")
@@ -190,7 +189,7 @@ function prepareIntro() {
     <p>Approximately 8–10 minutes</p>
     <p>Speak naturally. You do not need perfect English.</p>
     <p>Your microphone is required.</p>
-    <p>The test estimates your speaking level from A1 to C2,
+    <p>Your speaking level will be estimated from A1 to C2,
     including B1+.</p>
   `;
 
@@ -273,7 +272,6 @@ function renderTask() {
       "Stop recording";
   }
 
-  // The old textarea must not be used as an answer.
   hide("speakingTranscript");
 
   const progress = Math.round(
@@ -760,11 +758,8 @@ async function analyseAudio() {
 // ----------------------------------------
 
 async function saveResult(result) {
-  if (!result.verified) {
-    throw new Error(
-      "The result is provisional because pronunciation was not evaluated. It cannot unlock Learning Path yet."
-    );
-  }
+  // Save both verified and provisional diagnostics.
+  // Provisional results remain explicitly marked as unverified.
 
   const scores = result.criteria;
 
@@ -773,9 +768,6 @@ async function saveResult(result) {
 
     overall_score: result.overall,
 
-    // These fields are retained for compatibility
-    // with the existing database structure.
-    // They represent grammar/vocabulary in speech.
     grammar_score: scores.grammar.score,
     vocabulary_score: scores.vocabulary.score,
 
@@ -790,6 +782,11 @@ async function saveResult(result) {
     answers: {
       type: "speaking_only",
       verified: result.verified,
+      verification_status: result.verified
+        ? "verified"
+        : "provisional",
+      pronunciation_evaluated:
+        scores.pronunciation.score !== null,
       criteria: result.criteria,
       task_count: TASKS.length
     },
@@ -971,8 +968,12 @@ function displayResults(result) {
   const status = document.createElement("p");
 
   status.textContent = diagnosticSaved
-    ? "Diagnostic completed and saved."
-    : "Preliminary result — not saved as a verified level.";
+    ? (
+        result.verified
+          ? "Diagnostic completed and saved as a verified result."
+          : "Preliminary diagnostic saved. Your speaking level is not yet verified because pronunciation was not assessed."
+      )
+    : "Preliminary result — not saved.";
 
   status.style.opacity = ".7";
 
@@ -1036,8 +1037,9 @@ function displayResults(result) {
     const button = document.createElement("a");
 
     button.href = "learning-path.html";
-    button.textContent =
-      "Create my learning path →";
+    button.textContent = result.verified
+      ? "Create my learning path →"
+      : "Create my learning path (preliminary) →";
 
     button.style.cssText = `
       display:block;
@@ -1056,7 +1058,7 @@ function displayResults(result) {
     const notice = document.createElement("p");
 
     notice.textContent =
-      "Your Learning Path remains locked until a complete speaking diagnostic is saved.";
+      "Your diagnostic could not be saved. Please try again before opening your Learning Path.";
 
     notice.style.cssText = `
       margin-top:24px;
@@ -1108,9 +1110,8 @@ async function submitDiagnostic() {
   try {
     const result = await analyseAudio();
 
-    if (result.verified) {
-      await saveResult(result);
-    }
+    // Save provisional results too.
+    await saveResult(result);
 
     displayResults(result);
 
