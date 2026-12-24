@@ -1,49 +1,150 @@
-
 "use strict";
 
 const AI_URL =
   "https://fluenttrack-ai.calievaeliza.workers.dev/diagnostic";
 
 const LEVELS = [
-  "A1",
-  "A2",
-  "B1",
-  "B1+",
-  "B2",
-  "C1",
-  "C2"
+  "A1", "A2", "B1", "B1+", "B2", "C1", "C2"
 ];
 
-const TASKS = [
+// ============================================
+// QUESTION BANK — 100 QUESTIONS
+// ============================================
+
+const QUESTION_BANK = [
   {
-    title: "Introduce yourself",
-    prompt:
+    title: "Personal introduction",
+    time: 45,
+    questions: [
       "Tell us about yourself, your interests and your daily life.",
-    time: 45
+      "Describe a typical weekday in your life.",
+      "What do you enjoy doing in your free time?",
+      "Tell us about a hobby that is important to you.",
+      "Describe the place where you live.",
+      "What kind of activities make you feel productive?",
+      "Tell us about your favourite school subject and why you enjoy it.",
+      "Describe a skill you would like to develop.",
+      "What does your ideal weekend look like?",
+      "Tell us about something you are currently learning.",
+      "Describe the type of people you enjoy spending time with.",
+      "What usually motivates you to work hard?",
+      "Tell us about your favourite way to spend an evening.",
+      "Describe something that makes your daily life easier.",
+      "What are your plans for the near future?",
+      "Tell us about a place you enjoy visiting.",
+      "Describe an activity you would like to try.",
+      "What is important to you in your everyday routine?",
+      "Tell us about something you are proud of.",
+      "Describe how you usually prepare for an important day."
+    ]
   },
+
   {
-    title: "Describe an experience",
-    prompt:
+    title: "Personal experience",
+    time: 60,
+    questions: [
       "Describe a situation in which you learned something important. What happened and what did you learn?",
-    time: 60
+      "Tell us about a time when you faced a challenge.",
+      "Describe an experience that changed your perspective.",
+      "Tell us about a time when you helped another person.",
+      "Describe a situation in which you had to make a difficult decision.",
+      "Tell us about a time when you tried something new.",
+      "Describe an experience that made you feel proud.",
+      "Tell us about a mistake that taught you a lesson.",
+      "Describe a memorable conversation you had.",
+      "Tell us about a time when you worked with other people.",
+      "Describe an experience that improved your confidence.",
+      "Tell us about a time when you had to solve a problem.",
+      "Describe an unexpected situation and how you reacted.",
+      "Tell us about a time when you achieved a goal.",
+      "Describe an experience that made you more independent.",
+      "Tell us about a time when you received useful advice.",
+      "Describe a situation in which you had to adapt to change.",
+      "Tell us about a memorable learning experience.",
+      "Describe a time when something was more difficult than you expected.",
+      "Tell us about an experience that influenced your future plans."
+    ]
   },
+
   {
-    title: "Express your opinion",
-    prompt:
+    title: "Express an opinion",
+    time: 90,
+    questions: [
       "Do you think technology improves communication between people? Explain your opinion and give an example.",
-    time: 90
+      "Do you think learning from mistakes is more effective than learning from success?",
+      "Should students spend less time on social media?",
+      "Do you think travelling is an important part of education?",
+      "Is it better to have a detailed plan or be spontaneous?",
+      "Do you think teamwork produces better results than working alone?",
+      "Should young people learn practical financial skills at school?",
+      "Do you think online learning can be as effective as classroom learning?",
+      "Is it important to have hobbies outside school or work?",
+      "Do you think competition helps people improve?",
+      "Should people spend more time outdoors?",
+      "Do you think creativity is more important than knowledge?",
+      "Is it better to focus on one skill or develop several different skills?",
+      "Do you think smartphones make everyday life easier?",
+      "Should students have more freedom to choose what they study?",
+      "Do you think reading books is still important today?",
+      "Is it better to learn through experience than through instruction?",
+      "Do you think people should always follow their passions?",
+      "Should schools encourage more independent learning?",
+      "Do you think patience is an important skill in modern life?"
+    ]
   },
+
   {
     title: "Develop an argument",
-    prompt:
+    time: 120,
+    questions: [
       "Should schools focus more on practical skills than traditional academic subjects? Discuss both sides and explain your position.",
-    time: 120
+      "Should students be allowed to use artificial intelligence for school assignments?",
+      "Is individual success more important than contributing to a community?",
+      "Should education systems reduce the number of examinations?",
+      "Is it better to specialise early or explore different subjects?",
+      "Should schools teach communication skills as a separate subject?",
+      "Does technology create more opportunities than problems?",
+      "Should students have a longer school day but less homework?",
+      "Is it better to study independently or with a teacher?",
+      "Should academic grades be replaced with detailed feedback?",
+      "Does competition encourage achievement or create unnecessary pressure?",
+      "Should young people focus on practical experience rather than qualifications?",
+      "Is personal freedom more important than social responsibility?",
+      "Should schools give equal importance to academic and creative subjects?",
+      "Is it better to make decisions based on logic or emotions?",
+      "Should people prioritise job satisfaction over financial success?",
+      "Does social media bring people together or make relationships weaker?",
+      "Should students be required to participate in community projects?",
+      "Is it more beneficial to live in a large city or a small community?",
+      "Should schools prepare students primarily for careers or for life in general?"
+    ]
   },
+
   {
     title: "Discuss an abstract idea",
-    prompt:
+    time: 150,
+    questions: [
       "Can failure be more valuable than success? Consider different perspectives and justify your answer.",
-    time: 150
+      "What does it mean to live a meaningful life?",
+      "Is freedom possible without responsibility?",
+      "Can uncertainty be beneficial for personal development?",
+      "What is the difference between knowledge and wisdom?",
+      "Is progress always a positive thing?",
+      "Can a person's identity change completely over time?",
+      "What makes an achievement truly valuable?",
+      "Is happiness a goal or a result of other choices?",
+      "Can limitations encourage creativity?",
+      "What does it mean to be independent?",
+      "Is confidence something people develop or something they are born with?",
+      "Can a society value equality without limiting individual freedom?",
+      "What is more important: intention or outcome?",
+      "Can discomfort be necessary for growth?",
+      "What makes a decision morally right?",
+      "Is time more valuable than money?",
+      "Can people truly understand experiences they have never had?",
+      "What does it mean to be successful in modern society?",
+      "Can changing your opinion be a sign of strength rather than weakness?"
+    ]
   }
 ];
 
@@ -56,8 +157,13 @@ const CRITERIA = [
   { key: "task_achievement", label: "Task achievement", weight: 15 }
 ];
 
+// ============================================
+// APPLICATION STATE
+// ============================================
+
 let client = null;
 let currentUser = null;
+let TASKS = [];
 let taskIndex = 0;
 let recordings = [];
 let recorder = null;
@@ -97,6 +203,218 @@ function formatTime(seconds) {
 }
 
 // ============================================
+// RANDOM QUESTION ENGINE
+// ============================================
+
+const STORAGE_PREFIX = "fluenttrack_diagnostic_v2";
+
+function storageKey(name) {
+  return `${STORAGE_PREFIX}_${currentUser?.id}_${name}`;
+}
+
+function readStorage(name, fallback) {
+  try {
+    const value = localStorage.getItem(
+      storageKey(name)
+    );
+
+    return value ? JSON.parse(value) : fallback;
+
+  } catch {
+    return fallback;
+  }
+}
+
+function writeStorage(name, value) {
+  try {
+    localStorage.setItem(
+      storageKey(name),
+      JSON.stringify(value)
+    );
+  } catch {
+    console.warn(
+      "Local storage unavailable."
+    );
+  }
+}
+
+function removeStorage(name) {
+  try {
+    localStorage.removeItem(
+      storageKey(name)
+    );
+  } catch {
+    // Storage is optional.
+  }
+}
+
+function randomInteger(max) {
+  if (
+    window.crypto?.getRandomValues
+  ) {
+    const values = new Uint32Array(1);
+
+    window.crypto.getRandomValues(values);
+
+    return values[0] % max;
+  }
+
+  return Math.floor(
+    Math.random() * max
+  );
+}
+
+function shuffle(items) {
+  const result = [...items];
+
+  for (
+    let i = result.length - 1;
+    i > 0;
+    i--
+  ) {
+    const j = randomInteger(i + 1);
+
+    [result[i], result[j]] =
+      [result[j], result[i]];
+  }
+
+  return result;
+}
+
+function validateQuestionBank() {
+  if (QUESTION_BANK.length !== 5) {
+    throw new Error(
+      "Question bank must contain five categories."
+    );
+  }
+
+  QUESTION_BANK.forEach(category => {
+    if (
+      !Array.isArray(category.questions) ||
+      category.questions.length < 20
+    ) {
+      throw new Error(
+        `Insufficient questions: ${category.title}`
+      );
+    }
+
+    if (
+      new Set(category.questions).size !==
+      category.questions.length
+    ) {
+      throw new Error(
+        `Duplicate questions: ${category.title}`
+      );
+    }
+  });
+}
+
+function createQuestionSet() {
+  const history = readStorage(
+    "history",
+    {}
+  );
+
+  const selected = QUESTION_BANK.map(
+    (category, categoryIndex) => {
+
+      const allIndices =
+        category.questions.map(
+          (_, index) => index
+        );
+
+      let used = Array.isArray(
+        history[categoryIndex]
+      )
+        ? history[categoryIndex]
+        : [];
+
+      let available = allIndices.filter(
+        index => !used.includes(index)
+      );
+
+      // Restart only after the category
+      // has exhausted its unused questions.
+      if (!available.length) {
+        const lastIndex =
+          used[used.length - 1];
+
+        used = [];
+
+        available = allIndices.filter(
+          index => index !== lastIndex
+        );
+      }
+
+      const selectedIndex =
+        shuffle(available)[0];
+
+      used.push(selectedIndex);
+
+      history[categoryIndex] = used;
+
+      return {
+        categoryIndex,
+        questionIndex: selectedIndex,
+        title: category.title,
+        prompt:
+          category.questions[selectedIndex],
+        time: category.time
+      };
+    }
+  );
+
+  writeStorage("history", history);
+
+  writeStorage("active_questions", {
+    version: 2,
+    tasks: selected
+  });
+
+  return selected;
+}
+
+function validQuestionSet(tasks) {
+  return (
+    Array.isArray(tasks) &&
+    tasks.length === QUESTION_BANK.length &&
+    tasks.every((task, index) => {
+      const category = QUESTION_BANK[index];
+
+      return (
+        task.categoryIndex === index &&
+        Number.isInteger(task.questionIndex) &&
+        task.questionIndex >= 0 &&
+        task.questionIndex <
+          category.questions.length &&
+        task.prompt ===
+          category.questions[task.questionIndex]
+      );
+    })
+  );
+}
+
+function getQuestionSet() {
+  const active = readStorage(
+    "active_questions",
+    null
+  );
+
+  if (
+    active?.version === 2 &&
+    validQuestionSet(active.tasks)
+  ) {
+    return active.tasks;
+  }
+
+  return createQuestionSet();
+}
+
+function clearActiveQuestionSet() {
+  removeStorage("active_questions");
+}
+
+// ============================================
 // SUPABASE
 // ============================================
 
@@ -116,6 +434,8 @@ async function connectSupabase() {
 
 async function initialize() {
   try {
+    validateQuestionBank();
+
     client = await connectSupabase();
 
     const { data, error } =
@@ -130,32 +450,14 @@ async function initialize() {
 
     currentUser = data.user;
 
-    const { data: existing, error: existingError } =
-      await client
-        .from("diagnostic_results")
-        .select("*")
-        .eq("user_id", currentUser.id)
-        .order("created_at", { ascending: false })
-        .limit(1);
-
-    if (existingError) {
-      console.warn(
-        "Previous diagnostic lookup:",
-        existingError
-      );
-    }
-
-    if (existing?.length) {
-      console.log(
-        "Existing diagnostic:",
-        existing[0]
-      );
-    }
+    $("beginBtn").disabled = false;
 
   } catch (error) {
     console.error(error);
 
-    const notice = document.createElement("p");
+    const notice =
+      document.createElement("p");
+
     notice.style.color = "#dc2626";
     notice.textContent = error.message;
 
@@ -172,13 +474,11 @@ async function initialize() {
 // ============================================
 
 function prepareIntro() {
-  const intro = $("intro");
-
-  if (!intro) return;
-
   $("diagnosticSpeakingInfo")?.remove();
 
-  const info = document.createElement("div");
+  const info =
+    document.createElement("div");
+
   info.id = "diagnosticSpeakingInfo";
 
   info.style.cssText = `
@@ -194,8 +494,11 @@ function prepareIntro() {
     <p>Approximately 8–10 minutes</p>
     <p>Speak naturally. You do not need perfect English.</p>
     <p>Your microphone is required.</p>
-    <p>Your speaking level will be estimated from A1 to C2,
-    including B1+.</p>
+    <p>Your estimated level: A1–C2, including B1+.</p>
+    <p>
+      Each diagnostic uses a different selection
+      of questions from five speaking categories.
+    </p>
   `;
 
   $("beginBtn")?.before(info);
@@ -210,7 +513,7 @@ function renderTask() {
 
   if (!section) {
     throw new Error(
-      "speakingSection is missing from diagnostic.html"
+      "speakingSection is missing."
     );
   }
 
@@ -218,7 +521,9 @@ function renderTask() {
 
   $("diagnosticTaskContent")?.remove();
 
-  const content = document.createElement("div");
+  const content =
+    document.createElement("div");
+
   content.id = "diagnosticTaskContent";
 
   content.style.cssText = `
@@ -226,55 +531,84 @@ function renderTask() {
     padding:22px;
     border:1px solid #e5e7eb;
     border-radius:16px;
-    background:transparent;
   `;
 
-  content.innerHTML = `
-    <div style="font-size:13px;opacity:.65">
-      SPEAKING TASK ${taskIndex + 1} / ${TASKS.length}
-    </div>
+  const counter =
+    document.createElement("div");
 
-    <h2 style="margin:12px 0">
-      ${task.title}
-    </h2>
-
-    <p style="line-height:1.7">
-      ${task.prompt}
-    </p>
-
-    <div style="font-size:13px;opacity:.7">
-      Maximum speaking time:
-      ${formatTime(task.time)}
-    </div>
-
-    <div id="diagnosticAudioArea"
-         style="margin-top:18px"></div>
+  counter.style.cssText = `
+    font-size:13px;
+    opacity:.65;
   `;
+
+  counter.textContent =
+    `SPEAKING TASK ${taskIndex + 1} / ${TASKS.length}`;
+
+  const heading =
+    document.createElement("h2");
+
+  heading.textContent = task.title;
+
+  const prompt =
+    document.createElement("p");
+
+  prompt.style.lineHeight = "1.7";
+  prompt.textContent = task.prompt;
+
+  const time =
+    document.createElement("div");
+
+  time.style.cssText = `
+    font-size:13px;
+    opacity:.7;
+  `;
+
+  time.textContent =
+    `Maximum speaking time: ${formatTime(task.time)}`;
+
+  const audioArea =
+    document.createElement("div");
+
+  audioArea.id = "diagnosticAudioArea";
+  audioArea.style.marginTop = "18px";
+
+  content.append(
+    counter,
+    heading,
+    prompt,
+    time,
+    audioArea
+  );
 
   section.prepend(content);
 
   setText("recordingTime", "00:00");
-  setText("recordingStatus", "Ready to record");
+  setText(
+    "recordingStatus",
+    "Ready to record"
+  );
+
   setText("speakingError", "");
 
   show("startSpeakingBtn");
   hide("stopSpeakingBtn");
   hide("finishDiagnosticBtn");
-
-  if ($("startSpeakingBtn")) {
-    $("startSpeakingBtn").textContent =
-      "Start recording";
-  }
-
-  if ($("stopSpeakingBtn")) {
-    $("stopSpeakingBtn").textContent =
-      "Stop recording";
-  }
-
   hide("speakingTranscript");
 
+  $("startSpeakingBtn").disabled = false;
+
+  setText(
+    "startSpeakingBtn",
+    "Start recording"
+  );
+
+  setText(
+    "stopSpeakingBtn",
+    "Stop recording"
+  );
+
   const progress = Math.round(
-    (taskIndex / TASKS.length) * 100
+    taskIndex / TASKS.length * 100
   );
 
   if ($("progressFill")) {
@@ -282,7 +616,10 @@ function renderTask() {
       `${progress}%`;
   }
 
-  setText("progressPercent", `${progress}%`);
+  setText(
+    "progressPercent",
+    `${progress}%`
+  );
 }
 
 async function beginDiagnostic() {
@@ -291,23 +628,31 @@ async function beginDiagnostic() {
     return;
   }
 
-  taskIndex = 0;
-  recordings = [];
-  diagnosticSaved = false;
+  try {
+    TASKS = getQuestionSet();
 
-  hide("intro");
-  hide("testSection");
-  hide("loadingSection");
-  hide("resultsSection");
+    taskIndex = 0;
+    recordings = [];
+    diagnosticSaved = false;
 
-  show("speakingSection");
+    hide("intro");
+    hide("testSection");
+    hide("loadingSection");
+    hide("resultsSection");
 
-  renderTask();
+    show("speakingSection");
 
-  window.scrollTo({
-    top: 0,
-    behavior: "smooth"
-  });
+    renderTask();
+
+    window.scrollTo({
+      top: 0,
+      behavior: "smooth"
+    });
+
+  } catch (error) {
+    console.error(error);
+    alert(error.message);
+  }
 }
 
 // ============================================
@@ -328,7 +673,7 @@ function getMimeType() {
 }
 
 async function startRecording() {
-  if (recording) return;
+  if (recording || submitting) return;
 
   try {
     setText("speakingError", "");
@@ -341,6 +686,8 @@ async function startRecording() {
         "Audio recording is unavailable in this browser."
       );
     }
+
+    $("startSpeakingBtn").disabled = true;
 
     stream =
       await navigator.mediaDevices.getUserMedia({
@@ -366,7 +713,8 @@ async function startRecording() {
       }
     };
 
-    recorder.onstop = handleRecordingStopped;
+    recorder.onstop =
+      handleRecordingStopped;
 
     recorder.start();
 
@@ -390,7 +738,9 @@ async function startRecording() {
         formatTime(elapsed)
       );
 
-      if (elapsed >= TASKS[taskIndex].time) {
+      if (
+        elapsed >= TASKS[taskIndex].time
+      ) {
         stopRecording();
       }
     }, 1000);
@@ -398,6 +748,8 @@ async function startRecording() {
   } catch (error) {
     recording = false;
     stopMicrophone();
+
+    $("startSpeakingBtn").disabled = false;
 
     setText(
       "speakingError",
@@ -453,7 +805,12 @@ function handleRecordingStopped() {
 
   chunks = [];
 
-  if (elapsed < 5 || blob.size < 1000) {
+  $("startSpeakingBtn").disabled = false;
+
+  if (
+    elapsed < 5 ||
+    blob.size < 1000
+  ) {
     setText(
       "speakingError",
       "Please record at least 5 seconds."
@@ -470,11 +827,15 @@ function handleRecordingStopped() {
     return;
   }
 
+  const task = TASKS[taskIndex];
+
   recordings[taskIndex] = {
     blob,
     duration: elapsed,
-    title: TASKS[taskIndex].title,
-    prompt: TASKS[taskIndex].prompt
+    title: task.title,
+    prompt: task.prompt,
+    categoryIndex: task.categoryIndex,
+    questionIndex: task.questionIndex
   };
 
   showAudioPreview(blob);
@@ -506,9 +867,17 @@ function showAudioPreview(blob) {
 
   if (!area) return;
 
+  const previous =
+    area.querySelector("audio");
+
+  if (previous?.src) {
+    URL.revokeObjectURL(previous.src);
+  }
+
   area.innerHTML = "";
 
-  const audio = document.createElement("audio");
+  const audio =
+    document.createElement("audio");
 
   audio.controls = true;
   audio.src = URL.createObjectURL(blob);
@@ -518,10 +887,12 @@ function showAudioPreview(blob) {
 }
 
 // ============================================
-// TASK NAVIGATION
+// NAVIGATION
 // ============================================
 
 function nextTask() {
+  if (recording || submitting) return;
+
   if (!recordings[taskIndex]) {
     setText(
       "speakingError",
@@ -547,7 +918,7 @@ function nextTask() {
 }
 
 // ============================================
-// AI RESPONSE VALIDATION
+// AI VALIDATION
 // ============================================
 
 function normalizeScore(value) {
@@ -569,7 +940,6 @@ function normalizeScore(value) {
     return null;
   }
 
-  // Supabase score columns use int4.
   return Math.round(number);
 }
 
@@ -587,7 +957,11 @@ function validateResult(result) {
     );
   }
 
-  if (!LEVELS.includes(result.estimatedLevel)) {
+  if (
+    !LEVELS.includes(
+      result.estimatedLevel
+    )
+  ) {
     throw new Error(
       "The AI returned an invalid speaking level."
     );
@@ -614,21 +988,21 @@ function validateResult(result) {
     };
   }
 
-  // Never accept an invented pronunciation score.
-  if (result.pronunciationEvaluated !== true) {
+  if (
+    result.pronunciationEvaluated !== true
+  ) {
     criteria.pronunciation.score = null;
   }
 
-  // These two fields are NOT NULL in Supabase.
   if (criteria.grammar.score === null) {
     throw new Error(
-      "The AI did not return a valid grammar score. Please try the diagnostic again."
+      "The AI did not return a valid grammar score."
     );
   }
 
   if (criteria.vocabulary.score === null) {
     throw new Error(
-      "The AI did not return a valid vocabulary score. Please try the diagnostic again."
+      "The AI did not return a valid vocabulary score."
     );
   }
 
@@ -698,7 +1072,7 @@ function validateResult(result) {
 }
 
 // ============================================
-// SEND REAL AUDIO
+// SEND AUDIO AND ACTUAL QUESTIONS
 // ============================================
 
 async function analyseAudio() {
@@ -731,7 +1105,8 @@ async function analyseAudio() {
     );
   });
 
-  const controller = new AbortController();
+  const controller =
+    new AbortController();
 
   const timeout = setTimeout(
     () => controller.abort(),
@@ -739,11 +1114,14 @@ async function analyseAudio() {
   );
 
   try {
-    const response = await fetch(AI_URL, {
-      method: "POST",
-      body: formData,
-      signal: controller.signal
-    });
+    const response = await fetch(
+      AI_URL,
+      {
+        method: "POST",
+        body: formData,
+        signal: controller.signal
+      }
+    );
 
     const text = await response.text();
 
@@ -772,43 +1150,38 @@ async function analyseAudio() {
 }
 
 // ============================================
-// SAVE DIAGNOSTIC
+// SAVE TO SUPABASE
 // ============================================
 
 async function saveResult(result) {
   if (!currentUser?.id) {
     throw new Error(
-      "User session is missing. Please sign in again."
+      "User session is missing."
     );
   }
 
   const scores = result.criteria;
 
-  // Final validation before sending data to Supabase.
   const requiredScores = [
-    ["overall_score", result.overall],
-    ["grammar_score", scores.grammar.score],
-    ["vocabulary_score", scores.vocabulary.score],
-    ["speaking_score", result.overall]
+    result.overall,
+    scores.grammar.score,
+    scores.vocabulary.score
   ];
 
-  for (const [field, value] of requiredScores) {
-    if (
-      value === null ||
-      value === undefined ||
-      !Number.isInteger(value)
-    ) {
-      throw new Error(
-        `Cannot save diagnostic: ${field} must be a valid integer.`
-      );
-    }
+  if (
+    requiredScores.some(
+      value => !Number.isInteger(value)
+    )
+  ) {
+    throw new Error(
+      "Cannot save invalid scores."
+    );
   }
 
   const payload = {
     user_id: currentUser.id,
 
     overall_score: result.overall,
-
     grammar_score: scores.grammar.score,
     vocabulary_score: scores.vocabulary.score,
 
@@ -832,17 +1205,25 @@ async function saveResult(result) {
         scores.pronunciation.score !== null,
 
       criteria: result.criteria,
-      task_count: TASKS.length
+
+      task_count: TASKS.length,
+
+      question_bank_version: 2,
+
+      // Save the actual questions for
+      // future progress comparisons.
+      tasks: TASKS.map(task => ({
+        title: task.title,
+        prompt: task.prompt,
+        time: task.time,
+        category_index: task.categoryIndex,
+        question_index: task.questionIndex
+      }))
     },
 
     recommendations:
       result.recommendations
   };
-
-  console.log(
-    "Diagnostic payload:",
-    payload
-  );
 
   const { data, error } = await client
     .from("diagnostic_results")
@@ -870,6 +1251,10 @@ async function saveResult(result) {
 
   diagnosticSaved = true;
 
+  // A new question set will be generated
+  // only after a successful diagnostic save.
+  clearActiveQuestionSet();
+
   console.log(
     "Diagnostic saved successfully:",
     data
@@ -882,15 +1267,21 @@ async function saveResult(result) {
 // RESULTS INTERFACE
 // ============================================
 
-function createResultRow(label, score, feedback) {
-  const row = document.createElement("div");
+function createResultRow(
+  label,
+  score,
+  feedback
+) {
+  const row =
+    document.createElement("div");
 
   row.style.cssText = `
     padding:16px 0;
     border-bottom:1px solid #e5e7eb;
   `;
 
-  const header = document.createElement("div");
+  const header =
+    document.createElement("div");
 
   header.style.cssText = `
     display:flex;
@@ -899,10 +1290,13 @@ function createResultRow(label, score, feedback) {
     font-weight:600;
   `;
 
-  const name = document.createElement("span");
+  const name =
+    document.createElement("span");
+
   name.textContent = label;
 
-  const value = document.createElement("span");
+  const value =
+    document.createElement("span");
 
   value.textContent =
     score === null
@@ -913,7 +1307,8 @@ function createResultRow(label, score, feedback) {
   row.appendChild(header);
 
   if (score !== null) {
-    const track = document.createElement("div");
+    const track =
+      document.createElement("div");
 
     track.style.cssText = `
       height:7px;
@@ -923,7 +1318,8 @@ function createResultRow(label, score, feedback) {
       overflow:hidden;
     `;
 
-    const fill = document.createElement("div");
+    const fill =
+      document.createElement("div");
 
     fill.style.cssText = `
       height:100%;
@@ -937,7 +1333,8 @@ function createResultRow(label, score, feedback) {
   }
 
   if (feedback) {
-    const text = document.createElement("p");
+    const text =
+      document.createElement("p");
 
     text.style.cssText = `
       font-size:13px;
@@ -955,15 +1352,20 @@ function createResultRow(label, score, feedback) {
 function createList(title, items) {
   if (!items.length) return null;
 
-  const container = document.createElement("div");
+  const container =
+    document.createElement("div");
 
-  const heading = document.createElement("h3");
+  const heading =
+    document.createElement("h3");
+
   heading.textContent = title;
 
   container.appendChild(heading);
 
   items.forEach(item => {
-    const paragraph = document.createElement("p");
+    const paragraph =
+      document.createElement("p");
+
     paragraph.textContent = `• ${item}`;
     paragraph.style.lineHeight = "1.6";
 
@@ -981,13 +1383,14 @@ function displayResults(result) {
 
   if (!section) {
     throw new Error(
-      "resultsSection is missing from diagnostic.html"
+      "resultsSection is missing."
     );
   }
 
   section.innerHTML = "";
 
-  const card = document.createElement("div");
+  const card =
+    document.createElement("div");
 
   card.style.cssText = `
     padding:28px;
@@ -995,7 +1398,8 @@ function displayResults(result) {
     border-radius:18px;
   `;
 
-  const eyebrow = document.createElement("div");
+  const eyebrow =
+    document.createElement("div");
 
   eyebrow.textContent =
     "YOUR SPEAKING DIAGNOSTIC";
@@ -1006,7 +1410,8 @@ function displayResults(result) {
     opacity:.65;
   `;
 
-  const level = document.createElement("h1");
+  const level =
+    document.createElement("h1");
 
   level.textContent = result.level;
 
@@ -1015,14 +1420,16 @@ function displayResults(result) {
     margin:12px 0;
   `;
 
-  const overall = document.createElement("p");
+  const overall =
+    document.createElement("p");
 
   overall.textContent =
     `Speaking score: ${result.overall}%`;
 
   overall.style.fontSize = "20px";
 
-  const status = document.createElement("p");
+  const status =
+    document.createElement("p");
 
   status.textContent = diagnosticSaved
     ? (
@@ -1042,17 +1449,23 @@ function displayResults(result) {
   );
 
   if (result.feedback) {
-    const feedback = document.createElement("p");
+    const feedback =
+      document.createElement("p");
 
-    feedback.textContent = result.feedback;
+    feedback.textContent =
+      result.feedback;
+
     feedback.style.lineHeight = "1.7";
 
     card.appendChild(feedback);
   }
 
-  const criteriaTitle = document.createElement("h2");
+  const criteriaTitle =
+    document.createElement("h2");
 
-  criteriaTitle.textContent = "Speaking breakdown";
+  criteriaTitle.textContent =
+    "Speaking breakdown";
+
   criteriaTitle.style.marginTop = "28px";
 
   card.appendChild(criteriaTitle);
@@ -1098,7 +1511,8 @@ function displayResults(result) {
   }
 
   if (diagnosticSaved) {
-    const button = document.createElement("a");
+    const button =
+      document.createElement("a");
 
     button.href = "learning-path.html";
 
@@ -1119,20 +1533,6 @@ function displayResults(result) {
     `;
 
     card.appendChild(button);
-
-  } else {
-    const notice = document.createElement("p");
-
-    notice.textContent =
-      "Your diagnostic could not be saved. Please try again before opening your Learning Path.";
-
-    notice.style.cssText = `
-      margin-top:24px;
-      font-size:13px;
-      opacity:.7;
-    `;
-
-    card.appendChild(notice);
   }
 
   section.appendChild(card);
@@ -1166,9 +1566,7 @@ async function submitDiagnostic() {
 
   submitting = true;
 
-  if ($("finishDiagnosticBtn")) {
-    $("finishDiagnosticBtn").disabled = true;
-  }
+  $("finishDiagnosticBtn").disabled = true;
 
   hide("speakingSection");
   show("loadingSection");
@@ -1178,7 +1576,6 @@ async function submitDiagnostic() {
 
     const result = await analyseAudio();
 
-    // Save both verified and provisional results.
     await saveResult(result);
 
     displayResults(result);
@@ -1203,9 +1600,7 @@ async function submitDiagnostic() {
   } finally {
     submitting = false;
 
-    if ($("finishDiagnosticBtn")) {
-      $("finishDiagnosticBtn").disabled = false;
-    }
+    $("finishDiagnosticBtn").disabled = false;
   }
 }
 
@@ -1230,12 +1625,8 @@ function startApp() {
   );
 
   if (missing.length) {
-    console.error(
-      "Missing diagnostic HTML elements:",
-      missing
-    );
-
-    const notice = document.createElement("p");
+    const notice =
+      document.createElement("p");
 
     notice.style.color = "#dc2626";
 
@@ -1247,6 +1638,8 @@ function startApp() {
 
     return;
   }
+
+  $("beginBtn").disabled = true;
 
   prepareIntro();
 
