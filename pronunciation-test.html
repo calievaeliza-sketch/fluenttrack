@@ -3,60 +3,253 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Pronunciation Test</title>
+<title>FluentTrack Pronunciation Test</title>
+
 <style>
-body{font-family:Arial;background:#f5f5f7;padding:24px;max-width:600px;margin:auto}
-button{padding:14px 20px;border:0;border-radius:10px;background:#222;color:white;margin:8px 0;cursor:pointer}
-button:disabled{opacity:.5}
-pre{white-space:pre-wrap;overflow-wrap:anywhere;background:white;padding:15px;border-radius:12px}
+*{box-sizing:border-box}
+
+body{
+ font-family:Arial,sans-serif;
+ background:#f5f5f7;
+ padding:24px;
+ max-width:600px;
+ margin:auto;
+ color:#222;
+}
+
+h2{margin-bottom:8px}
+
+.phrase{
+ background:white;
+ padding:20px;
+ border-radius:14px;
+ font-size:20px;
+ margin:20px 0;
+}
+
+button{
+ padding:14px 20px;
+ border:0;
+ border-radius:10px;
+ background:#222;
+ color:white;
+ margin:6px 4px 6px 0;
+ cursor:pointer;
+ font-size:15px;
+}
+
+button:disabled{opacity:.4}
+
+#status{
+ margin-top:20px;
+ font-weight:bold;
+}
+
+pre{
+ white-space:pre-wrap;
+ overflow-wrap:anywhere;
+ background:white;
+ padding:15px;
+ border-radius:12px;
+ font-size:13px;
+}
+
+audio{
+ width:100%;
+ margin-top:15px;
+}
 </style>
 </head>
+
 <body>
-<h2>Pronunciation Test</h2>
-<p>The weather is better than I thought.</p>
+
+<h2>FluentTrack Pronunciation</h2>
+
+<p>Read this sentence aloud:</p>
+
+<div class="phrase">
+The weather is better than I thought.
+</div>
+
 <button id="record">Start recording</button>
 <button id="stop" disabled>Stop and check</button>
-<p id="status"></p>
-<pre id="result"></pre>
-<script>
-const WORKER = "ВСТАВЬ_СЮДА_АДРЕС_WORKER";
-const phrase = "The weather is better than I thought.";
-let recorder, chunks=[], stream;
-const record=document.getElementById("record");
-const stop=document.getElementById("stop");
-const status=document.getElementById("status");
-const result=document.getElementById("result");
 
-record.onclick=async()=>{
- try{
- stream=await navigator.mediaDevices.getUserMedia({audio:true});
- chunks=[];
- recorder=new MediaRecorder(stream);
- recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
- recorder.onstop=async()=>{
- stream.getTracks().forEach(t=>t.stop());
- status.textContent="Checking pronunciation…";
- const audio=new Blob(chunks,{type:recorder.mimeType});
- const form=new FormData();
- form.append("audio",audio,"recording.webm");
- form.append("text",phrase);
- try{
- const response=await fetch(WORKER.replace(/\/$/,"")+"/pronunciation",{method:"POST",body:form});
- result.textContent=JSON.stringify(await response.json(),null,2);
- status.textContent="Response received";
- }catch(e){status.textContent="Error: "+e.message}
- record.disabled=false;
- };
- recorder.start();
- record.disabled=true;
- stop.disabled=false;
- status.textContent="Recording…";
- }catch(e){status.textContent="Microphone error: "+e.message}
+<p id="status">Ready</p>
+
+<audio id="playback" controls hidden></audio>
+
+<pre id="result">Results will appear here.</pre>
+
+<script>
+
+const WORKER =
+ "ВСТАВЬ_СЮДА_ПОЛНЫЙ_АДРЕС_WORKER";
+
+const PHRASE =
+ "The weather is better than I thought.";
+
+const record =
+ document.getElementById("record");
+
+const stop =
+ document.getElementById("stop");
+
+const status =
+ document.getElementById("status");
+
+const result =
+ document.getElementById("result");
+
+const playback =
+ document.getElementById("playback");
+
+let recorder = null;
+let chunks = [];
+let stream = null;
+
+record.onclick = async () => {
+
+ try {
+
+  stream =
+   await navigator.mediaDevices.getUserMedia({
+    audio:true
+   });
+
+  chunks = [];
+
+  recorder = new MediaRecorder(stream);
+
+  recorder.ondataavailable = event => {
+   if(event.data.size > 0){
+    chunks.push(event.data);
+   }
+  };
+
+  recorder.onstop = async () => {
+
+   stream.getTracks().forEach(
+    track => track.stop()
+   );
+
+   const audio = new Blob(chunks,{
+    type:recorder.mimeType
+   });
+
+   playback.src =
+    URL.createObjectURL(audio);
+
+   playback.hidden = false;
+
+   status.textContent =
+    "Checking pronunciation…";
+
+   result.textContent =
+    "Audio size: " + audio.size +
+    " bytes\nAudio type: " +
+    audio.type + "\n\nSending request…";
+
+   try {
+
+    const form = new FormData();
+
+    form.append(
+     "audio",
+     audio,
+     "recording.webm"
+    );
+
+    form.append("text",PHRASE);
+
+    const endpoint =
+     WORKER.replace(/\/$/,"") +
+     "/pronunciation";
+
+    const response = await fetch(
+     endpoint,{
+      method:"POST",
+      body:form
+     }
+    );
+
+    const raw = await response.text();
+
+    result.textContent =
+     "HTTP STATUS: " + response.status +
+     "\n\nENDPOINT: " + endpoint +
+     "\n\nAUDIO TYPE: " + audio.type +
+     "\n\nSERVER RESPONSE:\n" + raw;
+
+    try {
+
+     const data = JSON.parse(raw);
+
+     result.textContent =
+      "HTTP STATUS: " + response.status +
+      "\n\n" +
+      JSON.stringify(data,null,2);
+
+     status.textContent =
+      response.ok
+       ? "Response received!"
+       : "Server returned an error.";
+
+    } catch {
+
+     status.textContent =
+      "Server returned non-JSON data.";
+
+    }
+
+   } catch(error) {
+
+    status.textContent =
+     "Connection error.";
+
+    result.textContent =
+     "ERROR:\n" + error.message;
+
+   }
+
+   record.disabled = false;
+
+  };
+
+  recorder.start();
+
+  record.disabled = true;
+  stop.disabled = false;
+
+  status.textContent =
+   "Recording…";
+
+  result.textContent =
+   "Speak now.";
+
+ } catch(error) {
+
+  status.textContent =
+   "Microphone error: " +
+   error.message;
+
+ }
+
 };
-stop.onclick=()=>{
- if(recorder?.state==="recording")recorder.stop();
- stop.disabled=true;
+
+stop.onclick = () => {
+
+ if(recorder &&
+    recorder.state === "recording"){
+
+  recorder.stop();
+
+ }
+
+ stop.disabled = true;
+
 };
+
 </script>
+
 </body>
 </html>
