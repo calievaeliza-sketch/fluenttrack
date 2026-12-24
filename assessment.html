@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#f7f8fa">
 
     <title>Level Assessment | FluentTrack</title>
 
@@ -13,7 +13,9 @@
 <body>
 
     <header class="header">
-        <a href="index.html" class="logo">FluentTrack<span>.</span></a>
+        <a href="index.html" class="logo">
+            FluentTrack<span>.</span>
+        </a>
 
         <nav>
             <a href="index.html">Overview</a>
@@ -37,9 +39,13 @@
 
         <div id="message" class="message hidden"></div>
 
+        <!-- LOADING -->
+
         <section id="loadingScreen" class="panel">
             <h2>Loading your assessment...</h2>
         </section>
+
+        <!-- WELCOME -->
 
         <section id="welcomeScreen" class="hidden">
 
@@ -116,12 +122,17 @@
 
         </section>
 
+        <!-- TEST -->
+
         <section id="testScreen" class="hidden">
 
             <div class="test-header">
 
                 <div>
-                    <p class="eyebrow" id="partNumber">PART 1 OF 4</p>
+                    <p class="eyebrow" id="partNumber">
+                        PART 1 OF 4
+                    </p>
+
                     <h2 id="partTitle">Grammar</h2>
                 </div>
 
@@ -134,6 +145,8 @@
             </div>
 
             <div id="questionsContainer"></div>
+
+            <!-- SPEAKING -->
 
             <div id="speakingContainer" class="panel hidden">
 
@@ -152,9 +165,10 @@
                         Start recording
                     </button>
 
-                    <button id="stopBtn"
-                            class="secondary"
-                            disabled>
+                    <button
+                        id="stopBtn"
+                        class="secondary"
+                        disabled>
                         Stop recording
                     </button>
 
@@ -167,18 +181,23 @@
                     placeholder="Your spoken or written answer..."
                     rows="8"></textarea>
 
-                <p id="wordCount" class="muted">0 words</p>
+                <p id="wordCount" class="muted">
+                    0 words
+                </p>
 
                 <p class="note">
-                    Speaking feedback is based on recognized or typed
-                    words. Pronunciation and intonation are not measured.
+                    Speaking feedback is based on recognized
+                    or typed words. Pronunciation and intonation
+                    are not measured.
                 </p>
 
             </div>
 
             <div class="actions">
 
-                <button id="backBtn" class="secondary hidden">
+                <button
+                    id="backBtn"
+                    class="secondary hidden">
                     Back
                 </button>
 
@@ -190,26 +209,36 @@
 
         </section>
 
-        <section id="processingScreen"
-                 class="panel hidden">
+        <!-- PROCESSING -->
+
+        <section
+            id="processingScreen"
+            class="panel hidden">
 
             <div class="spinner"></div>
 
             <h2>Analyzing your performance...</h2>
 
             <p class="muted">
-                We are checking your answers and preparing feedback.
+                We are checking your answers
+                and preparing feedback.
             </p>
 
         </section>
+
+        <!-- RESULTS -->
 
         <section id="resultScreen" class="hidden">
 
             <div class="result-hero">
 
-                <p class="eyebrow">ASSESSMENT RESULT</p>
+                <p class="eyebrow">
+                    ASSESSMENT RESULT
+                </p>
 
-                <div id="overallScore" class="overall-score">
+                <div
+                    id="overallScore"
+                    class="overall-score">
                     0%
                 </div>
 
@@ -241,7 +270,9 @@
 
             <div id="saveStatus" class="message"></div>
 
-            <a href="learning-path.html" class="primary link-button">
+            <a
+                href="learning-path.html"
+                class="primary link-button">
                 Back to Learning Path
             </a>
 
@@ -249,7 +280,16 @@
 
     </main>
 
+    <!-- SUPABASE LIBRARY -->
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <!-- SUPABASE CONNECTION -->
+
     <script src="supabase.js"></script>
+
+    <!-- ASSESSMENT LOGIC -->
+
     <script src="assessment.js"></script>
 
 </body>
