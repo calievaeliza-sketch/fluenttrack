@@ -131,12 +131,12 @@ Lower-scoring words are suggestions, not confirmed pronunciation mistakes.
 <script>
 "use strict";
 
-// ============================================
-// CONFIGURATION
-// ============================================
+// FLUENTTRACK PRONUNCIATION V11
 
 const ENDPOINT =
 "https://fluenttrack-ai.calievaeliza.workers.dev/pronunciation";
+
+const VERSION = "V11";
 
 const $ = id => document.getElementById(id);
 
@@ -163,6 +163,7 @@ function controls() {
   $("start").disabled = busy || recording;
   $("stop").disabled = busy || !recording;
   $("analyze").disabled = busy || !wav;
+  $("text").disabled = busy || recording;
 }
 
 function pct(value) {
@@ -178,7 +179,9 @@ function pct(value) {
   const number = Number(value);
 
   return Number.isFinite(number)
-    ? Math.round(Math.max(0, Math.min(1, number)) * 100)
+    ? Math.round(
+        Math.max(0, Math.min(1, number)) * 100
+      )
     : null;
 }
 
@@ -215,6 +218,8 @@ function reset() {
   }
 
   $("audio").removeAttribute("src");
+  $("audio").load();
+
   $("diagnostics").textContent = "No request yet.";
 
   controls();
@@ -234,7 +239,10 @@ function encodeWav(buffer) {
 
   function writeString(position, text) {
     for (let i = 0; i < text.length; i++) {
-      view.setUint8(position + i, text.charCodeAt(i));
+      view.setUint8(
+        position + i,
+        text.charCodeAt(i)
+      );
     }
   }
 
@@ -263,7 +271,11 @@ function encodeWav(buffer) {
   for (let i = 0; i < length; i++) {
     let sample = 0;
 
-    for (let channel = 0; channel < channels; channel++) {
+    for (
+      let channel = 0;
+      channel < channels;
+      channel++
+    ) {
       sample += data[channel][i];
     }
 
@@ -289,10 +301,13 @@ function encodeWav(buffer) {
 
 async function toWav(blob) {
   const AudioContextClass =
-    window.AudioContext || window.webkitAudioContext;
+    window.AudioContext ||
+    window.webkitAudioContext;
 
   if (!AudioContextClass) {
-    throw Error("Audio conversion is not supported.");
+    throw Error(
+      "Audio conversion is not supported."
+    );
   }
 
   const context = new AudioContextClass();
@@ -303,6 +318,7 @@ async function toWav(blob) {
     );
 
     return encodeWav(buffer);
+
   } finally {
     await context.close().catch(() => {});
   }
@@ -319,11 +335,16 @@ $("start").onclick = async () => {
     !window.MediaRecorder ||
     !navigator.mediaDevices?.getUserMedia
   ) {
-    status("Microphone recording is not supported.", true);
+    status(
+      "Microphone recording is not supported.",
+      true
+    );
     return;
   }
 
-  if (!$("text").value.trim()) {
+  const text = $("text").value.trim();
+
+  if (!text) {
     status("Enter text first.", true);
     return;
   }
@@ -345,16 +366,30 @@ $("start").onclick = async () => {
     ].find(t => MediaRecorder.isTypeSupported(t));
 
     recorder = type
-      ? new MediaRecorder(stream, { mimeType: type })
+      ? new MediaRecorder(stream, {
+          mimeType: type
+        })
       : new MediaRecorder(stream);
 
     chunks = [];
-    recordedText = $("text").value.trim();
+    recordedText = text;
 
     recorder.ondataavailable = event => {
       if (event.data.size) {
         chunks.push(event.data);
       }
+    };
+
+    recorder.onerror = event => {
+      releaseStream();
+      busy = false;
+      controls();
+
+      status(
+        event.error?.message ||
+        "Recording failed. Please try again.",
+        true
+      );
     };
 
     recorder.onstop = async () => {
@@ -367,25 +402,36 @@ $("start").onclick = async () => {
         const source = new Blob(
           chunks,
           {
-            type: recorder.mimeType || "audio/webm"
+            type:
+              recorder.mimeType ||
+              "audio/webm"
           }
         );
 
         if (!source.size) {
-          throw Error("No audio was recorded.");
+          throw Error(
+            "No audio was recorded."
+          );
         }
 
         wav = await toWav(source);
 
         if (wav.size > 12 * 1024 * 1024) {
           wav = null;
-          throw Error("Recording is too long.");
+
+          throw Error(
+            "Recording is too long."
+          );
         }
 
-        previewURL = URL.createObjectURL(wav);
+        previewURL =
+          URL.createObjectURL(wav);
 
         $("audio").src = previewURL;
-        $("audio").classList.remove("hidden");
+
+        $("audio").classList.remove(
+          "hidden"
+        );
 
         status(
           "Recording ready. Select Analyze pronunciation."
@@ -403,7 +449,9 @@ $("start").onclick = async () => {
 
     recorder.start();
 
-    status("Recording… Read the text aloud.");
+    status(
+      "Recording… Read the text aloud."
+    );
 
   } catch (error) {
     releaseStream();
@@ -432,25 +480,37 @@ $("stop").onclick = () => {
 function metric(label, value) {
   const number = pct(value);
 
-  const box = document.createElement("div");
+  const box =
+    document.createElement("div");
+
   box.className = "metric";
 
-  const title = document.createElement("span");
+  const title =
+    document.createElement("span");
+
   title.textContent = label;
 
-  const score = document.createElement("strong");
+  const score =
+    document.createElement("strong");
 
   score.textContent =
-    number === null ? "—" : number + "%";
+    number === null
+      ? "—"
+      : number + "%";
 
   box.append(title, score);
 
   if (number !== null) {
-    const track = document.createElement("div");
+    const track =
+      document.createElement("div");
+
     track.className = "track";
 
-    const fill = document.createElement("div");
+    const fill =
+      document.createElement("div");
+
     fill.className = "fill";
+
     fill.style.width = number + "%";
 
     track.append(fill);
@@ -473,44 +533,69 @@ function wordScore(word) {
 function showWord(word) {
   const number = wordScore(word);
 
-  $("wordDetail").classList.remove("hidden");
+  $("wordDetail").classList.remove(
+    "hidden"
+  );
 
   $("wordTitle").textContent =
     word.text +
-    (number === null ? "" : " · " + number + "%");
+    (
+      number === null
+        ? ""
+        : " · " + number + "%"
+    );
 
   const phones =
-    Array.isArray(word.phones) ? word.phones : [];
+    Array.isArray(word.phones)
+      ? word.phones
+      : [];
 
-  $("ipa").textContent = phones.length
-    ? "/" + phones.map(phone => phone.ipa || "").join("") + "/"
-    : "No sound details available.";
+  $("ipa").textContent =
+    phones.length
+      ? "/" +
+        phones
+          .map(phone => phone.ipa || "")
+          .join("") +
+        "/"
+      : "No sound details available.";
 
   $("phones").replaceChildren();
 
   phones.forEach(phone => {
-    const box = document.createElement("div");
+    const box =
+      document.createElement("div");
+
     box.className = "phone";
 
-    const symbol = document.createElement("b");
-    symbol.textContent = phone.ipa || "—";
+    const symbol =
+      document.createElement("b");
 
-    const score = document.createElement("span");
+    symbol.textContent =
+      phone.ipa || "—";
+
+    const score =
+      document.createElement("span");
 
     const value = pct(
       pick(phone.score, phone.prob)
     );
 
     score.textContent =
-      value === null ? "—" : value + "%";
+      value === null
+        ? "—"
+        : value + "%";
 
     box.append(symbol, score);
+
     $("phones").append(box);
   });
 
-  $("wordNote").textContent = word.omitted
-    ? "The model flagged this word as potentially omitted. Try again."
-    : "Sound scores are model estimates.";
+  $("wordNote").textContent =
+    word.omitted
+      ? "The model flagged this word as potentially omitted. Try reading it again."
+      : number !== null && number < 80
+      ? "Practise this word slowly, then repeat it naturally."
+      : "Sound scores are model estimates.";
 }
 
 // ============================================
@@ -525,18 +610,27 @@ function render(data) {
     pronunciation.scores || {};
 
   const total = pct(
-    pick(scores.total, pronunciation.total)
+    pick(
+      scores.total,
+      pronunciation.total
+    )
   );
 
   $("overall").textContent =
-    total === null ? "—" : total + "%";
+    total === null
+      ? "—"
+      : total + "%";
 
   $("headline").textContent =
     total === null
       ? "Assessment received."
+      : total >= 90
+      ? "Excellent result!"
       : total >= 80
       ? "Strong result!"
-      : "Keep practising!";
+      : total >= 60
+      ? "Keep practising!"
+      : "Keep going — practise and try again.";
 
   $("metrics").replaceChildren(
 
@@ -570,35 +664,47 @@ function render(data) {
       "Completeness",
       pick(
         scores.completeness,
-        pronunciation.completeness
+        pronunciation.completeness,
+        data.completeness
       )
     )
   );
 
-  const words = Array.isArray(pronunciation.words)
-    ? pronunciation.words
-    : [];
+  const words =
+    Array.isArray(pronunciation.words)
+      ? pronunciation.words
+      : [];
 
   $("words").replaceChildren();
-  $("wordDetail").classList.add("hidden");
+
+  $("wordDetail").classList.add(
+    "hidden"
+  );
 
   words.forEach(word => {
     const number = wordScore(word);
 
-    const button = document.createElement("button");
+    const button =
+      document.createElement("button");
 
     button.className =
       "word " + grade(number);
 
     button.textContent =
       word.text +
-      (number === null ? "" : " " + number + "%");
+      (
+        number === null
+          ? ""
+          : " " + number + "%"
+      );
 
     button.onclick = () => {
       $("words")
         .querySelectorAll("button")
         .forEach(element =>
-          element.classList.remove("selected")
+          element.classList.remove(
+            "selected"
+          )
         );
 
       button.classList.add("selected");
@@ -608,8 +714,6 @@ function render(data) {
 
     $("words").append(button);
   });
-
-  // Only recommend genuinely lower-scoring words.
 
   const weakWords = words
     .filter(word =>
@@ -624,60 +728,75 @@ function render(data) {
   $("recommendations").replaceChildren();
 
   if (!weakWords.length) {
-    const message = document.createElement("p");
+    const message =
+      document.createElement("p");
 
     message.textContent = words.length
       ? "No major pronunciation issues detected by the model."
       : "No word-level results available.";
 
-    $("recommendations").append(message);
+    $("recommendations").append(
+      message
+    );
   }
 
   weakWords.forEach(word => {
-    const row = document.createElement("div");
-    row.className = "recommendation";
+    const row =
+      document.createElement("div");
 
-    const name = document.createElement("strong");
+    row.className =
+      "recommendation";
+
+    const name =
+      document.createElement("strong");
+
     name.textContent = word.text;
 
-    const score = document.createElement("span");
-    score.textContent = wordScore(word) + "%";
+    const score =
+      document.createElement("span");
+
+    score.textContent =
+      wordScore(word) + "%";
 
     row.append(name, score);
 
     $("recommendations").append(row);
   });
 
-  $("results").classList.remove("hidden");
+  $("results").classList.remove(
+    "hidden"
+  );
 }
 
 // ============================================
-// SEND TO CLOUDFLARE
+// REQUEST WITH TEMPORARY ERROR RETRY
 // ============================================
 
-$("analyze").onclick = async () => {
-  if (busy || !wav) return;
-
-  if ($("text").value.trim() !== recordedText) {
-    status(
-      "The text changed. Record again.",
-      true
-    );
-    return;
-  }
-
-  busy = true;
-  controls();
-
-  $("results").classList.add("hidden");
-
-  status(
-    "Analyzing your pronunciation… This can take a while."
+function wait(ms) {
+  return new Promise(resolve =>
+    setTimeout(resolve, ms)
   );
+}
 
-  let timer;
+function temporaryError(status, data) {
+  return (
+    [502, 503, 504].includes(status) ||
+    [502, 503, 504].includes(
+      Number(data?.upstreamStatus)
+    )
+  );
+}
 
-  try {
+async function requestAssessment() {
+  let lastError = null;
+
+  for (let attempt = 1; attempt <= 2; attempt++) {
+
+    $("status").textContent =
+      attempt === 1
+        ? "Analyzing your pronunciation…"
+        : "The service is waking up. Retrying…";
+
     const form = new FormData();
 
     form.append(
@@ -691,38 +810,62 @@ $("analyze").onclick = async () => {
       recordedText
     );
 
-    const controller = new AbortController();
+    const controller =
+      new AbortController();
 
-    timer = setTimeout(
+    const timer = setTimeout(
       () => controller.abort(),
       90000
     );
 
-    const response = await fetch(
-      ENDPOINT,
-      {
-        method: "POST",
-        body: form,
-        signal: controller.signal
-      }
-    );
-
-    const raw = await response.text();
-
-    let data;
+    let response;
+    let raw;
+    let data = null;
 
     try {
-      data = JSON.parse(raw);
-    } catch {
-      data = null;
+      response = await fetch(
+        ENDPOINT,
+        {
+          method: "POST",
+          body: form,
+          signal: controller.signal
+        }
+      );
+
+      raw = await response.text();
+
+      try {
+        data = JSON.parse(raw);
+      } catch {
+        data = null;
+      }
+
+    } catch (error) {
+      lastError = error;
+
+      if (
+        error.name === "AbortError" ||
+        attempt === 2
+      ) {
+        throw error;
+      }
+
+      await wait(3000);
+      continue;
+
+    } finally {
+      clearTimeout(timer);
     }
 
     $("diagnostics").textContent =
-      "HTTP STATUS: " + response.status +
+      "VERSION: " + VERSION +
+      "\nATTEMPT: " + attempt +
+      "\nHTTP STATUS: " + response.status +
       "\nHTTP OK: " + response.ok +
       "\nENDPOINT: " + ENDPOINT +
       "\nAUDIO TYPE: " + wav.type +
-      "\nAUDIO SIZE: " + wav.size + " bytes" +
+      "\nAUDIO SIZE: " + wav.size +
+      " bytes" +
       "\n\nSERVER RESPONSE:\n" +
       (
         data
@@ -731,25 +874,79 @@ $("analyze").onclick = async () => {
       );
 
     if (
-      !response.ok ||
-      !data ||
-      data.success === false
+      response.ok &&
+      data &&
+      data.success !== false
     ) {
-      const temporary =
-        [502, 503, 504].includes(response.status) ||
-        [502, 503, 504].includes(
-          data?.upstreamStatus
-        );
-
-      throw Error(
-        temporary
-          ? "The pronunciation service is temporarily unavailable. Please wait and select Analyze again."
-          : data?.error ||
-            "Could not analyze this recording. Try again."
-      );
+      return data;
     }
 
-    if (data.pronunciationEvaluated === false) {
+    const temporary =
+      temporaryError(
+        response.status,
+        data
+      );
+
+    lastError = Error(
+      temporary
+        ? "The pronunciation service is temporarily unavailable."
+        : data?.error ||
+          "Could not analyze this recording."
+    );
+
+    if (
+      temporary &&
+      attempt === 1
+    ) {
+      await wait(3000);
+      continue;
+    }
+
+    throw lastError;
+  }
+
+  throw lastError ||
+    Error("Assessment failed.");
+}
+
+// ============================================
+// ANALYZE
+// ============================================
+
+$("analyze").onclick = async () => {
+  if (busy || !wav) return;
+
+  if (
+    $("text").value.trim() !==
+    recordedText
+  ) {
+    status(
+      "The text changed. Record again.",
+      true
+    );
+
+    return;
+  }
+
+  busy = true;
+  controls();
+
+  $("results").classList.add(
+    "hidden"
+  );
+
+  status(
+    "Analyzing your pronunciation…"
+  );
+
+  try {
+    const data =
+      await requestAssessment();
+
+    if (
+      data.pronunciationEvaluated ===
+      false
+    ) {
       throw Error(
         "Pronunciation could not be evaluated. Try recording again."
       );
@@ -763,12 +960,12 @@ $("analyze").onclick = async () => {
     status(
       error.name === "AbortError"
         ? "The request took too long. Please try again."
-        : error.message,
+        : error.message ||
+          "Something went wrong.",
       true
     );
 
   } finally {
-    clearTimeout(timer);
     busy = false;
     controls();
   }
