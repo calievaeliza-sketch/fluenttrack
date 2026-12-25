@@ -1,1857 +1,781 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>FluentTrack | Pronunciation V9</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FluentTrack · Pronunciation</title>
 
 <style>
-:root{
-    --ink:#252a35;
-    --muted:#737987;
-    --line:#e7e8ed;
-    --bg:#f5f6f9;
-}
-
-*{
-    box-sizing:border-box;
-}
-
-body{
-    margin:0;
-    padding:22px 16px;
-    background:var(--bg);
-    color:var(--ink);
-    font:15px/1.55 system-ui,sans-serif;
-}
-
-.container{
-    max-width:720px;
-    margin:24px auto;
-    background:white;
-    border:1px solid var(--line);
-    border-radius:24px;
-    padding:30px;
-}
-
-header{
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
-    gap:12px;
-}
-
-.brand{
-    font-size:23px;
-    font-weight:750;
-    letter-spacing:-1px;
-}
-
-.version{
-    font-size:11px;
-    background:#eef1f6;
-    padding:5px 10px;
-    border-radius:20px;
-}
-
-h1{
-    font-size:29px;
-    letter-spacing:-1px;
-    margin:25px 0 4px;
-}
-
-h2{
-    font-size:18px;
-    margin:0 0 12px;
-}
-
-.subtitle,.note{
-    color:var(--muted);
-}
-
-label{
-    display:block;
-    font-weight:650;
-    margin:22px 0 8px;
-}
-
-textarea{
-    width:100%;
-    min-height:105px;
-    resize:vertical;
-    border:1px solid #dce0e7;
-    border-radius:12px;
-    padding:14px;
-    font:inherit;
-    color:var(--ink);
-}
-
-textarea:focus,
-button:focus-visible{
-    outline:2px solid #7585a4;
-    outline-offset:2px;
-}
-
-.buttons{
-    display:flex;
-    flex-wrap:wrap;
-    gap:9px;
-    margin-top:16px;
-}
-
-button{
-    border:0;
-    border-radius:11px;
-    padding:12px 16px;
-    font:600 14px system-ui;
-    cursor:pointer;
-    background:#edf0f4;
-    color:var(--ink);
-}
-
-button:hover:not(:disabled){
-    opacity:.82;
-}
-
-button:disabled{
-    opacity:.4;
-    cursor:not-allowed;
-}
-
-.primary{
-    background:#303d56;
-    color:white;
-}
-
-#status{
-    background:#f1f3f7;
-    border-radius:11px;
-    padding:12px 15px;
-    margin:18px 0;
-    color:#535d71;
-}
-
-audio{
-    width:100%;
-    display:none;
-    margin:14px 0;
-}
-
-.hidden{
-    display:none!important;
-}
-
-#dashboard{
-    margin-top:24px;
-}
-
-.hero{
-    display:flex;
-    align-items:center;
-    gap:22px;
-    padding:20px;
-    border:1px solid var(--line);
-    border-radius:18px;
-}
-
-.ring{
-    width:125px;
-    height:125px;
-    flex-shrink:0;
-}
-
-.hero-copy{
-    flex:1;
-}
-
-.eyebrow{
-    font-size:11px;
-    text-transform:uppercase;
-    letter-spacing:1.4px;
-    color:var(--muted);
-}
-
-.hero-copy h2{
-    font-size:23px;
-    line-height:1.25;
-    margin:6px 0;
-}
-
-.hero-copy p{
-    margin:0;
-    color:var(--muted);
-}
-
-.panel{
-    border:1px solid var(--line);
-    border-radius:16px;
-    padding:18px;
-    margin-top:14px;
-}
-
-.metrics{
-    display:grid;
-    grid-template-columns:1fr 1fr;
-    gap:16px 22px;
-}
-
-.metric-head{
-    display:flex;
-    justify-content:space-between;
-    font-size:13px;
-    margin-bottom:6px;
-}
-
-.track{
-    height:7px;
-    border-radius:8px;
-    background:#edf0f3;
-    overflow:hidden;
-}
-
-.track span{
-    height:100%;
-    display:block;
-    background:#7889a5;
-    border-radius:8px;
-}
-
-.words{
-    display:flex;
-    flex-wrap:wrap;
-    gap:8px;
-    margin:12px 0;
-}
-
-.word{
-    padding:8px 11px;
-    border:1px solid transparent;
-    font-size:14px;
-    font-weight:600;
-}
-
-.word.strong{
-    background:#e8f4ee;
-    color:#216c4e;
-}
-
-.word.medium{
-    background:#faf1db;
-    color:#8d661b;
-}
-
-.word.low{
-    background:#f9e9e8;
-    color:#a14f4a;
-}
-
-.word.active{
-    border-color:currentColor;
-}
-
-.legend{
-    display:flex;
-    flex-wrap:wrap;
-    gap:12px;
-    font-size:11px;
-    color:var(--muted);
-}
-
-.detail{
-    background:#f7f8fa;
-    border-radius:12px;
-    padding:14px;
-    margin-top:14px;
-}
-
-.detail-top{
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
-}
-
-.detail-top strong{
-    font-size:20px;
-}
-
-.ipa{
-    font-size:16px;
-    color:#64718a;
-}
-
-.phones{
-    display:flex;
-    flex-wrap:wrap;
-    gap:7px;
-    margin-top:12px;
-}
-
-.phone{
-    background:white;
-    border:1px solid var(--line);
-    border-radius:8px;
-    padding:7px 10px;
-    font-size:13px;
-}
-
-.practice-item{
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
-    gap:10px;
-    padding:11px 0;
-    border-bottom:1px solid var(--line);
-}
-
-.practice-item:last-child{
-    border:0;
-}
-
-.practice-item strong{
-    display:block;
-}
-
-.practice-item small{
-    color:var(--muted);
-}
-
-.note{
-    font-size:12px;
-    line-height:1.6;
-}
-
-details{
-    margin-top:22px;
-}
-
-summary{
-    cursor:pointer;
-    font-size:13px;
-    color:var(--muted);
-}
-
-pre{
-    background:#252a35;
-    color:#dce7e3;
-    padding:15px;
-    border-radius:12px;
-    white-space:pre-wrap;
-    overflow-wrap:anywhere;
-    font:12px/1.6 monospace;
-    max-height:500px;
-    overflow:auto;
-}
-
-@media(max-width:480px){
-
-    body{
-        padding:10px;
-    }
-
-    .container{
-        margin:5px auto;
-        padding:18px;
-        border-radius:17px;
-    }
-
-    .hero{
-        gap:12px;
-        padding:14px;
-    }
-
-    .ring{
-        width:98px;
-        height:98px;
-    }
-
-    .hero-copy h2{
-        font-size:19px;
-    }
-
-    .metrics{
-        gap:14px;
-    }
-
-    .panel{
-        padding:14px;
-    }
-}
+*{box-sizing:border-box}
+body{margin:0;background:#f7f8f6;color:#202823;font:16px system-ui,sans-serif}
+main{max-width:760px;margin:30px auto;padding:18px}
+section{background:white;border:1px solid #dfe5de;border-radius:18px;padding:22px;margin:16px 0}
+h1,h2,h3{margin:0 0 12px}
+p{line-height:1.5}
+textarea{width:100%;min-height:115px;padding:12px;border:1px solid #ccd5cb;border-radius:10px;font:inherit}
+button{font:inherit;padding:10px 15px;border:1px solid #dce2da;border-radius:10px;background:white;color:inherit;cursor:pointer}
+button.primary{background:#245d47;color:white}
+button:disabled{opacity:.5;cursor:not-allowed}
+.actions,.words,.phones,.legend{display:flex;flex-wrap:wrap;gap:8px;margin:15px 0}
+audio{width:100%}
+.hidden{display:none}
+.muted{color:#647067;font-size:14px}
+.status{padding:12px;border-radius:10px;background:#eef3ed;margin:12px 0}
+.error{background:#fff0ee;color:#a33328}
+.overall{font-size:54px;font-weight:700;color:#24734e}
+.metrics{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.metric,.phone{border:1px solid #e1e6df;border-radius:12px;padding:14px}
+.metric strong,.phone b{display:block;margin-top:6px;font-size:23px}
+.track{height:7px;background:#e9eee8;border-radius:8px;overflow:hidden;margin-top:9px}
+.fill{height:100%;background:#4b9470}
+.strong{background:#e2f3e9;color:#216b46}
+.review{background:#fff0ce;color:#896015}
+.practice{background:#fde3e0;color:#a33328}
+.selected{outline:2px solid currentColor}
+.recommendation{display:flex;justify-content:space-between;border-top:1px solid #e1e6df;padding:12px 0}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:350px;overflow:auto;font-size:12px}
+summary{cursor:pointer}
+.privacy{font-size:12px;color:#647067}
 </style>
 </head>
 
 <body>
+<main>
 
-<main class="container">
+<p class="muted">FLUENTTRACK / SPEAKING LAB</p>
+<h1>Pronunciation assessment</h1>
+<p class="muted">Read aloud and explore your pronunciation.</p>
 
-    <header>
-        <div class="brand">FluentTrack.</div>
-        <span class="version">Pronunciation V9</span>
-    </header>
+<section>
+<h2>1. Prepare your text</h2>
 
-    <h1>Speak with confidence.</h1>
+<textarea id="text" aria-label="Text to read">Hello, my name is Alex. I enjoy learning English because it helps me communicate with people from different countries.</textarea>
 
-    <p class="subtitle">
-        Read the text aloud and discover which words you can practise.
-    </p>
+<div class="actions">
+<button class="primary" id="start">Start recording</button>
+<button id="stop" disabled>Stop recording</button>
+</div>
 
-    <label for="referenceText">
-        Text to pronounce
-    </label>
+<div id="status" class="status" role="status">
+Ready to record.
+</div>
 
-    <textarea id="referenceText">Hello, my name is Alex. I enjoy learning English because it helps me communicate with people from different countries.</textarea>
+<audio id="audio" controls class="hidden"></audio>
 
-    <div class="buttons">
+<div class="actions">
+<button class="primary" id="analyze" disabled>
+Analyze pronunciation
+</button>
+</div>
 
-        <button id="startButton" class="primary">
-            Start recording
-        </button>
+<p class="privacy">
+Audio is recorded in this browser and sent to the pronunciation service only when you select Analyze. This page does not save recordings locally.
+</p>
+</section>
 
-        <button id="stopButton" disabled>
-            Stop recording
-        </button>
+<div id="results" class="hidden">
 
-        <button id="sendButton" class="primary" disabled>
-            Analyze pronunciation
-        </button>
+<section>
+<p class="muted">PRONUNCIATION REPORT</p>
+<h2>Overall score</h2>
+<div id="overall" class="overall">—</div>
+<p id="headline"></p>
+<p class="muted">Review your results below and try again.</p>
+</section>
 
-    </div>
+<section>
+<h2>Performance breakdown</h2>
+<div id="metrics" class="metrics"></div>
+<p class="muted">
+These are model estimates, not an official language-level assessment.
+</p>
+</section>
 
-    <div id="status" role="status" aria-live="polite">
-        Ready to record.
-    </div>
+<section>
+<h2>Word-by-word analysis</h2>
+<p class="muted">Select a word to explore its sounds.</p>
 
-    <audio id="audioPlayer" controls></audio>
+<div id="words" class="words"></div>
 
-    <!-- RESULTS DASHBOARD -->
+<div class="legend">
+<span>🟢 80–100: Strong</span>
+<span>🟡 60–79: Review</span>
+<span>🔴 Below 60: Practise</span>
+</div>
 
-    <section id="dashboard" class="hidden">
+<div id="wordDetail" class="hidden">
+<h3 id="wordTitle"></h3>
+<div id="ipa" class="muted"></div>
+<div id="phones" class="phones"></div>
+<p id="wordNote" class="muted"></p>
+</div>
+</section>
 
-        <div class="hero">
+<section>
+<h2>Recommended practice</h2>
+<div id="recommendations"></div>
+<p class="muted">
+Lower-scoring words are suggestions, not confirmed pronunciation mistakes.
+</p>
+</section>
 
-            <svg class="ring" viewBox="0 0 140 140">
+</div>
 
-                <circle
-                    cx="70"
-                    cy="70"
-                    r="57"
-                    stroke="#edf0f3"
-                    stroke-width="9"
-                    fill="none"
-                />
-
-                <circle
-                    id="scoreArc"
-                    cx="70"
-                    cy="70"
-                    r="57"
-                    stroke="#647893"
-                    stroke-width="9"
-                    fill="none"
-                    stroke-linecap="round"
-                    transform="rotate(-90 70 70)"
-                />
-
-                <text
-                    id="scoreNumber"
-                    x="70"
-                    y="70"
-                    text-anchor="middle"
-                    dominant-baseline="middle"
-                    font-size="34"
-                    font-weight="700"
-                    fill="#252a35"
-                >—</text>
-
-                <text
-                    x="70"
-                    y="94"
-                    text-anchor="middle"
-                    font-size="10"
-                    fill="#737987"
-                >OUT OF 100</text>
-
-            </svg>
-
-            <div class="hero-copy">
-
-                <div class="eyebrow">
-                    Overall score
-                </div>
-
-                <h2>Keep practising!</h2>
-
-                <p>
-                    Review your results below and try again.
-                </p>
-
-            </div>
-
-        </div>
-
-        <!-- METRICS -->
-
-        <div class="panel">
-
-            <h2>Performance breakdown</h2>
-
-            <div class="metrics" id="metrics"></div>
-
-            <p class="note">
-                These are model estimates, not an official language-level assessment.
-            </p>
-
-        </div>
-
-        <!-- WORD ANALYSIS -->
-
-        <div class="panel">
-
-            <h2>Word-by-word analysis</h2>
-
-            <p class="note">
-                Select a word to explore its sounds.
-            </p>
-
-            <div class="words" id="words"></div>
-
-            <div class="legend">
-                <span>🟢 80–100: Strong</span>
-                <span>🟡 60–79: Review</span>
-                <span>🔴 Below 60: Practise</span>
-            </div>
-
-            <div class="detail" id="wordDetail"></div>
-
-        </div>
-
-        <!-- PRACTICE -->
-
-        <div class="panel">
-
-            <h2>Recommended practice</h2>
-
-            <div id="practice"></div>
-
-            <p class="note">
-                Lower-scoring words are suggestions for another attempt, not confirmed pronunciation mistakes.
-            </p>
-
-        </div>
-
-    </section>
-
-    <!-- TECHNICAL INFORMATION -->
-
-    <details>
-
-        <summary>Developer diagnostics</summary>
-
-        <pre id="result">Waiting for audio...</pre>
-
-    </details>
-
-    <p class="note">
-        Audio is recorded in this browser and sent to the pronunciation service only when you select Analyze.
-        This page does not save recordings locally.
-    </p>
+<details>
+<summary>Developer diagnostics</summary>
+<pre id="diagnostics">No request yet.</pre>
+</details>
 
 </main>
 
 <script>
 "use strict";
 
-// ==========================================
+// ============================================
 // CONFIGURATION
-// ==========================================
-
-const WORKER =
-    "https://fluenttrack-ai.calievaeliza.workers.dev";
+// ============================================
 
 const ENDPOINT =
-    `${WORKER}/pronunciation`;
-
-const MAX_AUDIO_SIZE =
-    12 * 1024 * 1024;
-
-// ==========================================
-// ELEMENTS
-// ==========================================
+"https://fluenttrack-ai.calievaeliza.workers.dev/pronunciation";
 
 const $ = id => document.getElementById(id);
 
-const startButton = $("startButton");
-const stopButton = $("stopButton");
-const sendButton = $("sendButton");
-const referenceText = $("referenceText");
-const status = $("status");
-const result = $("result");
-const audioPlayer = $("audioPlayer");
-
-// ==========================================
-// STATE
-// ==========================================
-
-let mediaRecorder = null;
-let mediaStream = null;
-let audioChunks = [];
-let audioBlob = null;
-let wavBlob = null;
-let audioUrl = null;
+let recorder = null;
+let stream = null;
+let chunks = [];
+let wav = null;
 let recordedText = "";
-let conversion = null;
+let previewURL = null;
+let busy = false;
 
-// ==========================================
-// HELPERS
-// ==========================================
+// ============================================
+// UI HELPERS
+// ============================================
 
-function setStatus(message){
-    status.textContent = message;
+function status(message, error = false) {
+  $("status").textContent = message;
+  $("status").classList.toggle("error", error);
 }
 
-function setResult(message){
-    result.textContent = message;
+function controls() {
+  const recording = recorder?.state === "recording";
+
+  $("start").disabled = busy || recording;
+  $("stop").disabled = busy || !recording;
+  $("analyze").disabled = busy || !wav;
 }
 
-function releaseMicrophone(){
+function pct(value) {
+  if (
+    value === null ||
+    value === undefined ||
+    value === "" ||
+    typeof value === "boolean"
+  ) {
+    return null;
+  }
 
-    if(mediaStream){
+  const number = Number(value);
 
-        mediaStream
-            .getTracks()
-            .forEach(track => track.stop());
+  return Number.isFinite(number)
+    ? Math.round(Math.max(0, Math.min(1, number)) * 100)
+    : null;
+}
 
-        mediaStream = null;
+function pick(...values) {
+  return values.find(
+    value => value !== undefined && value !== null
+  );
+}
+
+function grade(number) {
+  if (number === null) return "";
+  if (number >= 80) return "strong";
+  if (number >= 60) return "review";
+  return "practice";
+}
+
+function releaseStream() {
+  if (stream) {
+    stream.getTracks().forEach(track => track.stop());
+    stream = null;
+  }
+}
+
+function reset() {
+  wav = null;
+  recordedText = "";
+
+  $("results").classList.add("hidden");
+  $("audio").classList.add("hidden");
+
+  if (previewURL) {
+    URL.revokeObjectURL(previewURL);
+    previewURL = null;
+  }
+
+  $("audio").removeAttribute("src");
+  $("diagnostics").textContent = "No request yet.";
+
+  controls();
+}
+
+// ============================================
+// AUDIO TO WAV
+// ============================================
+
+function encodeWav(buffer) {
+  const channels = buffer.numberOfChannels;
+  const length = buffer.length;
+  const rate = buffer.sampleRate;
+
+  const bytes = new ArrayBuffer(44 + length * 2);
+  const view = new DataView(bytes);
+
+  function writeString(position, text) {
+    for (let i = 0; i < text.length; i++) {
+      view.setUint8(position + i, text.charCodeAt(i));
     }
-}
+  }
 
-function getSupportedMimeType(){
+  writeString(0, "RIFF");
+  view.setUint32(4, 36 + length * 2, true);
 
-    const formats = [
-        "audio/webm;codecs=opus",
-        "audio/ogg;codecs=opus",
-        "audio/mp4",
-        "audio/webm"
-    ];
+  writeString(8, "WAVE");
+  writeString(12, "fmt ");
 
-    if(
-        typeof MediaRecorder.isTypeSupported
-        !== "function"
-    ){
-        return "";
+  view.setUint32(16, 16, true);
+  view.setUint16(20, 1, true);
+  view.setUint16(22, 1, true);
+  view.setUint32(24, rate, true);
+  view.setUint32(28, rate * 2, true);
+  view.setUint16(32, 2, true);
+  view.setUint16(34, 16, true);
+
+  writeString(36, "data");
+  view.setUint32(40, length * 2, true);
+
+  const data = Array.from(
+    { length: channels },
+    (_, i) => buffer.getChannelData(i)
+  );
+
+  for (let i = 0; i < length; i++) {
+    let sample = 0;
+
+    for (let channel = 0; channel < channels; channel++) {
+      sample += data[channel][i];
     }
 
-    return formats.find(
-        format =>
-            MediaRecorder.isTypeSupported(format)
-    ) || "";
+    sample = Math.max(
+      -1,
+      Math.min(1, sample / channels)
+    );
+
+    view.setInt16(
+      44 + i * 2,
+      sample < 0
+        ? Math.round(sample * 32768)
+        : Math.round(sample * 32767),
+      true
+    );
+  }
+
+  return new Blob(
+    [bytes],
+    { type: "audio/wav" }
+  );
 }
 
-// ==========================================
-// WAV CONVERSION
-// ==========================================
+async function toWav(blob) {
+  const AudioContextClass =
+    window.AudioContext || window.webkitAudioContext;
 
-function writeString(view,offset,text){
+  if (!AudioContextClass) {
+    throw Error("Audio conversion is not supported.");
+  }
 
-    for(let i=0;i<text.length;i++){
+  const context = new AudioContextClass();
 
-        view.setUint8(
-            offset+i,
-            text.charCodeAt(i)
+  try {
+    const buffer = await context.decodeAudioData(
+      await blob.arrayBuffer()
+    );
+
+    return encodeWav(buffer);
+  } finally {
+    await context.close().catch(() => {});
+  }
+}
+
+// ============================================
+// RECORDING
+// ============================================
+
+$("start").onclick = async () => {
+  if (busy) return;
+
+  if (
+    !window.MediaRecorder ||
+    !navigator.mediaDevices?.getUserMedia
+  ) {
+    status("Microphone recording is not supported.", true);
+    return;
+  }
+
+  if (!$("text").value.trim()) {
+    status("Enter text first.", true);
+    return;
+  }
+
+  busy = true;
+  reset();
+  controls();
+
+  try {
+    stream =
+      await navigator.mediaDevices.getUserMedia({
+        audio: true
+      });
+
+    const type = [
+      "audio/webm;codecs=opus",
+      "audio/ogg;codecs=opus",
+      "audio/mp4"
+    ].find(t => MediaRecorder.isTypeSupported(t));
+
+    recorder = type
+      ? new MediaRecorder(stream, { mimeType: type })
+      : new MediaRecorder(stream);
+
+    chunks = [];
+    recordedText = $("text").value.trim();
+
+    recorder.ondataavailable = event => {
+      if (event.data.size) {
+        chunks.push(event.data);
+      }
+    };
+
+    recorder.onstop = async () => {
+      busy = true;
+      controls();
+
+      status("Converting audio to WAV…");
+
+      try {
+        const source = new Blob(
+          chunks,
+          {
+            type: recorder.mimeType || "audio/webm"
+          }
         );
-    }
-}
 
-function convertToMono(audioBuffer){
-
-    const mono =
-        new Float32Array(audioBuffer.length);
-
-    for(
-        let channel=0;
-        channel<audioBuffer.numberOfChannels;
-        channel++
-    ){
-
-        const data =
-            audioBuffer.getChannelData(channel);
-
-        for(let i=0;i<data.length;i++){
-
-            mono[i] +=
-                data[i] /
-                audioBuffer.numberOfChannels;
+        if (!source.size) {
+          throw Error("No audio was recorded.");
         }
-    }
 
-    return mono;
-}
+        wav = await toWav(source);
 
-function encodeWAV(samples,sampleRate){
-
-    const dataSize =
-        samples.length * 2;
-
-    const buffer =
-        new ArrayBuffer(44 + dataSize);
-
-    const view =
-        new DataView(buffer);
-
-    writeString(view,0,"RIFF");
-
-    view.setUint32(
-        4,
-        36 + dataSize,
-        true
-    );
-
-    writeString(view,8,"WAVE");
-    writeString(view,12,"fmt ");
-
-    view.setUint32(16,16,true);
-
-    // PCM
-
-    view.setUint16(20,1,true);
-
-    // Mono
-
-    view.setUint16(22,1,true);
-
-    view.setUint32(
-        24,
-        sampleRate,
-        true
-    );
-
-    view.setUint32(
-        28,
-        sampleRate * 2,
-        true
-    );
-
-    view.setUint16(32,2,true);
-
-    view.setUint16(34,16,true);
-
-    writeString(view,36,"data");
-
-    view.setUint32(
-        40,
-        dataSize,
-        true
-    );
-
-    let offset = 44;
-
-    for(const value of samples){
-
-        const sample = Math.max(
-            -1,
-            Math.min(1,value)
-        );
-
-        view.setInt16(
-            offset,
-            sample < 0
-                ? sample * 0x8000
-                : sample * 0x7FFF,
-            true
-        );
-
-        offset += 2;
-    }
-
-    return new Blob(
-        [buffer],
-        {
-            type:"audio/wav"
-        }
-    );
-}
-
-async function convertAudioToWAV(blob){
-
-    const AudioContextClass =
-        window.AudioContext ||
-        window.webkitAudioContext;
-
-    if(!AudioContextClass){
-
-        throw new Error(
-            "Audio conversion is unavailable."
-        );
-    }
-
-    const context =
-        new AudioContextClass();
-
-    try{
-
-        const input =
-            await blob.arrayBuffer();
-
-        const decoded =
-            await context.decodeAudioData(input);
-
-        if(!decoded.length){
-
-            throw new Error(
-                "Decoded audio is empty."
-            );
+        if (wav.size > 12 * 1024 * 1024) {
+          wav = null;
+          throw Error("Recording is too long.");
         }
 
-        const samples =
-            convertToMono(decoded);
+        previewURL = URL.createObjectURL(wav);
 
-        return {
+        $("audio").src = previewURL;
+        $("audio").classList.remove("hidden");
 
-            blob:encodeWAV(
-                samples,
-                decoded.sampleRate
-            ),
+        status(
+          "Recording ready. Select Analyze pronunciation."
+        );
 
-            sampleRate:
-                decoded.sampleRate,
+      } catch (error) {
+        status(error.message, true);
 
-            channels:1,
+      } finally {
+        releaseStream();
+        busy = false;
+        controls();
+      }
+    };
 
-            duration:
-                decoded.duration
-        };
+    recorder.start();
 
-    }finally{
+    status("Recording… Read the text aloud.");
 
-        await context.close();
-    }
-}
+  } catch (error) {
+    releaseStream();
 
-// ==========================================
-// RESULT HELPERS
-// ==========================================
-
-function percentage(value){
-
-    if(
-        typeof value !== "number" ||
-        !Number.isFinite(value)
-    ){
-        return null;
-    }
-
-    return Math.round(
-        Math.max(
-            0,
-            Math.min(1,value)
-        ) * 100
+    status(
+      "Could not start the microphone. Check permission.",
+      true
     );
-}
 
-function displayScore(value){
+  } finally {
+    busy = false;
+    controls();
+  }
+};
 
-    const p = percentage(value);
+$("stop").onclick = () => {
+  if (recorder?.state === "recording") {
+    recorder.stop();
+  }
+};
 
-    return p === null
-        ? "—"
-        : `${p}%`;
-}
-
-function wordClass(word){
-
-    const p =
-        percentage(word.score);
-
-    if(p === null){
-
-        return "medium";
-    }
-
-    if(p >= 80){
-
-        return "strong";
-    }
-
-    if(p >= 60){
-
-        return "medium";
-    }
-
-    return "low";
-}
-
-function make(tag,text,className){
-
-    const node =
-        document.createElement(tag);
-
-    if(text !== undefined){
-
-        node.textContent = text;
-    }
-
-    if(className){
-
-        node.className = className;
-    }
-
-    return node;
-}
-
-function clearResults(){
-
-    $("dashboard")
-        .classList
-        .add("hidden");
-
-    $("metrics").replaceChildren();
-
-    $("words").replaceChildren();
-
-    $("practice").replaceChildren();
-
-    $("wordDetail").replaceChildren();
-}
-
-// ==========================================
+// ============================================
 // METRICS
-// ==========================================
+// ============================================
 
-function renderMetrics(scores){
+function metric(label, value) {
+  const number = pct(value);
 
-    const definitions = [
+  const box = document.createElement("div");
+  box.className = "metric";
 
-        ["Accuracy","accuracy"],
+  const title = document.createElement("span");
+  title.textContent = label;
 
-        ["Fluency","fluency"],
+  const score = document.createElement("strong");
 
-        ["Prosody","prosodic"],
+  score.textContent =
+    number === null ? "—" : number + "%";
 
-        ["Completeness","completeness"]
-    ];
+  box.append(title, score);
 
-    for(const [label,key] of definitions){
+  if (number !== null) {
+    const track = document.createElement("div");
+    track.className = "track";
 
-        const item = make("div");
+    const fill = document.createElement("div");
+    fill.className = "fill";
+    fill.style.width = number + "%";
 
-        const head =
-            make(
-                "div",
-                undefined,
-                "metric-head"
-            );
+    track.append(fill);
+    box.append(track);
+  }
 
-        head.append(
-            make("span",label),
-            make(
-                "strong",
-                displayScore(scores[key])
-            )
-        );
-
-        const track =
-            make(
-                "div",
-                undefined,
-                "track"
-            );
-
-        const fill = make("span");
-
-        fill.style.width =
-            `${percentage(scores[key]) || 0}%`;
-
-        track.append(fill);
-
-        item.append(head,track);
-
-        $("metrics").append(item);
-    }
+  return box;
 }
 
-// ==========================================
-// INDIVIDUAL WORD DETAILS
-// ==========================================
+// ============================================
+// WORD ANALYSIS
+// ============================================
 
-function showWord(word,button){
-
-    document
-        .querySelectorAll(".word")
-        .forEach(element=>{
-
-            element.classList.remove("active");
-
-            element.setAttribute(
-                "aria-pressed",
-                "false"
-            );
-        });
-
-    if(button){
-
-        button.classList.add("active");
-
-        button.setAttribute(
-            "aria-pressed",
-            "true"
-        );
-    }
-
-    const detail =
-        $("wordDetail");
-
-    detail.replaceChildren();
-
-    const top =
-        make(
-            "div",
-            undefined,
-            "detail-top"
-        );
-
-    top.append(
-
-        make(
-            "strong",
-            word.text || "Word"
-        ),
-
-        make(
-            "strong",
-            displayScore(word.score)
-        )
-    );
-
-    detail.append(top);
-
-    if(word.omitted){
-
-        detail.append(
-
-            make(
-                "p",
-                "The model flagged this word as possibly omitted. Try again to confirm.",
-                "note"
-            )
-        );
-    }
-
-    const phones =
-        Array.isArray(word.phones)
-            ? word.phones
-            : [];
-
-    if(!phones.length){
-
-        detail.append(
-
-            make(
-                "p",
-                "No individual sound details returned.",
-                "note"
-            )
-        );
-
-        return;
-    }
-
-    const ipa =
-        phones
-            .map(phone=>phone.ipa || "")
-            .join("");
-
-    detail.append(
-
-        make(
-            "div",
-            `/${ipa}/`,
-            "ipa"
-        )
-    );
-
-    const list =
-        make(
-            "div",
-            undefined,
-            "phones"
-        );
-
-    for(const phone of phones){
-
-        const score =
-            typeof phone.score === "number"
-                ? phone.score
-                : phone.prob;
-
-        const item =
-            make(
-                "div",
-                `${phone.ipa || "?"} · ${displayScore(score)}`,
-                "phone"
-            );
-
-        list.append(item);
-    }
-
-    detail.append(list);
+function wordScore(word) {
+  return pct(
+    pick(word.score, word.prob)
+  );
 }
 
-// ==========================================
-// FULL ASSESSMENT DASHBOARD
-// ==========================================
+function showWord(word) {
+  const number = wordScore(word);
 
-function renderAssessment(data){
+  $("wordDetail").classList.remove("hidden");
 
-    const pronunciation =
-        data.pronunciation;
+  $("wordTitle").textContent =
+    word.text +
+    (number === null ? "" : " · " + number + "%");
 
-    if(
-        !pronunciation ||
-        typeof pronunciation !== "object"
-    ){
+  const phones =
+    Array.isArray(word.phones) ? word.phones : [];
 
-        throw new Error(
-            "Pronunciation result is missing."
-        );
-    }
+  $("ipa").textContent = phones.length
+    ? "/" + phones.map(phone => phone.ipa || "").join("") + "/"
+    : "No sound details available.";
 
-    const scores =
-        pronunciation.scores || {};
+  $("phones").replaceChildren();
 
-    const words =
-        Array.isArray(pronunciation.words)
-            ? pronunciation.words
-            : [];
+  phones.forEach(phone => {
+    const box = document.createElement("div");
+    box.className = "phone";
 
-    clearResults();
+    const symbol = document.createElement("b");
+    symbol.textContent = phone.ipa || "—";
 
-    // Overall score
+    const score = document.createElement("span");
 
-    const total =
-        percentage(scores.total);
-
-    $("scoreNumber").textContent =
-        total ?? "—";
-
-    const arc =
-        $("scoreArc");
-
-    const circumference =
-        2 * Math.PI * 57;
-
-    arc.setAttribute(
-
-        "stroke-dasharray",
-
-        `${circumference} ${circumference}`
+    const value = pct(
+      pick(phone.score, phone.prob)
     );
 
-    arc.setAttribute(
+    score.textContent =
+      value === null ? "—" : value + "%";
 
-        "stroke-dashoffset",
+    box.append(symbol, score);
+    $("phones").append(box);
+  });
 
-        String(
-            circumference *
-            (1 - (total || 0) / 100)
-        )
-    );
-
-    // Performance metrics
-
-    renderMetrics(scores);
-
-    // Words
-
-    const buttons = [];
-
-    for(const word of words){
-
-        const button =
-            make(
-
-                "button",
-
-                word.text || "Word",
-
-                `word ${wordClass(word)}`
-            );
-
-        button.setAttribute(
-            "aria-pressed",
-            "false"
-        );
-
-        button.addEventListener(
-
-            "click",
-
-            ()=>showWord(word,button)
-        );
-
-        $("words").append(button);
-
-        buttons.push(button);
-    }
-
-    if(words.length){
-
-        showWord(
-            words[0],
-            buttons[0]
-        );
-
-    }else{
-
-        $("wordDetail").textContent =
-            "No word-level data returned.";
-    }
-
-    // Recommended practice
-
-    const weakWords =
-        words
-
-            .filter(
-
-                word =>
-                    percentage(word.score) !== null
-            )
-
-            .slice()
-
-            .sort(
-
-                (a,b)=>a.score-b.score
-            )
-
-            .slice(0,3);
-
-    for(const word of weakWords){
-
-        const row =
-            make(
-
-                "div",
-
-                undefined,
-
-                "practice-item"
-            );
-
-        const info =
-            make("div");
-
-        info.append(
-
-            make(
-
-                "strong",
-
-                word.text || "Word"
-            ),
-
-            make(
-
-                "small",
-
-                word.omitted
-                    ? "Repeat to confirm"
-                    : "Practise and compare your next attempt"
-            )
-        );
-
-        row.append(
-
-            info,
-
-            make(
-
-                "strong",
-
-                displayScore(word.score)
-            )
-        );
-
-        $("practice").append(row);
-    }
-
-    if(!weakWords.length){
-
-        $("practice").textContent =
-            "No practice suggestions available.";
-    }
-
-    $("dashboard")
-        .classList
-        .remove("hidden");
+  $("wordNote").textContent = word.omitted
+    ? "The model flagged this word as potentially omitted. Try again."
+    : "Sound scores are model estimates.";
 }
 
-// ==========================================
-// START RECORDING
-// ==========================================
+// ============================================
+// RESULTS
+// ============================================
+
+function render(data) {
+  const pronunciation =
+    data.pronunciation || data;
+
+  const scores =
+    pronunciation.scores || {};
+
+  const total = pct(
+    pick(scores.total, pronunciation.total)
+  );
+
+  $("overall").textContent =
+    total === null ? "—" : total + "%";
+
+  $("headline").textContent =
+    total === null
+      ? "Assessment received."
+      : total >= 80
+      ? "Strong result!"
+      : "Keep practising!";
+
+  $("metrics").replaceChildren(
+
+    metric(
+      "Accuracy",
+      pick(
+        scores.accuracy,
+        pronunciation.accuracy
+      )
+    ),
+
+    metric(
+      "Fluency",
+      pick(
+        scores.fluency,
+        pronunciation.fluency
+      )
+    ),
+
+    metric(
+      "Prosody",
+      pick(
+        scores.prosodic,
+        scores.prosody,
+        pronunciation.prosodic,
+        pronunciation.prosody
+      )
+    ),
+
+    metric(
+      "Completeness",
+      pick(
+        scores.completeness,
+        pronunciation.completeness
+      )
+    )
+  );
+
+  const words = Array.isArray(pronunciation.words)
+    ? pronunciation.words
+    : [];
+
+  $("words").replaceChildren();
+  $("wordDetail").classList.add("hidden");
+
+  words.forEach(word => {
+    const number = wordScore(word);
+
+    const button = document.createElement("button");
+
+    button.className =
+      "word " + grade(number);
+
+    button.textContent =
+      word.text +
+      (number === null ? "" : " " + number + "%");
+
+    button.onclick = () => {
+      $("words")
+        .querySelectorAll("button")
+        .forEach(element =>
+          element.classList.remove("selected")
+        );
+
+      button.classList.add("selected");
+
+      showWord(word);
+    };
+
+    $("words").append(button);
+  });
+
+  // Only recommend genuinely lower-scoring words.
+
+  const weakWords = words
+    .filter(word =>
+      wordScore(word) !== null &&
+      wordScore(word) < 80
+    )
+    .sort((a, b) =>
+      wordScore(a) - wordScore(b)
+    )
+    .slice(0, 3);
 
-startButton.addEventListener(
+  $("recommendations").replaceChildren();
 
-    "click",
+  if (!weakWords.length) {
+    const message = document.createElement("p");
 
-    async()=>{
+    message.textContent = words.length
+      ? "No major pronunciation issues detected by the model."
+      : "No word-level results available.";
 
-        try{
+    $("recommendations").append(message);
+  }
 
-            if(
-                !navigator.mediaDevices ||
-                !navigator.mediaDevices.getUserMedia
-            ){
+  weakWords.forEach(word => {
+    const row = document.createElement("div");
+    row.className = "recommendation";
 
-                throw new Error(
-                    "Microphone API is unavailable."
-                );
-            }
+    const name = document.createElement("strong");
+    name.textContent = word.text;
 
-            if(
-                typeof MediaRecorder === "undefined"
-            ){
+    const score = document.createElement("span");
+    score.textContent = wordScore(word) + "%";
 
-                throw new Error(
-                    "MediaRecorder is unavailable."
-                );
-            }
+    row.append(name, score);
 
-            if(!referenceText.value.trim()){
+    $("recommendations").append(row);
+  });
 
-                setStatus(
-                    "Please enter the text first."
-                );
+  $("results").classList.remove("hidden");
+}
 
-                return;
-            }
+// ============================================
+// SEND TO CLOUDFLARE
+// ============================================
 
-            audioChunks = [];
+$("analyze").onclick = async () => {
+  if (busy || !wav) return;
 
-            audioBlob = null;
+  if ($("text").value.trim() !== recordedText) {
+    status(
+      "The text changed. Record again.",
+      true
+    );
+    return;
+  }
 
-            wavBlob = null;
+  busy = true;
+  controls();
 
-            conversion = null;
+  $("results").classList.add("hidden");
 
-            clearResults();
+  status(
+    "Analyzing your pronunciation… This can take a while."
+  );
 
-            recordedText =
-                referenceText.value.trim();
+  let timer;
 
-            if(audioUrl){
+  try {
+    const form = new FormData();
 
-                URL.revokeObjectURL(audioUrl);
+    form.append(
+      "audio",
+      wav,
+      "recording.wav"
+    );
 
-                audioUrl = null;
-            }
+    form.append(
+      "text",
+      recordedText
+    );
 
-            audioPlayer.style.display =
-                "none";
+    const controller = new AbortController();
 
-            sendButton.disabled = true;
+    timer = setTimeout(
+      () => controller.abort(),
+      90000
+    );
 
-            startButton.disabled = true;
+    const response = await fetch(
+      ENDPOINT,
+      {
+        method: "POST",
+        body: form,
+        signal: controller.signal
+      }
+    );
 
-            referenceText.disabled = true;
+    const raw = await response.text();
 
-            setStatus(
-                "Requesting microphone access..."
-            );
+    let data;
 
-            mediaStream =
-                await navigator.mediaDevices
-                    .getUserMedia({
-
-                        audio:true
-                    });
-
-            const mimeType =
-                getSupportedMimeType();
-
-            const recorder =
-                mimeType
-
-                    ? new MediaRecorder(
-
-                        mediaStream,
-
-                        {mimeType}
-                    )
-
-                    : new MediaRecorder(
-                        mediaStream
-                    );
-
-            mediaRecorder = recorder;
-
-            recorder.ondataavailable = event=>{
-
-                if(event.data?.size > 0){
-
-                    audioChunks.push(
-                        event.data
-                    );
-                }
-            };
-
-            recorder.onstop = async()=>{
-
-                try{
-
-                    releaseMicrophone();
-
-                    audioBlob = new Blob(
-
-                        audioChunks,
-
-                        {
-
-                            type:
-
-                                recorder.mimeType ||
-
-                                "audio/webm"
-                        }
-                    );
-
-                    if(!audioBlob.size){
-
-                        throw new Error(
-                            "Recording is empty."
-                        );
-                    }
-
-                    if(
-                        audioBlob.size >
-                        MAX_AUDIO_SIZE
-                    ){
-
-                        throw new Error(
-                            "Recording is too large."
-                        );
-                    }
-
-                    setStatus(
-                        "Converting audio to WAV..."
-                    );
-
-                    conversion =
-                        await convertAudioToWAV(
-                            audioBlob
-                        );
-
-                    wavBlob =
-                        conversion.blob;
-
-                    if(
-                        wavBlob.size >
-                        MAX_AUDIO_SIZE
-                    ){
-
-                        wavBlob = null;
-
-                        throw new Error(
-                            "WAV exceeds 12 MB. Try a shorter recording."
-                        );
-                    }
-
-                    audioUrl =
-                        URL.createObjectURL(
-                            wavBlob
-                        );
-
-                    audioPlayer.src =
-                        audioUrl;
-
-                    audioPlayer.style.display =
-                        "block";
-
-                    sendButton.disabled =
-                        false;
-
-                    setStatus(
-                        "Ready to analyze your pronunciation."
-                    );
-
-                    setResult(
-
-                        "CONVERSION SUCCESSFUL" +
-
-                        "\nOriginal format: " +
-
-                        audioBlob.type +
-
-                        "\nWAV format: " +
-
-                        wavBlob.type +
-
-                        "\nWAV size: " +
-
-                        wavBlob.size +
-
-                        " bytes" +
-
-                        "\nSample rate: " +
-
-                        conversion.sampleRate +
-
-                        " Hz" +
-
-                        "\nChannels: " +
-
-                        conversion.channels +
-
-                        "\nDuration: " +
-
-                        conversion.duration.toFixed(2) +
-
-                        " seconds"
-                    );
-
-                }catch(error){
-
-                    wavBlob = null;
-
-                    sendButton.disabled = true;
-
-                    setStatus(
-                        "Audio conversion failed."
-                    );
-
-                    setResult(
-
-                        error.name +
-
-                        ": " +
-
-                        error.message
-                    );
-
-                }finally{
-
-                    startButton.disabled = false;
-
-                    stopButton.disabled = true;
-
-                    referenceText.disabled = false;
-                }
-            };
-
-            recorder.onerror = event=>{
-
-                releaseMicrophone();
-
-                audioBlob = null;
-
-                wavBlob = null;
-
-                startButton.disabled = false;
-
-                stopButton.disabled = true;
-
-                sendButton.disabled = true;
-
-                referenceText.disabled = false;
-
-                setStatus(
-                    "Recording error."
-                );
-
-                setResult(
-
-                    String(
-
-                        event.error ||
-
-                        "Unknown recording error"
-                    )
-                );
-            };
-
-            recorder.start();
-
-            stopButton.disabled = false;
-
-            setStatus(
-                "Recording... Read the text aloud."
-            );
-
-            setResult(
-                "Recording in progress."
-            );
-
-        }catch(error){
-
-            releaseMicrophone();
-
-            startButton.disabled = false;
-
-            stopButton.disabled = true;
-
-            sendButton.disabled = true;
-
-            referenceText.disabled = false;
-
-            setStatus(
-                "Could not start recording."
-            );
-
-            setResult(
-
-                error.name +
-
-                ": " +
-
-                error.message
-            );
-        }
+    try {
+      data = JSON.parse(raw);
+    } catch {
+      data = null;
     }
-);
 
-// ==========================================
-// STOP RECORDING
-// ==========================================
+    $("diagnostics").textContent =
+      "HTTP STATUS: " + response.status +
+      "\nHTTP OK: " + response.ok +
+      "\nENDPOINT: " + ENDPOINT +
+      "\nAUDIO TYPE: " + wav.type +
+      "\nAUDIO SIZE: " + wav.size + " bytes" +
+      "\n\nSERVER RESPONSE:\n" +
+      (
+        data
+          ? JSON.stringify(data, null, 2)
+          : raw
+      );
 
-stopButton.addEventListener(
+    if (
+      !response.ok ||
+      !data ||
+      data.success === false
+    ) {
+      const temporary =
+        [502, 503, 504].includes(response.status) ||
+        [502, 503, 504].includes(
+          data?.upstreamStatus
+        );
 
-    "click",
-
-    ()=>{
-
-        if(
-            mediaRecorder?.state === "recording"
-        ){
-
-            stopButton.disabled = true;
-
-            setStatus(
-                "Finishing recording..."
-            );
-
-            mediaRecorder.stop();
-        }
+      throw Error(
+        temporary
+          ? "The pronunciation service is temporarily unavailable. Please wait and select Analyze again."
+          : data?.error ||
+            "Could not analyze this recording. Try again."
+      );
     }
-);
 
-// ==========================================
-// SEND WAV AUDIO
-// ==========================================
-
-sendButton.addEventListener(
-
-    "click",
-
-    async()=>{
-
-        if(!wavBlob){
-
-            setStatus(
-                "Please record your voice first."
-            );
-
-            return;
-        }
-
-        if(
-            referenceText.value.trim() !==
-            recordedText
-        ){
-
-            setStatus(
-                "The text changed. Please record again."
-            );
-
-            return;
-        }
-
-        try{
-
-            sendButton.disabled = true;
-
-            startButton.disabled = true;
-
-            stopButton.disabled = true;
-
-            referenceText.disabled = true;
-
-            clearResults();
-
-            setStatus(
-                "Analyzing pronunciation... Please wait."
-            );
-
-            setResult(
-                "Connecting to server...\n" +
-                ENDPOINT
-            );
-
-            const formData =
-                new FormData();
-
-            formData.append(
-
-                "audio",
-
-                wavBlob,
-
-                "recording.wav"
-            );
-
-            formData.append(
-
-                "text",
-
-                recordedText
-            );
-
-            // Keep the original working request.
-            // The browser sets the multipart boundary.
-
-            const response = await fetch(
-
-                ENDPOINT,
-
-                {
-
-                    method:"POST",
-
-                    body:formData
-                }
-            );
-
-            const rawResponse =
-                await response.text();
-
-            let data = null;
-
-            try{
-
-                data = JSON.parse(rawResponse);
-
-            }catch{
-
-                data = null;
-            }
-
-            setResult(
-
-                "HTTP STATUS: " +
-
-                response.status +
-
-                "\nHTTP OK: " +
-
-                response.ok +
-
-                "\nENDPOINT: " +
-
-                ENDPOINT +
-
-                "\nAUDIO TYPE: " +
-
-                wavBlob.type +
-
-                "\nAUDIO SIZE: " +
-
-                wavBlob.size +
-
-                " bytes" +
-
-                "\n\nSERVER RESPONSE:\n" +
-
-                (
-
-                    data !== null
-
-                        ? JSON.stringify(
-
-                            data,
-
-                            null,
-
-                            2
-                        )
-
-                        : rawResponse
-                )
-            );
-
-            if(!response.ok){
-
-                throw new Error(
-
-                    `Server returned HTTP ${response.status}.`
-                );
-            }
-
-            if(!data){
-
-                throw new Error(
-
-                    "Server did not return valid JSON."
-                );
-            }
-
-            if(data.success !== true){
-
-                throw new Error(
-
-                    data.error ||
-
-                    "Assessment failed."
-                );
-            }
-
-            renderAssessment(data);
-
-            setStatus(
-                "Pronunciation assessment successful!"
-            );
-
-        }catch(error){
-
-            setStatus(
-
-                error.message ||
-
-                "Could not connect to the server."
-            );
-
-            if(
-
-                !result.textContent.includes(
-                    "SERVER RESPONSE"
-                )
-            ){
-
-                setResult(
-
-                    error.name +
-
-                    ": " +
-
-                    error.message +
-
-                    "\nENDPOINT: " +
-
-                    ENDPOINT
-                );
-            }
-
-        }finally{
-
-            startButton.disabled = false;
-
-            stopButton.disabled = true;
-
-            referenceText.disabled = false;
-
-            sendButton.disabled = !wavBlob;
-        }
+    if (data.pronunciationEvaluated === false) {
+      throw Error(
+        "Pronunciation could not be evaluated. Try recording again."
+      );
     }
-);
+
+    render(data);
+
+    status("Assessment complete.");
+
+  } catch (error) {
+    status(
+      error.name === "AbortError"
+        ? "The request took too long. Please try again."
+        : error.message,
+      true
+    );
+
+  } finally {
+    clearTimeout(timer);
+    busy = false;
+    controls();
+  }
+};
+
+controls();
 
 </script>
-
 </body>
 </html>
