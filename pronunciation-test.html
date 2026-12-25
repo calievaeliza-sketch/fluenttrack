@@ -1,255 +1,658 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>FluentTrack Pronunciation Test</title>
+    <meta charset="UTF-8">
 
-<style>
-*{box-sizing:border-box}
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
 
-body{
- font-family:Arial,sans-serif;
- background:#f5f5f7;
- padding:24px;
- max-width:600px;
- margin:auto;
- color:#222;
-}
+    <title>FluentTrack | Pronunciation Test</title>
 
-h2{margin-bottom:8px}
+    <style>
+        * {
+            box-sizing: border-box;
+        }
 
-.phrase{
- background:white;
- padding:20px;
- border-radius:14px;
- font-size:20px;
- margin:20px 0;
-}
+        body {
+            margin: 0;
+            padding: 20px;
+            font-family: Arial, sans-serif;
+            background: #f5f5f7;
+            color: #171717;
+        }
 
-button{
- padding:14px 20px;
- border:0;
- border-radius:10px;
- background:#222;
- color:white;
- margin:6px 4px 6px 0;
- cursor:pointer;
- font-size:15px;
-}
+        .container {
+            max-width: 650px;
+            margin: 40px auto;
+            padding: 28px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.08);
+        }
 
-button:disabled{opacity:.4}
+        h1 {
+            margin-top: 0;
+            font-size: 28px;
+        }
 
-#status{
- margin-top:20px;
- font-weight:bold;
-}
+        .subtitle {
+            color: #666;
+            line-height: 1.6;
+        }
 
-pre{
- white-space:pre-wrap;
- overflow-wrap:anywhere;
- background:white;
- padding:15px;
- border-radius:12px;
- font-size:13px;
-}
+        label {
+            display: block;
+            margin-top: 25px;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
 
-audio{
- width:100%;
- margin-top:15px;
-}
-</style>
+        textarea {
+            width: 100%;
+            min-height: 110px;
+            padding: 14px;
+            border: 1px solid #d8d8dd;
+            border-radius: 12px;
+            font-size: 16px;
+            font-family: inherit;
+            resize: vertical;
+        }
+
+        textarea:focus {
+            outline: 2px solid #171717;
+            border-color: transparent;
+        }
+
+        .buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        button {
+            border: none;
+            padding: 13px 18px;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        button:hover:not(:disabled) {
+            opacity: 0.8;
+        }
+
+        button:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        #startButton {
+            background: #171717;
+            color: white;
+        }
+
+        #stopButton {
+            background: #ececef;
+            color: #171717;
+        }
+
+        #sendButton {
+            background: #171717;
+            color: white;
+        }
+
+        #status {
+            margin-top: 20px;
+            padding: 14px;
+            border-radius: 10px;
+            background: #f3f3f5;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        audio {
+            width: 100%;
+            margin-top: 20px;
+            display: none;
+        }
+
+        .result-title {
+            margin-top: 30px;
+            margin-bottom: 10px;
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        #result {
+            padding: 18px;
+            border-radius: 12px;
+            background: #171717;
+            color: #b9f6ca;
+            font-family: Consolas, monospace;
+            font-size: 13px;
+            line-height: 1.7;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            min-height: 150px;
+        }
+
+        .note {
+            margin-top: 15px;
+            color: #777;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+    </style>
 </head>
 
 <body>
 
-<h2>FluentTrack Pronunciation</h2>
+    <main class="container">
 
-<p>Read this sentence aloud:</p>
+        <h1>FluentTrack</h1>
 
-<div class="phrase">
-The weather is better than I thought.
-</div>
+        <p class="subtitle">
+            Pronunciation engine connection test
+        </p>
 
-<button id="record">Start recording</button>
-<button id="stop" disabled>Stop and check</button>
+        <label for="referenceText">
+            Text to pronounce
+        </label>
 
-<p id="status">Ready</p>
+        <textarea id="referenceText">Hello, my name is Alex. I enjoy learning English because it helps me communicate with people from different countries.</textarea>
 
-<audio id="playback" controls hidden></audio>
+        <div class="buttons">
 
-<pre id="result">Results will appear here.</pre>
+            <button id="startButton">
+                Start recording
+            </button>
 
-<script>
+            <button id="stopButton" disabled>
+                Stop recording
+            </button>
 
-const WORKER =
- "ВСТАВЬ_СЮДА_ПОЛНЫЙ_АДРЕС_WORKER";
+            <button id="sendButton" disabled>
+                Analyze pronunciation
+            </button>
 
-const PHRASE =
- "The weather is better than I thought.";
+        </div>
 
-const record =
- document.getElementById("record");
+        <div id="status">
+            Ready to record.
+        </div>
 
-const stop =
- document.getElementById("stop");
+        <audio id="audioPlayer" controls></audio>
 
-const status =
- document.getElementById("status");
+        <div class="result-title">
+            Server response
+        </div>
 
-const result =
- document.getElementById("result");
+        <pre id="result">Waiting for audio...</pre>
 
-const playback =
- document.getElementById("playback");
+        <p class="note">
+            This page is a technical test.
+            It does not save your recording.
+        </p>
 
-let recorder = null;
-let chunks = [];
-let stream = null;
+    </main>
 
-record.onclick = async () => {
+    <script>
+        "use strict";
 
- try {
+        // ==========================================
+        // CONFIGURATION
+        // ==========================================
 
-  stream =
-   await navigator.mediaDevices.getUserMedia({
-    audio:true
-   });
+        const WORKER =
+            "https://fluenttrack-ai.calievaeliza.workers.dev";
 
-  chunks = [];
+        const ENDPOINT =
+            `${WORKER}/pronunciation`;
 
-  recorder = new MediaRecorder(stream);
+        // ==========================================
+        // ELEMENTS
+        // ==========================================
 
-  recorder.ondataavailable = event => {
-   if(event.data.size > 0){
-    chunks.push(event.data);
-   }
-  };
+        const startButton =
+            document.getElementById("startButton");
 
-  recorder.onstop = async () => {
+        const stopButton =
+            document.getElementById("stopButton");
 
-   stream.getTracks().forEach(
-    track => track.stop()
-   );
+        const sendButton =
+            document.getElementById("sendButton");
 
-   const audio = new Blob(chunks,{
-    type:recorder.mimeType
-   });
+        const referenceText =
+            document.getElementById("referenceText");
 
-   playback.src =
-    URL.createObjectURL(audio);
+        const status =
+            document.getElementById("status");
 
-   playback.hidden = false;
+        const result =
+            document.getElementById("result");
 
-   status.textContent =
-    "Checking pronunciation…";
+        const audioPlayer =
+            document.getElementById("audioPlayer");
 
-   result.textContent =
-    "Audio size: " + audio.size +
-    " bytes\nAudio type: " +
-    audio.type + "\n\nSending request…";
+        // ==========================================
+        // RECORDING STATE
+        // ==========================================
 
-   try {
+        let mediaRecorder = null;
+        let mediaStream = null;
+        let audioChunks = [];
+        let audioBlob = null;
+        let audioUrl = null;
 
-    const form = new FormData();
+        function setStatus(message) {
+            status.textContent = message;
+        }
 
-    form.append(
-     "audio",
-     audio,
-     "recording.webm"
-    );
+        function setResult(message) {
+            result.textContent = message;
+        }
 
-    form.append("text",PHRASE);
+        function releaseMicrophone() {
+            if (mediaStream) {
+                mediaStream
+                    .getTracks()
+                    .forEach(track => track.stop());
 
-    const endpoint =
-     WORKER.replace(/\/$/,"") +
-     "/pronunciation";
+                mediaStream = null;
+            }
+        }
 
-    const response = await fetch(
-     endpoint,{
-      method:"POST",
-      body:form
-     }
-    );
+        // ==========================================
+        // START RECORDING
+        // ==========================================
 
-    const raw = await response.text();
+        startButton.addEventListener(
+            "click",
+            async () => {
+                try {
+                    if (!navigator.mediaDevices ||
+                        !navigator.mediaDevices.getUserMedia) {
+
+                        throw new Error(
+                            "Microphone API is unavailable."
+                        );
+                    }
+
+                    if (!referenceText.value.trim()) {
+                        setStatus(
+                            "Please enter the text first."
+                        );
 
-    result.textContent =
-     "HTTP STATUS: " + response.status +
-     "\n\nENDPOINT: " + endpoint +
-     "\n\nAUDIO TYPE: " + audio.type +
-     "\n\nSERVER RESPONSE:\n" + raw;
+                        return;
+                    }
 
-    try {
+                    audioChunks = [];
+                    audioBlob = null;
+
+                    if (audioUrl) {
+                        URL.revokeObjectURL(audioUrl);
+                        audioUrl = null;
+                    }
+
+                    audioPlayer.style.display = "none";
+
+                    sendButton.disabled = true;
+                    startButton.disabled = true;
+
+                    setStatus(
+                        "Requesting microphone access..."
+                    );
+
+                    mediaStream =
+                        await navigator.mediaDevices
+                            .getUserMedia({
+                                audio: true
+                            });
+
+                    mediaRecorder =
+                        new MediaRecorder(mediaStream);
 
-     const data = JSON.parse(raw);
+                    mediaRecorder.ondataavailable =
+                        event => {
 
-     result.textContent =
-      "HTTP STATUS: " + response.status +
-      "\n\n" +
-      JSON.stringify(data,null,2);
+                            if (event.data &&
+                                event.data.size > 0) {
 
-     status.textContent =
-      response.ok
-       ? "Response received!"
-       : "Server returned an error.";
+                                audioChunks.push(
+                                    event.data
+                                );
+                            }
+                        };
 
-    } catch {
+                    mediaRecorder.onstop = () => {
 
-     status.textContent =
-      "Server returned non-JSON data.";
+                        const audioType =
+                            mediaRecorder.mimeType ||
+                            "audio/webm";
+
+                        audioBlob = new Blob(
+                            audioChunks,
+                            {
+                                type: audioType
+                            }
+                        );
+
+                        releaseMicrophone();
+
+                        if (audioBlob.size === 0) {
+                            setStatus(
+                                "Recording is empty. Try again."
+                            );
+
+                            startButton.disabled = false;
+                            stopButton.disabled = true;
+
+                            return;
+                        }
+
+                        audioUrl =
+                            URL.createObjectURL(
+                                audioBlob
+                            );
+
+                        audioPlayer.src = audioUrl;
+
+                        audioPlayer.style.display =
+                            "block";
+
+                        startButton.disabled = false;
+                        stopButton.disabled = true;
+                        sendButton.disabled = false;
+
+                        setStatus(
+                            "Recording complete. " +
+                            "Listen to your audio or analyze it."
+                        );
+
+                        setResult(
+                            "Audio type: " +
+                            audioBlob.type +
+                            "\nAudio size: " +
+                            audioBlob.size +
+                            " bytes"
+                        );
+                    };
 
-    }
+                    mediaRecorder.onerror = event => {
 
-   } catch(error) {
+                        releaseMicrophone();
 
-    status.textContent =
-     "Connection error.";
+                        startButton.disabled = false;
+                        stopButton.disabled = true;
 
-    result.textContent =
-     "ERROR:\n" + error.message;
+                        setStatus(
+                            "Recording error."
+                        );
 
-   }
+                        setResult(
+                            String(
+                                event.error ||
+                                "Unknown recording error"
+                            )
+                        );
+                    };
 
-   record.disabled = false;
+                    mediaRecorder.start();
 
-  };
+                    startButton.disabled = true;
+                    stopButton.disabled = false;
+                    sendButton.disabled = true;
 
-  recorder.start();
+                    setStatus(
+                        "Recording... Read the text aloud."
+                    );
 
-  record.disabled = true;
-  stop.disabled = false;
+                    setResult(
+                        "Microphone is recording."
+                    );
 
-  status.textContent =
-   "Recording…";
+                } catch (error) {
 
-  result.textContent =
-   "Speak now.";
+                    releaseMicrophone();
 
- } catch(error) {
+                    startButton.disabled = false;
+                    stopButton.disabled = true;
+                    sendButton.disabled = true;
 
-  status.textContent =
-   "Microphone error: " +
-   error.message;
+                    setStatus(
+                        "Could not start recording."
+                    );
 
- }
+                    setResult(
+                        error.name +
+                        ": " +
+                        error.message
+                    );
+                }
+            }
+        );
+
+        // ==========================================
+        // STOP RECORDING
+        // ==========================================
 
-};
+        stopButton.addEventListener(
+            "click",
+            () => {
 
-stop.onclick = () => {
+                if (
+                    mediaRecorder &&
+                    mediaRecorder.state === "recording"
+                ) {
 
- if(recorder &&
-    recorder.state === "recording"){
+                    stopButton.disabled = true;
 
-  recorder.stop();
+                    setStatus(
+                        "Finishing recording..."
+                    );
 
- }
+                    mediaRecorder.stop();
+                }
+            }
+        );
 
- stop.disabled = true;
-
-};
-
-</script>
+        // ==========================================
+        // SEND AUDIO
+        // ==========================================
+
+        sendButton.addEventListener(
+            "click",
+            async () => {
+
+                if (!audioBlob) {
+
+                    setStatus(
+                        "Please record your voice first."
+                    );
+
+                    return;
+                }
+
+                const text =
+                    referenceText.value.trim();
+
+                if (!text) {
+
+                    setStatus(
+                        "Please enter the reference text."
+                    );
+
+                    return;
+                }
+
+                try {
+
+                    sendButton.disabled = true;
+                    startButton.disabled = true;
+                    stopButton.disabled = true;
+
+                    setStatus(
+                        "Sending audio to FluentTrack AI..."
+                    );
+
+                    setResult(
+                        "Connecting to:\n" +
+                        ENDPOINT +
+                        "\n\nPlease wait..."
+                    );
+
+                    const formData = new FormData();
+
+                    const extension =
+                        audioBlob.type.includes("mp4")
+                            ? "m4a"
+                            : audioBlob.type.includes("ogg")
+                                ? "ogg"
+                                : "webm";
+
+                    formData.append(
+                        "audio",
+                        audioBlob,
+                        `recording.${extension}`
+                    );
+
+                    formData.append(
+                        "text",
+                        text
+                    );
+
+                    // Browser automatically sets
+                    // multipart/form-data boundary.
+
+                    const response = await fetch(
+                        ENDPOINT,
+                        {
+                            method: "POST",
+                            body: formData
+                        }
+                    );
+
+                    const rawResponse =
+                        await response.text();
+
+                    let parsedResponse = null;
+
+                    try {
+
+                        parsedResponse =
+                            JSON.parse(rawResponse);
+
+                    } catch {
+
+                        parsedResponse = null;
+                    }
+
+                    const diagnostics =
+                        "HTTP STATUS: " +
+                        response.status +
+                        "\n" +
+                        "HTTP OK: " +
+                        response.ok +
+                        "\n" +
+                        "ENDPOINT: " +
+                        ENDPOINT +
+                        "\n" +
+                        "AUDIO TYPE: " +
+                        audioBlob.type +
+                        "\n" +
+                        "AUDIO SIZE: " +
+                        audioBlob.size +
+                        " bytes" +
+                        "\n\n" +
+                        "SERVER RESPONSE:\n";
+
+                    if (parsedResponse !== null) {
+
+                        setResult(
+                            diagnostics +
+                            JSON.stringify(
+                                parsedResponse,
+                                null,
+                                2
+                            )
+                        );
+
+                    } else {
+
+                        setResult(
+                            diagnostics +
+                            rawResponse
+                        );
+                    }
+
+                    if (!response.ok) {
+
+                        setStatus(
+                            "Server returned an error: " +
+                            response.status
+                        );
+
+                        return;
+                    }
+
+                    if (parsedResponse === null) {
+
+                        setStatus(
+                            "Server responded, but not in JSON format."
+                        );
+
+                        return;
+                    }
+
+                    if (
+                        parsedResponse.success === false
+                    ) {
+
+                        setStatus(
+                            "Pronunciation service returned an error."
+                        );
+
+                        return;
+                    }
+
+                    setStatus(
+                        "Server responded successfully. Check the result below."
+                    );
+
+                } catch (error) {
+
+                    setStatus(
+                        "Could not connect to the server."
+                    );
+
+                    setResult(
+                        "ERROR NAME: " +
+                        error.name +
+                        "\n\n" +
+                        "ERROR MESSAGE:\n" +
+                        error.message +
+                        "\n\n" +
+                        "ENDPOINT:\n" +
+                        ENDPOINT
+                    );
+
+                } finally {
+
+                    startButton.disabled = false;
+                    stopButton.disabled = true;
+
+                    sendButton.disabled =
+                        !audioBlob;
+                }
+            }
+        );
+
+    </script>
 
 </body>
 </html>
