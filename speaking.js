@@ -288,3 +288,603 @@ return;
 }
 try{
 const {data,error}=await client.from("daily_challenges").select("topic, challenge_date, level, difficulty").eq("user_id",currentUser.id)
+.eq("user_id",currentUser.id)
+.order("challenge_date",{ascending:false})
+.limit(TOPIC_HISTORY_LIMIT);
+if(error)throw error;
+renderTopicHistory(data||[]);
+}catch(error){
+console.error("Topic history error:",error);
+if(list){
+list.replaceChildren();
+const message=document.createElement("p");
+message.className="history-empty";
+message.textContent="Could not load topic history. Please refresh the page.";
+list.appendChild(message);
+}
+}
+}
+function addText(parent,tag,content,className=""){
+const element=document.createElement(tag);
+element.textContent=content===null||content===undefined||content===""?"No feedback provided.":String(content);
+if(className)element.className=className;
+element.style.whiteSpace="pre-wrap";
+parent.appendChild(element);
+return element;
+}
+function addList(parent,title,items){
+addText(parent,"h3",title);
+if(!Array.isArray(items)||items.length===0){
+addText(parent,"p","No suggestions available.");
+return;
+}
+const list=document.createElement("ul");
+items.forEach(item=>{
+const li=document.createElement("li");
+li.textContent=String(item);
+list.appendChild(li);
+});
+parent.appendChild(list);
+}
+function updateTimer(){
+const minutes=Math.floor(remainingSeconds/60);
+const seconds=remainingSeconds%60;
+timer.textContent=String(minutes).padStart(2,"0")+":"+String(seconds).padStart(2,"0");
+}
+function startTimer(){
+clearInterval(timerInterval);
+timerInterval=setInterval(()=>{
+if(remainingSeconds<=1){
+remainingSeconds=0;
+elapsedSeconds++;
+updateTimer();
+stopRecording();
+return;
+}
+remainingSeconds--;
+elapsedSeconds++;
+updateTimer();
+},1000);
+}
+function countWords(){
+const text=transcript.value.trim();
+const words=text?text.split(/\s+/).length:0;
+wordCount.textContent=words+" words";
+analyzeBtn.disabled=!text||isRecording||isAnalyzing||sessionSaved;
+}
+transcript.addEventListener("input",countWords);
+function startSpeechRecognition(){
+const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(!SpeechRecognition){
+result.textContent="Speech recognition is unavailable. You can type your answer manually.";
+return;
+}
+recognition=new SpeechRecognition();
+recognition.lang="en-US";
+recognition.continuous=true;
+recognition.interimResults=true;
+recognition.onresult=event=>{
+let finalText="";
+let interimText="";
+for(let i=0;i<event.results.length;i++){
+const item=event.results[i];
+if(item.isFinal)finalText+=item[0].transcript+" ";
+else interimText+=item[0].transcript;
+}
+transcript.value=finalText.trim()+(interimText?" "+interimText:"");
+countWords();
+};
+recognition.onerror=event=>{
+console.error("Speech recognition error:",event.error);
+};
+try{
+recognition.start();
+}catch(error){
+console.error("Recognition start error:",error);
+}
+}
+async function startRecording(){
+if(isRecording||isAnalyzing||pronunciationBusy)return;
+if(!dailyChallenge){
+result.textContent="Your daily topic is still loading. Please wait.";
+return;
+}
+try{
+if(!navigator.mediaDevices?.getUserMedia)throw new Error("Microphone access requires HTTPS or localhost.");
+audioStream=await navigator.mediaDevices.getUserMedia({audio:true});
+if(!window.MediaRecorder)throw new Error("Audio recording is not supported in this browser.");
+mediaRecorder=new MediaRecorder(audioStream);
+const chunks=[];
+const recorder=mediaRecorder;
+speakingAudio=null;
+latestPronunciation=null;
+document.getElementById("speakingPronunciation")?.remove();
+document.getElementById("checkSpeakingPronunciation")?.remove();
+let finishAudio;
+speakingAudioReady=new Promise(resolve=>{finishAudio=resolve;});
+recorder.ondataavailable=e=>{
+if(e.data.size)chunks.push(e.data);
+};
+recorder.onstop=()=>{
+speakingAudio=chunks.length?new Blob(chunks,{type:recorder.mimeType||chunks[0].type}):null;
+finishAudio(speakingAudio);
+};
+recorder.onerror=()=>finishAudio(null);
+recorder.start();
+transcript.value="";
+countWords();
+remainingSeconds=TOTAL_TIME;
+elapsedSeconds=0;
+sessionSaved=false;
+isRecording=true;
+const oldAnalysis=document.getElementById("analysisDetails");
+if(oldAnalysis)oldAnalysis.remove();
+startBtn.disabled=true;
+stopBtn.disabled=false;
+resetBtn.disabled=true;
+analyzeBtn.disabled=true;
+analyzeBtn.textContent="Analyze my answer";
+status.textContent="Recording";
+result.textContent="Recording started. Develop your ideas and support them with examples.";
+updateTimer();
+startSpeechRecognition();
+startTimer();
+}catch(error){
+console.error("Recording error:",error);
+result.textContent=error.message||"Microphone access unavailable. Check browser permissions.";
+if(audioStream){
+audioStream.getTracks().forEach(track=>track.stop());
+audioStream=null;
+}
+startBtn.disabled=false;
+stopBtn.disabled=true;
+resetBtn.disabled=false;
+countWords();
+}
+}
+function stopRecording(){
+if(!isRecording)return;
+isRecording=false;
+clearInterval(timerInterval);
+if(recognition){
+try{recognition.stop();}
+catch(error){console.error("Recognition stop error:",error);}
+recognition=null;
+}
+if(mediaRecorder&&mediaRecorder.state!=="inactive"){
+try{mediaRecorder.stop();}
+catch(error){console.error("Recorder stop error:",error);}
+}
+if(audioStream){
+audioStream.getTracks().forEach(track=>track.stop());
+audioStream=null;
+}
+startBtn.disabled=true;
+stopBtn.disabled=true;
+resetBtn.disabled=true;
+status.textContent="Completed";
+result.textContent=transcript.value.trim()
+?"Recording finished. Your answer is ready for AI analysis."
+:"Recording finished. No speech was recognized. You can type your answer.";
+countWords();
+const pendingAudio=speakingAudioReady;
+pendingAudio.then(audio=>{
+if(speakingAudioReady!==pendingAudio)return;
+startBtn.disabled=false;
+resetBtn.disabled=false;
+if(audio)showSpeakingPronunciationButton();
+});
+}
+async function saveSpeakingSession(session){
+if(sessionSaved)return true;
+if(!client||!currentUser){
+result.textContent="Supabase connection or user session is unavailable.";
+return false;
+}
+const {error}=await client.from("speaking_sessions").insert({
+user_id:currentUser.id,
+...session
+});
+if(error){
+console.error("Saving failed:",error);
+result.textContent="Analysis completed, but saving failed: "+error.message;
+return false;
+}
+sessionSaved=true;
+console.log("Speaking session saved!");
+return true;
+}
+function displayAIAnalysis(feedback,originalText,words,speed){
+const oldAnalysis=document.getElementById("analysisDetails");
+if(oldAnalysis)oldAnalysis.remove();
+const analysis=document.createElement("div");
+analysis.id="analysisDetails";
+analysis.className="analysis-details";
+const scoreCard=document.createElement("div");
+scoreCard.className="overall-score-card";
+addText(scoreCard,"p","YOUR OVERALL RESULT","score-label");
+const score=Number(feedback.overall_score);
+addText(scoreCard,"div",Number.isFinite(score)?score+"/100":"N/A","overall-score");
+addText(scoreCard,"p",feedback.overall_feedback,"overall-feedback");
+analysis.appendChild(scoreCard);
+const statsCard=document.createElement("div");
+statsCard.className="analysis-stat-card";
+addText(statsCard,"h3","Speaking statistics");
+const statsGrid=document.createElement("div");
+statsGrid.className="stats-grid";
+[
+["Words",words],
+["Speaking time",elapsedSeconds+" sec"],
+["Speaking speed",speed===null?"N/A":speed+" WPM"]
+].forEach(([label,value])=>{
+const item=document.createElement("div");
+item.className="stat-item";
+addText(item,"span",label);
+addText(item,"strong",value);
+statsGrid.appendChild(item);
+});
+statsCard.appendChild(statsGrid);
+analysis.appendChild(statsCard);
+addText(analysis,"h3","Your performance");
+const categoryGrid=document.createElement("div");
+categoryGrid.className="category-grid";
+const sections=[
+["Grammar",feedback.grammar],
+["Vocabulary",feedback.vocabulary],
+["Arguments",feedback.arguments],
+["Examples",feedback.examples],
+["Coherence",feedback.coherence],
+["Fluency",feedback.fluency]
+];
+sections.forEach(([title,section])=>{
+if(!section)return;
+const card=document.createElement("div");
+card.className="category-card";
+addText(card,"h4",title);
+const categoryScore=Number(section.score);
+addText(card,"div",Number.isFinite(categoryScore)?categoryScore+"/10":"N/A","category-score");
+addText(card,"p",section.feedback,"category-feedback");
+categoryGrid.appendChild(card);
+});
+analysis.appendChild(categoryGrid);
+const originalCard=document.createElement("div");
+originalCard.className="analysis-content-card";
+addText(originalCard,"h3","Your original answer");
+addText(originalCard,"p",originalText,"analysis-text");
+analysis.appendChild(originalCard);
+const correctedCard=document.createElement("div");
+correctedCard.className="analysis-content-card corrected-card";
+addText(correctedCard,"h3","Corrected transcript");
+addText(correctedCard,"p",feedback.corrected_transcript||"No punctuation corrections needed.","analysis-text");
+analysis.appendChild(correctedCard);
+if(feedback.grammar&&Array.isArray(feedback.grammar.corrections)&&feedback.grammar.corrections.length){
+const card=document.createElement("div");
+card.className="analysis-content-card";
+addText(card,"h3","Grammar corrections");
+feedback.grammar.corrections.forEach(correction=>{
+const item=document.createElement("div");
+item.className="correction-item";
+addText(item,"p","Original: "+correction.original);
+addText(item,"p","Corrected: "+correction.corrected);
+addText(item,"p","Explanation: "+correction.explanation);
+card.appendChild(item);
+});
+analysis.appendChild(card);
+}
+if(feedback.vocabulary){
+const card=document.createElement("div");
+card.className="analysis-content-card";
+addText(card,"h3","Vocabulary improvements");
+addText(card,"p",feedback.vocabulary.feedback);
+addList(card,"Useful alternatives",feedback.vocabulary.suggestions);
+analysis.appendChild(card);
+}
+if(feedback.arguments){
+const card=document.createElement("div");
+card.className="analysis-content-card";
+addText(card,"h3","Improve your arguments");
+addText(card,"p",feedback.arguments.feedback);
+addList(card,"Suggestions",feedback.arguments.improvements);
+analysis.appendChild(card);
+}
+const strongerCard=document.createElement("div");
+strongerCard.className="analysis-content-card";
+addText(strongerCard,"h3","Stronger arguments");
+addList(strongerCard,"Ideas to develop",feedback.stronger_arguments);
+analysis.appendChild(strongerCard);
+const improvedCard=document.createElement("div");
+improvedCard.className="analysis-content-card corrected-card";
+addText(improvedCard,"h3","Improved answer");
+addText(improvedCard,"p",feedback.improved_answer,"analysis-text");
+analysis.appendChild(improvedCard);
+const nextCard=document.createElement("div");
+nextCard.className="analysis-content-card";
+addText(nextCard,"h3","Your next steps");
+addList(nextCard,"Focus on",feedback.next_steps);
+analysis.appendChild(nextCard);
+addText(analysis,"p","Note: This text-based analysis does not assess pronunciation or intonation.","analysis-note");
+result.parentElement.appendChild(analysis);
+}
+async function analyzeAnswer(){
+if(sessionSaved||isAnalyzing||isRecording)return;
+const originalText=transcript.value.trim();
+if(!originalText){
+result.textContent="Please record or type an answer first.";
+return;
+}
+if(!dailyChallenge){
+result.textContent="Your daily topic is not available yet.";
+return;
+}
+isAnalyzing=true;
+analyzeBtn.disabled=true;
+resetBtn.disabled=true;
+analyzeBtn.textContent="AI is analyzing...";
+try{
+const words=originalText.split(/\s+/).length;
+const speed=elapsedSeconds>0?Math.round(words/(elapsedSeconds/60)):null;
+result.textContent="Sending your answer to FluentTrack AI...";
+const topicForAI=[
+dailyChallenge.topic,
+dailyChallenge.description,
+dailyChallenge.task
+].filter(Boolean).join("\n");
+const response=await fetch(AI_URL,{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({
+transcript:originalText,
+topic:topicForAI,
+duration_seconds:elapsedSeconds
+})
+});
+let data;
+try{data=await response.json();}
+catch{throw new Error("The AI server returned an invalid response.");}
+if(!response.ok||!data.success||!data.feedback)throw new Error(data.error||"AI analysis failed.");
+const feedback=data.feedback;
+displayAIAnalysis(feedback,originalText,words,speed);
+result.textContent="AI analysis completed. Saving your session...";
+const saved=await saveSpeakingSession({
+topic:dailyChallenge.topic,
+transcript:originalText,
+duration_seconds:elapsedSeconds,
+score:Number(feedback.overall_score)||0,
+feedback:{
+...feedback,
+word_count:words,
+speaking_speed:speed,
+challenge_date:dailyChallenge.challenge_date,
+challenge_level:dailyChallenge.level,
+challenge_difficulty:dailyChallenge.difficulty,
+...(latestPronunciation?.reference===originalText?{pronunciation:latestPronunciation.data}:{})
+}
+});
+if(saved){
+result.textContent="Your attempt has been saved! You can try the same topic again.";
+analyzeBtn.textContent="Session saved";
+}else{
+analyzeBtn.textContent="Try saving again";
+}
+}catch(error){
+console.error("AI analysis error:",error);
+result.textContent="Error: "+error.message;
+analyzeBtn.textContent="Analyze my answer";
+}finally{
+isAnalyzing=false;
+resetBtn.disabled=pronunciationBusy;
+countWords();
+}
+}
+function resetSession(){
+if(isAnalyzing||pronunciationBusy)return;
+if(isRecording)stopRecording();
+clearInterval(timerInterval);
+remainingSeconds=TOTAL_TIME;
+elapsedSeconds=0;
+sessionSaved=false;
+isAnalyzing=false;
+speakingAudio=null;
+speakingAudioReady=Promise.resolve(null);
+latestPronunciation=null;
+document.getElementById("speakingPronunciation")?.remove();
+document.getElementById("checkSpeakingPronunciation")?.remove();
+transcript.value="";
+countWords();
+updateTimer();
+result.textContent="Ready for another attempt at today's topic.";
+const oldAnalysis=document.getElementById("analysisDetails");
+if(oldAnalysis)oldAnalysis.remove();
+startBtn.disabled=!dailyChallenge;
+stopBtn.disabled=true;
+resetBtn.disabled=false;
+analyzeBtn.disabled=true;
+analyzeBtn.textContent="Analyze my answer";
+status.textContent="Ready";
+}
+function showSpeakingPronunciationButton(){
+document.getElementById("checkSpeakingPronunciation")?.remove();
+const btn=document.createElement("button");
+btn.id="checkSpeakingPronunciation";
+btn.type="button";
+btn.textContent="Check pronunciation";
+btn.addEventListener("click",checkSpeakingPronunciation);
+result.insertAdjacentElement("afterend",btn);
+}
+async function speakingWav(blob){
+const AudioCtx=window.AudioContext||window.webkitAudioContext;
+if(!AudioCtx)throw new Error("Audio conversion is not supported in this browser.");
+const ctx=new AudioCtx();
+try{
+const audio=await ctx.decodeAudioData(await blob.arrayBuffer());
+const n=audio.length,channels=audio.numberOfChannels;
+const buffer=new ArrayBuffer(44+n*2),view=new DataView(buffer);
+const write=(offset,str)=>{
+for(let i=0;i<str.length;i++)view.setUint8(offset+i,str.charCodeAt(i));
+};
+write(0,"RIFF");
+view.setUint32(4,36+n*2,true);
+write(8,"WAVE");
+write(12,"fmt ");
+view.setUint32(16,16,true);
+view.setUint16(20,1,true);
+view.setUint16(22,1,true);
+view.setUint32(24,audio.sampleRate,true);
+view.setUint32(28,audio.sampleRate*2,true);
+view.setUint16(32,2,true);
+view.setUint16(34,16,true);
+write(36,"data");
+view.setUint32(40,n*2,true);
+const tracks=Array.from({length:channels},(_,i)=>audio.getChannelData(i));
+for(let i=0;i<n;i++){
+let v=0;
+for(const track of tracks)v+=track[i];
+v=Math.max(-1,Math.min(1,v/channels));
+view.setInt16(44+i*2,v<0?v*32768:v*32767,true);
+}
+return new Blob([buffer],{type:"audio/wav"});
+}finally{
+await ctx.close();
+}
+}
+async function speakingPronunciationRequest(wav,reference){
+for(let attempt=0;attempt<2;attempt++){
+try{
+const form=new FormData();
+form.append("audio",wav,"recording.wav");
+form.append("text",reference);
+const response=await fetch(PRONUNCIATION_URL,{method:"POST",body:form});
+let data;
+try{data=await response.json();}
+catch{data=null;}
+if([502,503,504].includes(response.status)&&attempt===0){
+await new Promise(r=>setTimeout(r,3000));
+continue;
+}
+if(!response.ok||!data?.success||!data.pronunciation){
+throw new Error(data?.error||`Server error (${response.status})`);
+}
+return data;
+}catch(error){
+if(error instanceof TypeError&&attempt===0){
+await new Promise(r=>setTimeout(r,3000));
+continue;
+}
+throw error;
+}
+}
+}
+function pronunciationPercent(v){
+if(v===null||v===undefined||v==="")return "—";
+const n=Number(v);
+return Number.isFinite(n)?Math.round(n*100)+"%":"—";
+}
+function renderSpeakingPronunciation(p){
+document.getElementById("speakingPronunciation")?.remove();
+const card=document.createElement("section");
+card.id="speakingPronunciation";
+card.style.cssText="margin:20px 0;padding:20px;border:1px solid #aaa;border-radius:16px;";
+const add=(parent,tag,text)=>{
+const el=document.createElement(tag);
+el.textContent=text;
+parent.appendChild(el);
+return el;
+};
+add(card,"h2","Pronunciation results");
+const scores=p.scores||{};
+add(card,"h3","Overall: "+pronunciationPercent(scores.total));
+for(const [name,value] of Object.entries({
+Accuracy:scores.accuracy,
+Fluency:scores.fluency,
+Prosody:scores.prosodic,
+Completeness:scores.completeness??p.completeness
+})){
+add(card,"p",name+": "+pronunciationPercent(value));
+}
+const wordsBox=document.createElement("div");
+wordsBox.style.cssText="display:flex;flex-wrap:wrap;gap:8px;margin:16px 0;";
+const detail=add(card,"p","Select a word to explore its sounds.");
+const weak=[];
+for(const w of (Array.isArray(p.words)?p.words:[])){
+const value=w.score??w.prob;
+const percent=pronunciationPercent(value);
+const numeric=percent==="—"?null:Number(percent.slice(0,-1));
+if(numeric!==null&&numeric<80)weak.push(w.text);
+const button=document.createElement("button");
+button.type="button";
+button.textContent=w.text+" "+percent;
+button.style.cssText="padding:8px 10px;border-radius:9px;border:1px solid #aaa;cursor:pointer;";
+if(numeric!==null)button.style.background=numeric>=80?"#dcfce7":numeric>=60?"#fef3c7":"#fee2e2";
+button.style.color="#17211c";
+button.addEventListener("click",()=>{
+const phones=(w.phones||[]).map(ph=>`${ph.ipa||"?"}: ${pronunciationPercent(ph.score??ph.prob)}`).join(" · ");
+detail.textContent=w.text+(phones?" — "+phones:" — No sound details")+(w.omitted?" · Model flagged as possibly omitted":"");
+});
+wordsBox.appendChild(button);
+}
+card.insertBefore(wordsBox,detail);
+add(card,"p",weak.length?"Words to review: "+weak.join(", "):"No words scored below 80%.");
+add(card,"small","Model estimates, not an official language-level assessment. Results depend on the accuracy of the reference transcript.");
+document.getElementById("checkSpeakingPronunciation").insertAdjacentElement("afterend",card);
+}
+async function checkSpeakingPronunciation(){
+if(pronunciationBusy||isRecording)return;
+const button=document.getElementById("checkSpeakingPronunciation");
+const reference=transcript.value.trim();
+if(!reference){
+result.textContent="Please check or type the exact words you spoke first.";
+return;
+}
+pronunciationBusy=true;
+button.disabled=true;
+resetBtn.disabled=true;
+startBtn.disabled=true;
+button.textContent="Checking pronunciation...";
+try{
+const audio=await speakingAudioReady;
+if(!audio)throw new Error("No recording is available. Record your answer first.");
+if(!window.confirm("Does the transcript contain the exact words you spoke? Edit any recognition mistakes before continuing.")){
+button.textContent="Check pronunciation";
+return;
+}
+const wav=await speakingWav(audio);
+const data=await speakingPronunciationRequest(wav,reference);
+latestPronunciation={reference,data:data.pronunciation};
+renderSpeakingPronunciation(data.pronunciation);
+button.textContent="Check pronunciation again";
+}catch(error){
+result.textContent="Pronunciation error: "+error.message;
+button.textContent="Retry pronunciation";
+}finally{
+pronunciationBusy=false;
+button.disabled=false;
+resetBtn.disabled=isAnalyzing;
+startBtn.disabled=!dailyChallenge;
+}
+}
+startBtn.addEventListener("click",startRecording);
+stopBtn.addEventListener("click",stopRecording);
+resetBtn.addEventListener("click",resetSession);
+analyzeBtn.addEventListener("click",analyzeAnswer);
+async function initialiseSpeakingStudio(){
+startBtn.disabled=true;
+stopBtn.disabled=true;
+analyzeBtn.disabled=true;
+updateTimer();
+countWords();
+createTopicHistoryUI();
+try{
+await loadDailyChallenge();
+startBtn.disabled=false;
+result.textContent="Your daily challenge is ready. Start whenever you are ready.";
+await loadTopicHistory();
+}catch(error){
+console.error("Daily Challenge error:",error);
+document.getElementById("challengeTitle").textContent="Unable to load today's topic";
+document.getElementById("challengeDescription").textContent=error.message;
+document.getElementById("challengeTask").textContent="Please refresh the page or check your Supabase connection.";
+result.textContent=error.message;
+await loadTopicHistory();
+}
+}
+initialiseSpeakingStudio();
