@@ -1,953 +1,1857 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FluentTrack | Pronunciation V9</title>
 
-    <title>FluentTrack | Pronunciation Test V8</title>
+<style>
+:root{
+    --ink:#252a35;
+    --muted:#737987;
+    --line:#e7e8ed;
+    --bg:#f5f6f9;
+}
 
-    <style>
-        * {
-            box-sizing: border-box;
-        }
+*{
+    box-sizing:border-box;
+}
 
-        body {
-            margin: 0;
-            padding: 20px;
-            font-family: Arial, sans-serif;
-            background: #f5f5f7;
-            color: #171717;
-        }
+body{
+    margin:0;
+    padding:22px 16px;
+    background:var(--bg);
+    color:var(--ink);
+    font:15px/1.55 system-ui,sans-serif;
+}
 
-        .container {
-            max-width: 650px;
-            margin: 40px auto;
-            padding: 28px;
-            background: white;
-            border-radius: 20px;
-            box-shadow: 0 8px 30px rgba(0,0,0,0.08);
-        }
+.container{
+    max-width:720px;
+    margin:24px auto;
+    background:white;
+    border:1px solid var(--line);
+    border-radius:24px;
+    padding:30px;
+}
 
-        h1 {
-            margin-top: 0;
-            font-size: 28px;
-        }
+header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:12px;
+}
 
-        .subtitle {
-            color: #666;
-            line-height: 1.6;
-        }
+.brand{
+    font-size:23px;
+    font-weight:750;
+    letter-spacing:-1px;
+}
 
-        label {
-            display: block;
-            margin-top: 25px;
-            margin-bottom: 10px;
-            font-weight: bold;
-        }
+.version{
+    font-size:11px;
+    background:#eef1f6;
+    padding:5px 10px;
+    border-radius:20px;
+}
 
-        textarea {
-            width: 100%;
-            min-height: 110px;
-            padding: 14px;
-            border: 1px solid #d8d8dd;
-            border-radius: 12px;
-            font-size: 16px;
-            font-family: inherit;
-            resize: vertical;
-        }
+h1{
+    font-size:29px;
+    letter-spacing:-1px;
+    margin:25px 0 4px;
+}
 
-        textarea:focus {
-            outline: 2px solid #171717;
-            border-color: transparent;
-        }
+h2{
+    font-size:18px;
+    margin:0 0 12px;
+}
 
-        .buttons {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 10px;
-            margin-top: 20px;
-        }
+.subtitle,.note{
+    color:var(--muted);
+}
 
-        button {
-            border: none;
-            padding: 13px 18px;
-            border-radius: 12px;
-            font-size: 15px;
-            font-weight: bold;
-            cursor: pointer;
-            transition: 0.2s;
-        }
+label{
+    display:block;
+    font-weight:650;
+    margin:22px 0 8px;
+}
 
-        button:hover:not(:disabled) {
-            opacity: 0.8;
-        }
+textarea{
+    width:100%;
+    min-height:105px;
+    resize:vertical;
+    border:1px solid #dce0e7;
+    border-radius:12px;
+    padding:14px;
+    font:inherit;
+    color:var(--ink);
+}
 
-        button:disabled {
-            opacity: 0.4;
-            cursor: not-allowed;
-        }
+textarea:focus,
+button:focus-visible{
+    outline:2px solid #7585a4;
+    outline-offset:2px;
+}
 
-        #startButton,
-        #sendButton {
-            background: #171717;
-            color: white;
-        }
+.buttons{
+    display:flex;
+    flex-wrap:wrap;
+    gap:9px;
+    margin-top:16px;
+}
 
-        #stopButton {
-            background: #ececef;
-            color: #171717;
-        }
+button{
+    border:0;
+    border-radius:11px;
+    padding:12px 16px;
+    font:600 14px system-ui;
+    cursor:pointer;
+    background:#edf0f4;
+    color:var(--ink);
+}
 
-        #status {
-            margin-top: 20px;
-            padding: 14px;
-            border-radius: 10px;
-            background: #f3f3f5;
-            font-size: 14px;
-            line-height: 1.6;
-        }
+button:hover:not(:disabled){
+    opacity:.82;
+}
 
-        audio {
-            width: 100%;
-            margin-top: 20px;
-            display: none;
-        }
+button:disabled{
+    opacity:.4;
+    cursor:not-allowed;
+}
 
-        .result-title {
-            margin-top: 30px;
-            margin-bottom: 10px;
-            font-size: 18px;
-            font-weight: bold;
-        }
+.primary{
+    background:#303d56;
+    color:white;
+}
 
-        #result {
-            padding: 18px;
-            border-radius: 12px;
-            background: #171717;
-            color: #b9f6ca;
-            font-family: Consolas, monospace;
-            font-size: 13px;
-            line-height: 1.7;
-            white-space: pre-wrap;
-            overflow-wrap: anywhere;
-            min-height: 150px;
-        }
+#status{
+    background:#f1f3f7;
+    border-radius:11px;
+    padding:12px 15px;
+    margin:18px 0;
+    color:#535d71;
+}
 
-        .note {
-            margin-top: 15px;
-            color: #777;
-            font-size: 13px;
-            line-height: 1.6;
-        }
-    </style>
+audio{
+    width:100%;
+    display:none;
+    margin:14px 0;
+}
+
+.hidden{
+    display:none!important;
+}
+
+#dashboard{
+    margin-top:24px;
+}
+
+.hero{
+    display:flex;
+    align-items:center;
+    gap:22px;
+    padding:20px;
+    border:1px solid var(--line);
+    border-radius:18px;
+}
+
+.ring{
+    width:125px;
+    height:125px;
+    flex-shrink:0;
+}
+
+.hero-copy{
+    flex:1;
+}
+
+.eyebrow{
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:1.4px;
+    color:var(--muted);
+}
+
+.hero-copy h2{
+    font-size:23px;
+    line-height:1.25;
+    margin:6px 0;
+}
+
+.hero-copy p{
+    margin:0;
+    color:var(--muted);
+}
+
+.panel{
+    border:1px solid var(--line);
+    border-radius:16px;
+    padding:18px;
+    margin-top:14px;
+}
+
+.metrics{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:16px 22px;
+}
+
+.metric-head{
+    display:flex;
+    justify-content:space-between;
+    font-size:13px;
+    margin-bottom:6px;
+}
+
+.track{
+    height:7px;
+    border-radius:8px;
+    background:#edf0f3;
+    overflow:hidden;
+}
+
+.track span{
+    height:100%;
+    display:block;
+    background:#7889a5;
+    border-radius:8px;
+}
+
+.words{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    margin:12px 0;
+}
+
+.word{
+    padding:8px 11px;
+    border:1px solid transparent;
+    font-size:14px;
+    font-weight:600;
+}
+
+.word.strong{
+    background:#e8f4ee;
+    color:#216c4e;
+}
+
+.word.medium{
+    background:#faf1db;
+    color:#8d661b;
+}
+
+.word.low{
+    background:#f9e9e8;
+    color:#a14f4a;
+}
+
+.word.active{
+    border-color:currentColor;
+}
+
+.legend{
+    display:flex;
+    flex-wrap:wrap;
+    gap:12px;
+    font-size:11px;
+    color:var(--muted);
+}
+
+.detail{
+    background:#f7f8fa;
+    border-radius:12px;
+    padding:14px;
+    margin-top:14px;
+}
+
+.detail-top{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+
+.detail-top strong{
+    font-size:20px;
+}
+
+.ipa{
+    font-size:16px;
+    color:#64718a;
+}
+
+.phones{
+    display:flex;
+    flex-wrap:wrap;
+    gap:7px;
+    margin-top:12px;
+}
+
+.phone{
+    background:white;
+    border:1px solid var(--line);
+    border-radius:8px;
+    padding:7px 10px;
+    font-size:13px;
+}
+
+.practice-item{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    padding:11px 0;
+    border-bottom:1px solid var(--line);
+}
+
+.practice-item:last-child{
+    border:0;
+}
+
+.practice-item strong{
+    display:block;
+}
+
+.practice-item small{
+    color:var(--muted);
+}
+
+.note{
+    font-size:12px;
+    line-height:1.6;
+}
+
+details{
+    margin-top:22px;
+}
+
+summary{
+    cursor:pointer;
+    font-size:13px;
+    color:var(--muted);
+}
+
+pre{
+    background:#252a35;
+    color:#dce7e3;
+    padding:15px;
+    border-radius:12px;
+    white-space:pre-wrap;
+    overflow-wrap:anywhere;
+    font:12px/1.6 monospace;
+    max-height:500px;
+    overflow:auto;
+}
+
+@media(max-width:480px){
+
+    body{
+        padding:10px;
+    }
+
+    .container{
+        margin:5px auto;
+        padding:18px;
+        border-radius:17px;
+    }
+
+    .hero{
+        gap:12px;
+        padding:14px;
+    }
+
+    .ring{
+        width:98px;
+        height:98px;
+    }
+
+    .hero-copy h2{
+        font-size:19px;
+    }
+
+    .metrics{
+        gap:14px;
+    }
+
+    .panel{
+        padding:14px;
+    }
+}
+</style>
 </head>
 
 <body>
 
-    <main class="container">
+<main class="container">
 
-        <h1>FluentTrack</h1>
+    <header>
+        <div class="brand">FluentTrack.</div>
+        <span class="version">Pronunciation V9</span>
+    </header>
 
-        <p class="subtitle">
-            Pronunciation engine connection test — V8
-        </p>
+    <h1>Speak with confidence.</h1>
 
-        <label for="referenceText">
-            Text to pronounce
-        </label>
+    <p class="subtitle">
+        Read the text aloud and discover which words you can practise.
+    </p>
 
-        <textarea id="referenceText">Hello, my name is Alex. I enjoy learning English because it helps me communicate with people from different countries.</textarea>
+    <label for="referenceText">
+        Text to pronounce
+    </label>
 
-        <div class="buttons">
+    <textarea id="referenceText">Hello, my name is Alex. I enjoy learning English because it helps me communicate with people from different countries.</textarea>
 
-            <button id="startButton">
-                Start recording
-            </button>
+    <div class="buttons">
 
-            <button id="stopButton" disabled>
-                Stop recording
-            </button>
+        <button id="startButton" class="primary">
+            Start recording
+        </button>
 
-            <button id="sendButton" disabled>
-                Analyze pronunciation
-            </button>
+        <button id="stopButton" disabled>
+            Stop recording
+        </button>
+
+        <button id="sendButton" class="primary" disabled>
+            Analyze pronunciation
+        </button>
+
+    </div>
+
+    <div id="status" role="status" aria-live="polite">
+        Ready to record.
+    </div>
+
+    <audio id="audioPlayer" controls></audio>
+
+    <!-- RESULTS DASHBOARD -->
+
+    <section id="dashboard" class="hidden">
+
+        <div class="hero">
+
+            <svg class="ring" viewBox="0 0 140 140">
+
+                <circle
+                    cx="70"
+                    cy="70"
+                    r="57"
+                    stroke="#edf0f3"
+                    stroke-width="9"
+                    fill="none"
+                />
+
+                <circle
+                    id="scoreArc"
+                    cx="70"
+                    cy="70"
+                    r="57"
+                    stroke="#647893"
+                    stroke-width="9"
+                    fill="none"
+                    stroke-linecap="round"
+                    transform="rotate(-90 70 70)"
+                />
+
+                <text
+                    id="scoreNumber"
+                    x="70"
+                    y="70"
+                    text-anchor="middle"
+                    dominant-baseline="middle"
+                    font-size="34"
+                    font-weight="700"
+                    fill="#252a35"
+                >—</text>
+
+                <text
+                    x="70"
+                    y="94"
+                    text-anchor="middle"
+                    font-size="10"
+                    fill="#737987"
+                >OUT OF 100</text>
+
+            </svg>
+
+            <div class="hero-copy">
+
+                <div class="eyebrow">
+                    Overall score
+                </div>
+
+                <h2>Keep practising!</h2>
+
+                <p>
+                    Review your results below and try again.
+                </p>
+
+            </div>
 
         </div>
 
-        <div id="status">
-            Ready to record.
+        <!-- METRICS -->
+
+        <div class="panel">
+
+            <h2>Performance breakdown</h2>
+
+            <div class="metrics" id="metrics"></div>
+
+            <p class="note">
+                These are model estimates, not an official language-level assessment.
+            </p>
+
         </div>
 
-        <audio id="audioPlayer" controls></audio>
+        <!-- WORD ANALYSIS -->
 
-        <div class="result-title">
-            Server response
+        <div class="panel">
+
+            <h2>Word-by-word analysis</h2>
+
+            <p class="note">
+                Select a word to explore its sounds.
+            </p>
+
+            <div class="words" id="words"></div>
+
+            <div class="legend">
+                <span>🟢 80–100: Strong</span>
+                <span>🟡 60–79: Review</span>
+                <span>🔴 Below 60: Practise</span>
+            </div>
+
+            <div class="detail" id="wordDetail"></div>
+
         </div>
+
+        <!-- PRACTICE -->
+
+        <div class="panel">
+
+            <h2>Recommended practice</h2>
+
+            <div id="practice"></div>
+
+            <p class="note">
+                Lower-scoring words are suggestions for another attempt, not confirmed pronunciation mistakes.
+            </p>
+
+        </div>
+
+    </section>
+
+    <!-- TECHNICAL INFORMATION -->
+
+    <details>
+
+        <summary>Developer diagnostics</summary>
 
         <pre id="result">Waiting for audio...</pre>
 
-        <p class="note">
-            This page converts browser recordings to WAV
-            before sending them for pronunciation assessment.
-            It does not store recordings on this page.
-        </p>
+    </details>
 
-    </main>
+    <p class="note">
+        Audio is recorded in this browser and sent to the pronunciation service only when you select Analyze.
+        This page does not save recordings locally.
+    </p>
 
-    <script>
-        "use strict";
+</main>
 
-        // ==========================================
-        // CONFIGURATION
-        // ==========================================
+<script>
+"use strict";
 
-        const WORKER =
-            "https://fluenttrack-ai.calievaeliza.workers.dev";
+// ==========================================
+// CONFIGURATION
+// ==========================================
 
-        const ENDPOINT =
-            `${WORKER}/pronunciation`;
+const WORKER =
+    "https://fluenttrack-ai.calievaeliza.workers.dev";
 
-        const MAX_AUDIO_SIZE =
-            12 * 1024 * 1024;
+const ENDPOINT =
+    `${WORKER}/pronunciation`;
 
-        // ==========================================
-        // ELEMENTS
-        // ==========================================
+const MAX_AUDIO_SIZE =
+    12 * 1024 * 1024;
 
-        const startButton =
-            document.getElementById("startButton");
+// ==========================================
+// ELEMENTS
+// ==========================================
 
-        const stopButton =
-            document.getElementById("stopButton");
+const $ = id => document.getElementById(id);
 
-        const sendButton =
-            document.getElementById("sendButton");
+const startButton = $("startButton");
+const stopButton = $("stopButton");
+const sendButton = $("sendButton");
+const referenceText = $("referenceText");
+const status = $("status");
+const result = $("result");
+const audioPlayer = $("audioPlayer");
 
-        const referenceText =
-            document.getElementById("referenceText");
+// ==========================================
+// STATE
+// ==========================================
 
-        const status =
-            document.getElementById("status");
+let mediaRecorder = null;
+let mediaStream = null;
+let audioChunks = [];
+let audioBlob = null;
+let wavBlob = null;
+let audioUrl = null;
+let recordedText = "";
+let conversion = null;
 
-        const result =
-            document.getElementById("result");
+// ==========================================
+// HELPERS
+// ==========================================
 
-        const audioPlayer =
-            document.getElementById("audioPlayer");
+function setStatus(message){
+    status.textContent = message;
+}
 
-        // ==========================================
-        // RECORDING STATE
-        // ==========================================
+function setResult(message){
+    result.textContent = message;
+}
 
-        let mediaRecorder = null;
-        let mediaStream = null;
-        let audioChunks = [];
-        let audioBlob = null;
-        let wavBlob = null;
-        let audioUrl = null;
-        let recordedText = "";
+function releaseMicrophone(){
 
-        function setStatus(message) {
-            status.textContent = message;
+    if(mediaStream){
+
+        mediaStream
+            .getTracks()
+            .forEach(track => track.stop());
+
+        mediaStream = null;
+    }
+}
+
+function getSupportedMimeType(){
+
+    const formats = [
+        "audio/webm;codecs=opus",
+        "audio/ogg;codecs=opus",
+        "audio/mp4",
+        "audio/webm"
+    ];
+
+    if(
+        typeof MediaRecorder.isTypeSupported
+        !== "function"
+    ){
+        return "";
+    }
+
+    return formats.find(
+        format =>
+            MediaRecorder.isTypeSupported(format)
+    ) || "";
+}
+
+// ==========================================
+// WAV CONVERSION
+// ==========================================
+
+function writeString(view,offset,text){
+
+    for(let i=0;i<text.length;i++){
+
+        view.setUint8(
+            offset+i,
+            text.charCodeAt(i)
+        );
+    }
+}
+
+function convertToMono(audioBuffer){
+
+    const mono =
+        new Float32Array(audioBuffer.length);
+
+    for(
+        let channel=0;
+        channel<audioBuffer.numberOfChannels;
+        channel++
+    ){
+
+        const data =
+            audioBuffer.getChannelData(channel);
+
+        for(let i=0;i<data.length;i++){
+
+            mono[i] +=
+                data[i] /
+                audioBuffer.numberOfChannels;
+        }
+    }
+
+    return mono;
+}
+
+function encodeWAV(samples,sampleRate){
+
+    const dataSize =
+        samples.length * 2;
+
+    const buffer =
+        new ArrayBuffer(44 + dataSize);
+
+    const view =
+        new DataView(buffer);
+
+    writeString(view,0,"RIFF");
+
+    view.setUint32(
+        4,
+        36 + dataSize,
+        true
+    );
+
+    writeString(view,8,"WAVE");
+    writeString(view,12,"fmt ");
+
+    view.setUint32(16,16,true);
+
+    // PCM
+
+    view.setUint16(20,1,true);
+
+    // Mono
+
+    view.setUint16(22,1,true);
+
+    view.setUint32(
+        24,
+        sampleRate,
+        true
+    );
+
+    view.setUint32(
+        28,
+        sampleRate * 2,
+        true
+    );
+
+    view.setUint16(32,2,true);
+
+    view.setUint16(34,16,true);
+
+    writeString(view,36,"data");
+
+    view.setUint32(
+        40,
+        dataSize,
+        true
+    );
+
+    let offset = 44;
+
+    for(const value of samples){
+
+        const sample = Math.max(
+            -1,
+            Math.min(1,value)
+        );
+
+        view.setInt16(
+            offset,
+            sample < 0
+                ? sample * 0x8000
+                : sample * 0x7FFF,
+            true
+        );
+
+        offset += 2;
+    }
+
+    return new Blob(
+        [buffer],
+        {
+            type:"audio/wav"
+        }
+    );
+}
+
+async function convertAudioToWAV(blob){
+
+    const AudioContextClass =
+        window.AudioContext ||
+        window.webkitAudioContext;
+
+    if(!AudioContextClass){
+
+        throw new Error(
+            "Audio conversion is unavailable."
+        );
+    }
+
+    const context =
+        new AudioContextClass();
+
+    try{
+
+        const input =
+            await blob.arrayBuffer();
+
+        const decoded =
+            await context.decodeAudioData(input);
+
+        if(!decoded.length){
+
+            throw new Error(
+                "Decoded audio is empty."
+            );
         }
 
-        function setResult(message) {
-            result.textContent = message;
-        }
+        const samples =
+            convertToMono(decoded);
 
-        function releaseMicrophone() {
-            if (mediaStream) {
-                mediaStream
-                    .getTracks()
-                    .forEach(track => track.stop());
+        return {
 
-                mediaStream = null;
-            }
-        }
+            blob:encodeWAV(
+                samples,
+                decoded.sampleRate
+            ),
 
-        // ==========================================
-        // AUDIO FORMAT SELECTION
-        // ==========================================
+            sampleRate:
+                decoded.sampleRate,
 
-        function getSupportedMimeType() {
-            const formats = [
-                "audio/webm;codecs=opus",
-                "audio/ogg;codecs=opus",
-                "audio/mp4",
-                "audio/webm"
-            ];
+            channels:1,
 
-            if (
-                typeof MediaRecorder.isTypeSupported
-                !== "function"
-            ) {
-                return "";
-            }
+            duration:
+                decoded.duration
+        };
 
-            return formats.find(
-                format =>
-                    MediaRecorder.isTypeSupported(format)
-            ) || "";
-        }
+    }finally{
 
-        // ==========================================
-        // WAV CONVERSION
-        // ==========================================
+        await context.close();
+    }
+}
 
-        function writeString(view, offset, text) {
-            for (let i = 0; i < text.length; i++) {
-                view.setUint8(
-                    offset + i,
-                    text.charCodeAt(i)
-                );
-            }
-        }
+// ==========================================
+// RESULT HELPERS
+// ==========================================
 
-        function convertToMono(audioBuffer) {
-            const length = audioBuffer.length;
-            const channels = audioBuffer.numberOfChannels;
+function percentage(value){
 
-            const mono = new Float32Array(length);
+    if(
+        typeof value !== "number" ||
+        !Number.isFinite(value)
+    ){
+        return null;
+    }
 
-            for (
-                let channel = 0;
-                channel < channels;
-                channel++
-            ) {
-                const data =
-                    audioBuffer.getChannelData(channel);
+    return Math.round(
+        Math.max(
+            0,
+            Math.min(1,value)
+        ) * 100
+    );
+}
 
-                for (let i = 0; i < length; i++) {
-                    mono[i] += data[i] / channels;
-                }
-            }
+function displayScore(value){
 
-            return mono;
-        }
+    const p = percentage(value);
 
-        function encodeWAV(samples, sampleRate) {
-            const bytesPerSample = 2;
+    return p === null
+        ? "—"
+        : `${p}%`;
+}
 
-            const dataSize =
-                samples.length * bytesPerSample;
+function wordClass(word){
 
-            const buffer =
-                new ArrayBuffer(44 + dataSize);
+    const p =
+        percentage(word.score);
 
-            const view = new DataView(buffer);
+    if(p === null){
 
-            // RIFF header
+        return "medium";
+    }
 
-            writeString(view, 0, "RIFF");
+    if(p >= 80){
 
-            view.setUint32(
-                4,
-                36 + dataSize,
-                true
+        return "strong";
+    }
+
+    if(p >= 60){
+
+        return "medium";
+    }
+
+    return "low";
+}
+
+function make(tag,text,className){
+
+    const node =
+        document.createElement(tag);
+
+    if(text !== undefined){
+
+        node.textContent = text;
+    }
+
+    if(className){
+
+        node.className = className;
+    }
+
+    return node;
+}
+
+function clearResults(){
+
+    $("dashboard")
+        .classList
+        .add("hidden");
+
+    $("metrics").replaceChildren();
+
+    $("words").replaceChildren();
+
+    $("practice").replaceChildren();
+
+    $("wordDetail").replaceChildren();
+}
+
+// ==========================================
+// METRICS
+// ==========================================
+
+function renderMetrics(scores){
+
+    const definitions = [
+
+        ["Accuracy","accuracy"],
+
+        ["Fluency","fluency"],
+
+        ["Prosody","prosodic"],
+
+        ["Completeness","completeness"]
+    ];
+
+    for(const [label,key] of definitions){
+
+        const item = make("div");
+
+        const head =
+            make(
+                "div",
+                undefined,
+                "metric-head"
             );
 
-            writeString(view, 8, "WAVE");
+        head.append(
+            make("span",label),
+            make(
+                "strong",
+                displayScore(scores[key])
+            )
+        );
 
-            // Format chunk
-
-            writeString(view, 12, "fmt ");
-
-            view.setUint32(16, 16, true);
-
-            // PCM format
-
-            view.setUint16(20, 1, true);
-
-            // Mono
-
-            view.setUint16(22, 1, true);
-
-            // Sample rate
-
-            view.setUint32(
-                24,
-                sampleRate,
-                true
+        const track =
+            make(
+                "div",
+                undefined,
+                "track"
             );
 
-            // Byte rate
+        const fill = make("span");
 
-            view.setUint32(
-                28,
-                sampleRate * bytesPerSample,
-                true
+        fill.style.width =
+            `${percentage(scores[key]) || 0}%`;
+
+        track.append(fill);
+
+        item.append(head,track);
+
+        $("metrics").append(item);
+    }
+}
+
+// ==========================================
+// INDIVIDUAL WORD DETAILS
+// ==========================================
+
+function showWord(word,button){
+
+    document
+        .querySelectorAll(".word")
+        .forEach(element=>{
+
+            element.classList.remove("active");
+
+            element.setAttribute(
+                "aria-pressed",
+                "false"
+            );
+        });
+
+    if(button){
+
+        button.classList.add("active");
+
+        button.setAttribute(
+            "aria-pressed",
+            "true"
+        );
+    }
+
+    const detail =
+        $("wordDetail");
+
+    detail.replaceChildren();
+
+    const top =
+        make(
+            "div",
+            undefined,
+            "detail-top"
+        );
+
+    top.append(
+
+        make(
+            "strong",
+            word.text || "Word"
+        ),
+
+        make(
+            "strong",
+            displayScore(word.score)
+        )
+    );
+
+    detail.append(top);
+
+    if(word.omitted){
+
+        detail.append(
+
+            make(
+                "p",
+                "The model flagged this word as possibly omitted. Try again to confirm.",
+                "note"
+            )
+        );
+    }
+
+    const phones =
+        Array.isArray(word.phones)
+            ? word.phones
+            : [];
+
+    if(!phones.length){
+
+        detail.append(
+
+            make(
+                "p",
+                "No individual sound details returned.",
+                "note"
+            )
+        );
+
+        return;
+    }
+
+    const ipa =
+        phones
+            .map(phone=>phone.ipa || "")
+            .join("");
+
+    detail.append(
+
+        make(
+            "div",
+            `/${ipa}/`,
+            "ipa"
+        )
+    );
+
+    const list =
+        make(
+            "div",
+            undefined,
+            "phones"
+        );
+
+    for(const phone of phones){
+
+        const score =
+            typeof phone.score === "number"
+                ? phone.score
+                : phone.prob;
+
+        const item =
+            make(
+                "div",
+                `${phone.ipa || "?"} · ${displayScore(score)}`,
+                "phone"
             );
 
-            // Block alignment
+        list.append(item);
+    }
 
-            view.setUint16(
-                32,
-                bytesPerSample,
-                true
+    detail.append(list);
+}
+
+// ==========================================
+// FULL ASSESSMENT DASHBOARD
+// ==========================================
+
+function renderAssessment(data){
+
+    const pronunciation =
+        data.pronunciation;
+
+    if(
+        !pronunciation ||
+        typeof pronunciation !== "object"
+    ){
+
+        throw new Error(
+            "Pronunciation result is missing."
+        );
+    }
+
+    const scores =
+        pronunciation.scores || {};
+
+    const words =
+        Array.isArray(pronunciation.words)
+            ? pronunciation.words
+            : [];
+
+    clearResults();
+
+    // Overall score
+
+    const total =
+        percentage(scores.total);
+
+    $("scoreNumber").textContent =
+        total ?? "—";
+
+    const arc =
+        $("scoreArc");
+
+    const circumference =
+        2 * Math.PI * 57;
+
+    arc.setAttribute(
+
+        "stroke-dasharray",
+
+        `${circumference} ${circumference}`
+    );
+
+    arc.setAttribute(
+
+        "stroke-dashoffset",
+
+        String(
+            circumference *
+            (1 - (total || 0) / 100)
+        )
+    );
+
+    // Performance metrics
+
+    renderMetrics(scores);
+
+    // Words
+
+    const buttons = [];
+
+    for(const word of words){
+
+        const button =
+            make(
+
+                "button",
+
+                word.text || "Word",
+
+                `word ${wordClass(word)}`
             );
 
-            // 16-bit audio
+        button.setAttribute(
+            "aria-pressed",
+            "false"
+        );
 
-            view.setUint16(34, 16, true);
+        button.addEventListener(
 
-            // Data chunk
-
-            writeString(view, 36, "data");
-
-            view.setUint32(
-                40,
-                dataSize,
-                true
-            );
-
-            // Convert Float32 samples to PCM16
-
-            let offset = 44;
-
-            for (let i = 0; i < samples.length; i++) {
-                const sample = Math.max(
-                    -1,
-                    Math.min(1, samples[i])
-                );
-
-                view.setInt16(
-                    offset,
-                    sample < 0
-                        ? sample * 0x8000
-                        : sample * 0x7FFF,
-                    true
-                );
-
-                offset += 2;
-            }
-
-            return new Blob(
-                [buffer],
-                {
-                    type: "audio/wav"
-                }
-            );
-        }
-
-        async function convertAudioToWAV(blob) {
-            const AudioContextClass =
-                window.AudioContext ||
-                window.webkitAudioContext;
-
-            if (!AudioContextClass) {
-                throw new Error(
-                    "This browser does not support audio conversion."
-                );
-            }
-
-            const audioContext =
-                new AudioContextClass();
-
-            try {
-                const inputBuffer =
-                    await blob.arrayBuffer();
-
-                const decodedAudio =
-                    await audioContext.decodeAudioData(
-                        inputBuffer
-                    );
-
-                if (decodedAudio.length === 0) {
-                    throw new Error(
-                        "Decoded audio is empty."
-                    );
-                }
-
-                const monoSamples =
-                    convertToMono(decodedAudio);
-
-                const wav = encodeWAV(
-                    monoSamples,
-                    decodedAudio.sampleRate
-                );
-
-                return {
-                    blob: wav,
-                    sampleRate:
-                        decodedAudio.sampleRate,
-                    channels: 1,
-                    duration:
-                        decodedAudio.duration
-                };
-
-            } finally {
-                await audioContext.close();
-            }
-        }
-
-        // ==========================================
-        // START RECORDING
-        // ==========================================
-
-        startButton.addEventListener(
             "click",
-            async () => {
-                try {
-                    if (
-                        !navigator.mediaDevices ||
-                        !navigator.mediaDevices.getUserMedia
-                    ) {
-                        throw new Error(
-                            "Microphone API is unavailable."
-                        );
-                    }
 
-                    if (
-                        typeof MediaRecorder === "undefined"
-                    ) {
-                        throw new Error(
-                            "MediaRecorder is unavailable."
-                        );
-                    }
+            ()=>showWord(word,button)
+        );
 
-                    if (!referenceText.value.trim()) {
-                        setStatus(
-                            "Please enter the text first."
-                        );
+        $("words").append(button);
 
-                        return;
-                    }
+        buttons.push(button);
+    }
 
-                    audioChunks = [];
-                    audioBlob = null;
-                    wavBlob = null;
+    if(words.length){
 
-                    recordedText =
-                        referenceText.value.trim();
+        showWord(
+            words[0],
+            buttons[0]
+        );
 
-                    if (audioUrl) {
-                        URL.revokeObjectURL(audioUrl);
-                        audioUrl = null;
-                    }
+    }else{
 
-                    audioPlayer.style.display = "none";
+        $("wordDetail").textContent =
+            "No word-level data returned.";
+    }
 
-                    sendButton.disabled = true;
-                    startButton.disabled = true;
-                    referenceText.disabled = true;
+    // Recommended practice
 
-                    setStatus(
-                        "Requesting microphone access..."
+    const weakWords =
+        words
+
+            .filter(
+
+                word =>
+                    percentage(word.score) !== null
+            )
+
+            .slice()
+
+            .sort(
+
+                (a,b)=>a.score-b.score
+            )
+
+            .slice(0,3);
+
+    for(const word of weakWords){
+
+        const row =
+            make(
+
+                "div",
+
+                undefined,
+
+                "practice-item"
+            );
+
+        const info =
+            make("div");
+
+        info.append(
+
+            make(
+
+                "strong",
+
+                word.text || "Word"
+            ),
+
+            make(
+
+                "small",
+
+                word.omitted
+                    ? "Repeat to confirm"
+                    : "Practise and compare your next attempt"
+            )
+        );
+
+        row.append(
+
+            info,
+
+            make(
+
+                "strong",
+
+                displayScore(word.score)
+            )
+        );
+
+        $("practice").append(row);
+    }
+
+    if(!weakWords.length){
+
+        $("practice").textContent =
+            "No practice suggestions available.";
+    }
+
+    $("dashboard")
+        .classList
+        .remove("hidden");
+}
+
+// ==========================================
+// START RECORDING
+// ==========================================
+
+startButton.addEventListener(
+
+    "click",
+
+    async()=>{
+
+        try{
+
+            if(
+                !navigator.mediaDevices ||
+                !navigator.mediaDevices.getUserMedia
+            ){
+
+                throw new Error(
+                    "Microphone API is unavailable."
+                );
+            }
+
+            if(
+                typeof MediaRecorder === "undefined"
+            ){
+
+                throw new Error(
+                    "MediaRecorder is unavailable."
+                );
+            }
+
+            if(!referenceText.value.trim()){
+
+                setStatus(
+                    "Please enter the text first."
+                );
+
+                return;
+            }
+
+            audioChunks = [];
+
+            audioBlob = null;
+
+            wavBlob = null;
+
+            conversion = null;
+
+            clearResults();
+
+            recordedText =
+                referenceText.value.trim();
+
+            if(audioUrl){
+
+                URL.revokeObjectURL(audioUrl);
+
+                audioUrl = null;
+            }
+
+            audioPlayer.style.display =
+                "none";
+
+            sendButton.disabled = true;
+
+            startButton.disabled = true;
+
+            referenceText.disabled = true;
+
+            setStatus(
+                "Requesting microphone access..."
+            );
+
+            mediaStream =
+                await navigator.mediaDevices
+                    .getUserMedia({
+
+                        audio:true
+                    });
+
+            const mimeType =
+                getSupportedMimeType();
+
+            const recorder =
+                mimeType
+
+                    ? new MediaRecorder(
+
+                        mediaStream,
+
+                        {mimeType}
+                    )
+
+                    : new MediaRecorder(
+                        mediaStream
                     );
 
-                    mediaStream =
-                        await navigator.mediaDevices
-                            .getUserMedia({
-                                audio: true
-                            });
+            mediaRecorder = recorder;
 
-                    const mimeType =
-                        getSupportedMimeType();
+            recorder.ondataavailable = event=>{
 
-                    mediaRecorder = mimeType
-                        ? new MediaRecorder(
-                            mediaStream,
-                            { mimeType }
-                        )
-                        : new MediaRecorder(mediaStream);
+                if(event.data?.size > 0){
 
-                    mediaRecorder.ondataavailable =
-                        event => {
-                            if (
-                                event.data &&
-                                event.data.size > 0
-                            ) {
-                                audioChunks.push(
-                                    event.data
-                                );
-                            }
-                        };
-
-                    mediaRecorder.onstop =
-                        async () => {
-                            try {
-                                releaseMicrophone();
-
-                                const audioType =
-                                    mediaRecorder.mimeType ||
-                                    "audio/webm";
-
-                                audioBlob = new Blob(
-                                    audioChunks,
-                                    { type: audioType }
-                                );
-
-                                if (audioBlob.size === 0) {
-                                    throw new Error(
-                                        "Recording is empty."
-                                    );
-                                }
-
-                                if (
-                                    audioBlob.size >
-                                    MAX_AUDIO_SIZE
-                                ) {
-                                    throw new Error(
-                                        "Recording is too large."
-                                    );
-                                }
-
-                                setStatus(
-                                    "Converting audio to WAV..."
-                                );
-
-                                setResult(
-                                    "Original audio type: " +
-                                    audioBlob.type +
-                                    "\nOriginal size: " +
-                                    audioBlob.size +
-                                    " bytes" +
-                                    "\n\nConverting..."
-                                );
-
-                                const converted =
-                                    await convertAudioToWAV(
-                                        audioBlob
-                                    );
-
-                                wavBlob = converted.blob;
-
-                                if (
-                                    wavBlob.size >
-                                    MAX_AUDIO_SIZE
-                                ) {
-                                    wavBlob = null;
-
-                                    throw new Error(
-                                        "WAV recording exceeds the 12 MB limit. Try a shorter recording."
-                                    );
-                                }
-
-                                audioUrl =
-                                    URL.createObjectURL(
-                                        wavBlob
-                                    );
-
-                                audioPlayer.src =
-                                    audioUrl;
-
-                                audioPlayer.style.display =
-                                    "block";
-
-                                sendButton.disabled = false;
-
-                                setStatus(
-                                    "Recording converted successfully. Ready to analyze."
-                                );
-
-                                setResult(
-                                    "CONVERSION SUCCESSFUL" +
-                                    "\n\nOriginal format: " +
-                                    audioBlob.type +
-                                    "\nOriginal size: " +
-                                    audioBlob.size +
-                                    " bytes" +
-                                    "\n\nNew format: " +
-                                    wavBlob.type +
-                                    "\nWAV size: " +
-                                    wavBlob.size +
-                                    " bytes" +
-                                    "\nSample rate: " +
-                                    converted.sampleRate +
-                                    " Hz" +
-                                    "\nChannels: " +
-                                    converted.channels +
-                                    "\nDuration: " +
-                                    converted.duration.toFixed(2) +
-                                    " seconds" +
-                                    "\n\nReady to send."
-                                );
-
-                            } catch (error) {
-                                wavBlob = null;
-                                sendButton.disabled = true;
-
-                                setStatus(
-                                    "Audio conversion failed."
-                                );
-
-                                setResult(
-                                    "ERROR NAME: " +
-                                    error.name +
-                                    "\n\nERROR MESSAGE:\n" +
-                                    error.message
-                                );
-
-                            } finally {
-                                startButton.disabled = false;
-                                stopButton.disabled = true;
-                                referenceText.disabled = false;
-                            }
-                        };
-
-                    mediaRecorder.onerror =
-                        event => {
-                            releaseMicrophone();
-
-                            audioBlob = null;
-                            wavBlob = null;
-
-                            startButton.disabled = false;
-                            stopButton.disabled = true;
-                            sendButton.disabled = true;
-                            referenceText.disabled = false;
-
-                            setStatus(
-                                "Recording error."
-                            );
-
-                            setResult(
-                                String(
-                                    event.error ||
-                                    "Unknown recording error"
-                                )
-                            );
-                        };
-
-                    mediaRecorder.start();
-
-                    startButton.disabled = true;
-                    stopButton.disabled = false;
-                    sendButton.disabled = true;
-
-                    setStatus(
-                        "Recording... Read the text aloud."
+                    audioChunks.push(
+                        event.data
                     );
+                }
+            };
 
-                    setResult(
-                        "Microphone is recording.\n" +
-                        "Audio will automatically be converted to WAV."
-                    );
+            recorder.onstop = async()=>{
 
-                } catch (error) {
+                try{
+
                     releaseMicrophone();
 
-                    startButton.disabled = false;
-                    stopButton.disabled = true;
-                    sendButton.disabled = true;
-                    referenceText.disabled = false;
+                    audioBlob = new Blob(
 
-                    setStatus(
-                        "Could not start recording."
-                    );
+                        audioChunks,
 
-                    setResult(
-                        error.name +
-                        ": " +
-                        error.message
-                    );
-                }
-            }
-        );
-
-        // ==========================================
-        // STOP RECORDING
-        // ==========================================
-
-        stopButton.addEventListener(
-            "click",
-            () => {
-                if (
-                    mediaRecorder &&
-                    mediaRecorder.state === "recording"
-                ) {
-                    stopButton.disabled = true;
-
-                    setStatus(
-                        "Finishing recording..."
-                    );
-
-                    mediaRecorder.stop();
-                }
-            }
-        );
-
-        // ==========================================
-        // SEND WAV AUDIO
-        // ==========================================
-
-        sendButton.addEventListener(
-            "click",
-            async () => {
-                if (!wavBlob) {
-                    setStatus(
-                        "Please record and convert your voice first."
-                    );
-
-                    return;
-                }
-
-                const text =
-                    referenceText.value.trim();
-
-                if (!text) {
-                    setStatus(
-                        "Please enter the reference text."
-                    );
-
-                    return;
-                }
-
-                if (text !== recordedText) {
-                    setStatus(
-                        "The text changed. Please record again using the new text."
-                    );
-
-                    return;
-                }
-
-                try {
-                    sendButton.disabled = true;
-                    startButton.disabled = true;
-                    stopButton.disabled = true;
-                    referenceText.disabled = true;
-
-                    setStatus(
-                        "Analyzing pronunciation..."
-                    );
-
-                    setResult(
-                        "Connecting to:\n" +
-                        ENDPOINT +
-                        "\n\nSending WAV audio..." +
-                        "\nAudio type: " +
-                        wavBlob.type +
-                        "\nAudio size: " +
-                        wavBlob.size +
-                        " bytes" +
-                        "\n\nPlease wait..."
-                    );
-
-                    const formData =
-                        new FormData();
-
-                    formData.append(
-                        "audio",
-                        wavBlob,
-                        "recording.wav"
-                    );
-
-                    formData.append(
-                        "text",
-                        recordedText
-                    );
-
-                    // The browser automatically sets
-                    // the multipart boundary.
-
-                    const response = await fetch(
-                        ENDPOINT,
                         {
-                            method: "POST",
-                            body: formData
+
+                            type:
+
+                                recorder.mimeType ||
+
+                                "audio/webm"
                         }
                     );
 
-                    const rawResponse =
-                        await response.text();
+                    if(!audioBlob.size){
 
-                    let parsedResponse = null;
-
-                    try {
-                        parsedResponse =
-                            JSON.parse(rawResponse);
-                    } catch {
-                        parsedResponse = null;
-                    }
-
-                    const diagnostics =
-                        "HTTP STATUS: " +
-                        response.status +
-                        "\nHTTP OK: " +
-                        response.ok +
-                        "\nENDPOINT: " +
-                        ENDPOINT +
-                        "\nAUDIO TYPE: " +
-                        wavBlob.type +
-                        "\nAUDIO SIZE: " +
-                        wavBlob.size +
-                        " bytes" +
-                        "\n\nSERVER RESPONSE:\n";
-
-                    if (parsedResponse !== null) {
-                        setResult(
-                            diagnostics +
-                            JSON.stringify(
-                                parsedResponse,
-                                null,
-                                2
-                            )
-                        );
-                    } else {
-                        setResult(
-                            diagnostics +
-                            rawResponse
+                        throw new Error(
+                            "Recording is empty."
                         );
                     }
 
-                    if (!response.ok) {
-                        setStatus(
-                            "Server returned an error: " +
-                            response.status
+                    if(
+                        audioBlob.size >
+                        MAX_AUDIO_SIZE
+                    ){
+
+                        throw new Error(
+                            "Recording is too large."
                         );
-
-                        return;
-                    }
-
-                    if (parsedResponse === null) {
-                        setStatus(
-                            "Server responded, but not in JSON format."
-                        );
-
-                        return;
-                    }
-
-                    if (
-                        parsedResponse.success === false
-                    ) {
-                        setStatus(
-                            "Pronunciation service returned an error."
-                        );
-
-                        return;
                     }
 
                     setStatus(
-                        "Pronunciation assessment successful!"
+                        "Converting audio to WAV..."
                     );
 
-                } catch (error) {
+                    conversion =
+                        await convertAudioToWAV(
+                            audioBlob
+                        );
+
+                    wavBlob =
+                        conversion.blob;
+
+                    if(
+                        wavBlob.size >
+                        MAX_AUDIO_SIZE
+                    ){
+
+                        wavBlob = null;
+
+                        throw new Error(
+                            "WAV exceeds 12 MB. Try a shorter recording."
+                        );
+                    }
+
+                    audioUrl =
+                        URL.createObjectURL(
+                            wavBlob
+                        );
+
+                    audioPlayer.src =
+                        audioUrl;
+
+                    audioPlayer.style.display =
+                        "block";
+
+                    sendButton.disabled =
+                        false;
+
                     setStatus(
-                        "Could not connect to the server."
+                        "Ready to analyze your pronunciation."
                     );
 
                     setResult(
-                        "ERROR NAME: " +
-                        error.name +
-                        "\n\nERROR MESSAGE:\n" +
-                        error.message +
-                        "\n\nENDPOINT:\n" +
-                        ENDPOINT
+
+                        "CONVERSION SUCCESSFUL" +
+
+                        "\nOriginal format: " +
+
+                        audioBlob.type +
+
+                        "\nWAV format: " +
+
+                        wavBlob.type +
+
+                        "\nWAV size: " +
+
+                        wavBlob.size +
+
+                        " bytes" +
+
+                        "\nSample rate: " +
+
+                        conversion.sampleRate +
+
+                        " Hz" +
+
+                        "\nChannels: " +
+
+                        conversion.channels +
+
+                        "\nDuration: " +
+
+                        conversion.duration.toFixed(2) +
+
+                        " seconds"
                     );
 
-                } finally {
+                }catch(error){
+
+                    wavBlob = null;
+
+                    sendButton.disabled = true;
+
+                    setStatus(
+                        "Audio conversion failed."
+                    );
+
+                    setResult(
+
+                        error.name +
+
+                        ": " +
+
+                        error.message
+                    );
+
+                }finally{
+
                     startButton.disabled = false;
+
                     stopButton.disabled = true;
+
                     referenceText.disabled = false;
-
-                    sendButton.disabled =
-                        !wavBlob;
                 }
-            }
-        );
+            };
 
-    </script>
+            recorder.onerror = event=>{
+
+                releaseMicrophone();
+
+                audioBlob = null;
+
+                wavBlob = null;
+
+                startButton.disabled = false;
+
+                stopButton.disabled = true;
+
+                sendButton.disabled = true;
+
+                referenceText.disabled = false;
+
+                setStatus(
+                    "Recording error."
+                );
+
+                setResult(
+
+                    String(
+
+                        event.error ||
+
+                        "Unknown recording error"
+                    )
+                );
+            };
+
+            recorder.start();
+
+            stopButton.disabled = false;
+
+            setStatus(
+                "Recording... Read the text aloud."
+            );
+
+            setResult(
+                "Recording in progress."
+            );
+
+        }catch(error){
+
+            releaseMicrophone();
+
+            startButton.disabled = false;
+
+            stopButton.disabled = true;
+
+            sendButton.disabled = true;
+
+            referenceText.disabled = false;
+
+            setStatus(
+                "Could not start recording."
+            );
+
+            setResult(
+
+                error.name +
+
+                ": " +
+
+                error.message
+            );
+        }
+    }
+);
+
+// ==========================================
+// STOP RECORDING
+// ==========================================
+
+stopButton.addEventListener(
+
+    "click",
+
+    ()=>{
+
+        if(
+            mediaRecorder?.state === "recording"
+        ){
+
+            stopButton.disabled = true;
+
+            setStatus(
+                "Finishing recording..."
+            );
+
+            mediaRecorder.stop();
+        }
+    }
+);
+
+// ==========================================
+// SEND WAV AUDIO
+// ==========================================
+
+sendButton.addEventListener(
+
+    "click",
+
+    async()=>{
+
+        if(!wavBlob){
+
+            setStatus(
+                "Please record your voice first."
+            );
+
+            return;
+        }
+
+        if(
+            referenceText.value.trim() !==
+            recordedText
+        ){
+
+            setStatus(
+                "The text changed. Please record again."
+            );
+
+            return;
+        }
+
+        try{
+
+            sendButton.disabled = true;
+
+            startButton.disabled = true;
+
+            stopButton.disabled = true;
+
+            referenceText.disabled = true;
+
+            clearResults();
+
+            setStatus(
+                "Analyzing pronunciation... Please wait."
+            );
+
+            setResult(
+                "Connecting to server...\n" +
+                ENDPOINT
+            );
+
+            const formData =
+                new FormData();
+
+            formData.append(
+
+                "audio",
+
+                wavBlob,
+
+                "recording.wav"
+            );
+
+            formData.append(
+
+                "text",
+
+                recordedText
+            );
+
+            // Keep the original working request.
+            // The browser sets the multipart boundary.
+
+            const response = await fetch(
+
+                ENDPOINT,
+
+                {
+
+                    method:"POST",
+
+                    body:formData
+                }
+            );
+
+            const rawResponse =
+                await response.text();
+
+            let data = null;
+
+            try{
+
+                data = JSON.parse(rawResponse);
+
+            }catch{
+
+                data = null;
+            }
+
+            setResult(
+
+                "HTTP STATUS: " +
+
+                response.status +
+
+                "\nHTTP OK: " +
+
+                response.ok +
+
+                "\nENDPOINT: " +
+
+                ENDPOINT +
+
+                "\nAUDIO TYPE: " +
+
+                wavBlob.type +
+
+                "\nAUDIO SIZE: " +
+
+                wavBlob.size +
+
+                " bytes" +
+
+                "\n\nSERVER RESPONSE:\n" +
+
+                (
+
+                    data !== null
+
+                        ? JSON.stringify(
+
+                            data,
+
+                            null,
+
+                            2
+                        )
+
+                        : rawResponse
+                )
+            );
+
+            if(!response.ok){
+
+                throw new Error(
+
+                    `Server returned HTTP ${response.status}.`
+                );
+            }
+
+            if(!data){
+
+                throw new Error(
+
+                    "Server did not return valid JSON."
+                );
+            }
+
+            if(data.success !== true){
+
+                throw new Error(
+
+                    data.error ||
+
+                    "Assessment failed."
+                );
+            }
+
+            renderAssessment(data);
+
+            setStatus(
+                "Pronunciation assessment successful!"
+            );
+
+        }catch(error){
+
+            setStatus(
+
+                error.message ||
+
+                "Could not connect to the server."
+            );
+
+            if(
+
+                !result.textContent.includes(
+                    "SERVER RESPONSE"
+                )
+            ){
+
+                setResult(
+
+                    error.name +
+
+                    ": " +
+
+                    error.message +
+
+                    "\nENDPOINT: " +
+
+                    ENDPOINT
+                );
+            }
+
+        }finally{
+
+            startButton.disabled = false;
+
+            stopButton.disabled = true;
+
+            referenceText.disabled = false;
+
+            sendButton.disabled = !wavBlob;
+        }
+    }
+);
+
+</script>
 
 </body>
 </html>
