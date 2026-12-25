@@ -1,14 +1,11 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <meta
-        name="viewport"
-        content="width=device-width, initial-scale=1.0"
-    >
-
-    <title>FluentTrack | Pronunciation Test V7</title>
+    <title>FluentTrack | Pronunciation Test V8</title>
 
     <style>
         * {
@@ -91,7 +88,8 @@
             cursor: not-allowed;
         }
 
-        #startButton {
+        #startButton,
+        #sendButton {
             background: #171717;
             color: white;
         }
@@ -99,11 +97,6 @@
         #stopButton {
             background: #ececef;
             color: #171717;
-        }
-
-        #sendButton {
-            background: #171717;
-            color: white;
         }
 
         #status {
@@ -157,7 +150,7 @@
         <h1>FluentTrack</h1>
 
         <p class="subtitle">
-            Pronunciation engine connection test
+            Pronunciation engine connection test — V8
         </p>
 
         <label for="referenceText">
@@ -195,8 +188,9 @@
         <pre id="result">Waiting for audio...</pre>
 
         <p class="note">
-            This page is a technical test.
-            It does not save your recording.
+            This page converts browser recordings to WAV
+            before sending them for pronunciation assessment.
+            It does not store recordings on this page.
         </p>
 
     </main>
@@ -213,6 +207,9 @@
 
         const ENDPOINT =
             `${WORKER}/pronunciation`;
+
+        const MAX_AUDIO_SIZE =
+            12 * 1024 * 1024;
 
         // ==========================================
         // ELEMENTS
@@ -247,7 +244,9 @@
         let mediaStream = null;
         let audioChunks = [];
         let audioBlob = null;
+        let wavBlob = null;
         let audioUrl = null;
+        let recordedText = "";
 
         function setStatus(message) {
             status.textContent = message;
@@ -268,6 +267,221 @@
         }
 
         // ==========================================
+        // AUDIO FORMAT SELECTION
+        // ==========================================
+
+        function getSupportedMimeType() {
+            const formats = [
+                "audio/webm;codecs=opus",
+                "audio/ogg;codecs=opus",
+                "audio/mp4",
+                "audio/webm"
+            ];
+
+            if (
+                typeof MediaRecorder.isTypeSupported
+                !== "function"
+            ) {
+                return "";
+            }
+
+            return formats.find(
+                format =>
+                    MediaRecorder.isTypeSupported(format)
+            ) || "";
+        }
+
+        // ==========================================
+        // WAV CONVERSION
+        // ==========================================
+
+        function writeString(view, offset, text) {
+            for (let i = 0; i < text.length; i++) {
+                view.setUint8(
+                    offset + i,
+                    text.charCodeAt(i)
+                );
+            }
+        }
+
+        function convertToMono(audioBuffer) {
+            const length = audioBuffer.length;
+            const channels = audioBuffer.numberOfChannels;
+
+            const mono = new Float32Array(length);
+
+            for (
+                let channel = 0;
+                channel < channels;
+                channel++
+            ) {
+                const data =
+                    audioBuffer.getChannelData(channel);
+
+                for (let i = 0; i < length; i++) {
+                    mono[i] += data[i] / channels;
+                }
+            }
+
+            return mono;
+        }
+
+        function encodeWAV(samples, sampleRate) {
+            const bytesPerSample = 2;
+
+            const dataSize =
+                samples.length * bytesPerSample;
+
+            const buffer =
+                new ArrayBuffer(44 + dataSize);
+
+            const view = new DataView(buffer);
+
+            // RIFF header
+
+            writeString(view, 0, "RIFF");
+
+            view.setUint32(
+                4,
+                36 + dataSize,
+                true
+            );
+
+            writeString(view, 8, "WAVE");
+
+            // Format chunk
+
+            writeString(view, 12, "fmt ");
+
+            view.setUint32(16, 16, true);
+
+            // PCM format
+
+            view.setUint16(20, 1, true);
+
+            // Mono
+
+            view.setUint16(22, 1, true);
+
+            // Sample rate
+
+            view.setUint32(
+                24,
+                sampleRate,
+                true
+            );
+
+            // Byte rate
+
+            view.setUint32(
+                28,
+                sampleRate * bytesPerSample,
+                true
+            );
+
+            // Block alignment
+
+            view.setUint16(
+                32,
+                bytesPerSample,
+                true
+            );
+
+            // 16-bit audio
+
+            view.setUint16(34, 16, true);
+
+            // Data chunk
+
+            writeString(view, 36, "data");
+
+            view.setUint32(
+                40,
+                dataSize,
+                true
+            );
+
+            // Convert Float32 samples to PCM16
+
+            let offset = 44;
+
+            for (let i = 0; i < samples.length; i++) {
+                const sample = Math.max(
+                    -1,
+                    Math.min(1, samples[i])
+                );
+
+                view.setInt16(
+                    offset,
+                    sample < 0
+                        ? sample * 0x8000
+                        : sample * 0x7FFF,
+                    true
+                );
+
+                offset += 2;
+            }
+
+            return new Blob(
+                [buffer],
+                {
+                    type: "audio/wav"
+                }
+            );
+        }
+
+        async function convertAudioToWAV(blob) {
+            const AudioContextClass =
+                window.AudioContext ||
+                window.webkitAudioContext;
+
+            if (!AudioContextClass) {
+                throw new Error(
+                    "This browser does not support audio conversion."
+                );
+            }
+
+            const audioContext =
+                new AudioContextClass();
+
+            try {
+                const inputBuffer =
+                    await blob.arrayBuffer();
+
+                const decodedAudio =
+                    await audioContext.decodeAudioData(
+                        inputBuffer
+                    );
+
+                if (decodedAudio.length === 0) {
+                    throw new Error(
+                        "Decoded audio is empty."
+                    );
+                }
+
+                const monoSamples =
+                    convertToMono(decodedAudio);
+
+                const wav = encodeWAV(
+                    monoSamples,
+                    decodedAudio.sampleRate
+                );
+
+                return {
+                    blob: wav,
+                    sampleRate:
+                        decodedAudio.sampleRate,
+                    channels: 1,
+                    duration:
+                        decodedAudio.duration
+                };
+
+            } finally {
+                await audioContext.close();
+            }
+        }
+
+        // ==========================================
         // START RECORDING
         // ==========================================
 
@@ -275,11 +489,20 @@
             "click",
             async () => {
                 try {
-                    if (!navigator.mediaDevices ||
-                        !navigator.mediaDevices.getUserMedia) {
-
+                    if (
+                        !navigator.mediaDevices ||
+                        !navigator.mediaDevices.getUserMedia
+                    ) {
                         throw new Error(
                             "Microphone API is unavailable."
+                        );
+                    }
+
+                    if (
+                        typeof MediaRecorder === "undefined"
+                    ) {
+                        throw new Error(
+                            "MediaRecorder is unavailable."
                         );
                     }
 
@@ -293,6 +516,10 @@
 
                     audioChunks = [];
                     audioBlob = null;
+                    wavBlob = null;
+
+                    recordedText =
+                        referenceText.value.trim();
 
                     if (audioUrl) {
                         URL.revokeObjectURL(audioUrl);
@@ -303,6 +530,7 @@
 
                     sendButton.disabled = true;
                     startButton.disabled = true;
+                    referenceText.disabled = true;
 
                     setStatus(
                         "Requesting microphone access..."
@@ -314,93 +542,173 @@
                                 audio: true
                             });
 
-                    mediaRecorder =
-                        new MediaRecorder(mediaStream);
+                    const mimeType =
+                        getSupportedMimeType();
+
+                    mediaRecorder = mimeType
+                        ? new MediaRecorder(
+                            mediaStream,
+                            { mimeType }
+                        )
+                        : new MediaRecorder(mediaStream);
 
                     mediaRecorder.ondataavailable =
                         event => {
-
-                            if (event.data &&
-                                event.data.size > 0) {
-
+                            if (
+                                event.data &&
+                                event.data.size > 0
+                            ) {
                                 audioChunks.push(
                                     event.data
                                 );
                             }
                         };
 
-                    mediaRecorder.onstop = () => {
+                    mediaRecorder.onstop =
+                        async () => {
+                            try {
+                                releaseMicrophone();
 
-                        const audioType =
-                            mediaRecorder.mimeType ||
-                            "audio/webm";
+                                const audioType =
+                                    mediaRecorder.mimeType ||
+                                    "audio/webm";
 
-                        audioBlob = new Blob(
-                            audioChunks,
-                            {
-                                type: audioType
+                                audioBlob = new Blob(
+                                    audioChunks,
+                                    { type: audioType }
+                                );
+
+                                if (audioBlob.size === 0) {
+                                    throw new Error(
+                                        "Recording is empty."
+                                    );
+                                }
+
+                                if (
+                                    audioBlob.size >
+                                    MAX_AUDIO_SIZE
+                                ) {
+                                    throw new Error(
+                                        "Recording is too large."
+                                    );
+                                }
+
+                                setStatus(
+                                    "Converting audio to WAV..."
+                                );
+
+                                setResult(
+                                    "Original audio type: " +
+                                    audioBlob.type +
+                                    "\nOriginal size: " +
+                                    audioBlob.size +
+                                    " bytes" +
+                                    "\n\nConverting..."
+                                );
+
+                                const converted =
+                                    await convertAudioToWAV(
+                                        audioBlob
+                                    );
+
+                                wavBlob = converted.blob;
+
+                                if (
+                                    wavBlob.size >
+                                    MAX_AUDIO_SIZE
+                                ) {
+                                    wavBlob = null;
+
+                                    throw new Error(
+                                        "WAV recording exceeds the 12 MB limit. Try a shorter recording."
+                                    );
+                                }
+
+                                audioUrl =
+                                    URL.createObjectURL(
+                                        wavBlob
+                                    );
+
+                                audioPlayer.src =
+                                    audioUrl;
+
+                                audioPlayer.style.display =
+                                    "block";
+
+                                sendButton.disabled = false;
+
+                                setStatus(
+                                    "Recording converted successfully. Ready to analyze."
+                                );
+
+                                setResult(
+                                    "CONVERSION SUCCESSFUL" +
+                                    "\n\nOriginal format: " +
+                                    audioBlob.type +
+                                    "\nOriginal size: " +
+                                    audioBlob.size +
+                                    " bytes" +
+                                    "\n\nNew format: " +
+                                    wavBlob.type +
+                                    "\nWAV size: " +
+                                    wavBlob.size +
+                                    " bytes" +
+                                    "\nSample rate: " +
+                                    converted.sampleRate +
+                                    " Hz" +
+                                    "\nChannels: " +
+                                    converted.channels +
+                                    "\nDuration: " +
+                                    converted.duration.toFixed(2) +
+                                    " seconds" +
+                                    "\n\nReady to send."
+                                );
+
+                            } catch (error) {
+                                wavBlob = null;
+                                sendButton.disabled = true;
+
+                                setStatus(
+                                    "Audio conversion failed."
+                                );
+
+                                setResult(
+                                    "ERROR NAME: " +
+                                    error.name +
+                                    "\n\nERROR MESSAGE:\n" +
+                                    error.message
+                                );
+
+                            } finally {
+                                startButton.disabled = false;
+                                stopButton.disabled = true;
+                                referenceText.disabled = false;
                             }
-                        );
+                        };
 
-                        releaseMicrophone();
+                    mediaRecorder.onerror =
+                        event => {
+                            releaseMicrophone();
 
-                        if (audioBlob.size === 0) {
-                            setStatus(
-                                "Recording is empty. Try again."
-                            );
+                            audioBlob = null;
+                            wavBlob = null;
 
                             startButton.disabled = false;
                             stopButton.disabled = true;
+                            sendButton.disabled = true;
+                            referenceText.disabled = false;
 
-                            return;
-                        }
-
-                        audioUrl =
-                            URL.createObjectURL(
-                                audioBlob
+                            setStatus(
+                                "Recording error."
                             );
 
-                        audioPlayer.src = audioUrl;
-
-                        audioPlayer.style.display =
-                            "block";
-
-                        startButton.disabled = false;
-                        stopButton.disabled = true;
-                        sendButton.disabled = false;
-
-                        setStatus(
-                            "Recording complete. " +
-                            "Listen to your audio or analyze it."
-                        );
-
-                        setResult(
-                            "Audio type: " +
-                            audioBlob.type +
-                            "\nAudio size: " +
-                            audioBlob.size +
-                            " bytes"
-                        );
-                    };
-
-                    mediaRecorder.onerror = event => {
-
-                        releaseMicrophone();
-
-                        startButton.disabled = false;
-                        stopButton.disabled = true;
-
-                        setStatus(
-                            "Recording error."
-                        );
-
-                        setResult(
-                            String(
-                                event.error ||
-                                "Unknown recording error"
-                            )
-                        );
-                    };
+                            setResult(
+                                String(
+                                    event.error ||
+                                    "Unknown recording error"
+                                )
+                            );
+                        };
 
                     mediaRecorder.start();
 
@@ -413,16 +721,17 @@
                     );
 
                     setResult(
-                        "Microphone is recording."
+                        "Microphone is recording.\n" +
+                        "Audio will automatically be converted to WAV."
                     );
 
                 } catch (error) {
-
                     releaseMicrophone();
 
                     startButton.disabled = false;
                     stopButton.disabled = true;
                     sendButton.disabled = true;
+                    referenceText.disabled = false;
 
                     setStatus(
                         "Could not start recording."
@@ -444,12 +753,10 @@
         stopButton.addEventListener(
             "click",
             () => {
-
                 if (
                     mediaRecorder &&
                     mediaRecorder.state === "recording"
                 ) {
-
                     stopButton.disabled = true;
 
                     setStatus(
@@ -462,17 +769,15 @@
         );
 
         // ==========================================
-        // SEND AUDIO
+        // SEND WAV AUDIO
         // ==========================================
 
         sendButton.addEventListener(
             "click",
             async () => {
-
-                if (!audioBlob) {
-
+                if (!wavBlob) {
                     setStatus(
-                        "Please record your voice first."
+                        "Please record and convert your voice first."
                     );
 
                     return;
@@ -482,7 +787,6 @@
                     referenceText.value.trim();
 
                 if (!text) {
-
                     setStatus(
                         "Please enter the reference text."
                     );
@@ -490,44 +794,52 @@
                     return;
                 }
 
-                try {
+                if (text !== recordedText) {
+                    setStatus(
+                        "The text changed. Please record again using the new text."
+                    );
 
+                    return;
+                }
+
+                try {
                     sendButton.disabled = true;
                     startButton.disabled = true;
                     stopButton.disabled = true;
+                    referenceText.disabled = true;
 
                     setStatus(
-                        "Sending audio to FluentTrack AI..."
+                        "Analyzing pronunciation..."
                     );
 
                     setResult(
                         "Connecting to:\n" +
                         ENDPOINT +
+                        "\n\nSending WAV audio..." +
+                        "\nAudio type: " +
+                        wavBlob.type +
+                        "\nAudio size: " +
+                        wavBlob.size +
+                        " bytes" +
                         "\n\nPlease wait..."
                     );
 
-                    const formData = new FormData();
-
-                    const extension =
-                        audioBlob.type.includes("mp4")
-                            ? "m4a"
-                            : audioBlob.type.includes("ogg")
-                                ? "ogg"
-                                : "webm";
+                    const formData =
+                        new FormData();
 
                     formData.append(
                         "audio",
-                        audioBlob,
-                        `recording.${extension}`
+                        wavBlob,
+                        "recording.wav"
                     );
 
                     formData.append(
                         "text",
-                        text
+                        recordedText
                     );
 
-                    // Browser automatically sets
-                    // multipart/form-data boundary.
+                    // The browser automatically sets
+                    // the multipart boundary.
 
                     const response = await fetch(
                         ENDPOINT,
@@ -543,36 +855,27 @@
                     let parsedResponse = null;
 
                     try {
-
                         parsedResponse =
                             JSON.parse(rawResponse);
-
                     } catch {
-
                         parsedResponse = null;
                     }
 
                     const diagnostics =
                         "HTTP STATUS: " +
                         response.status +
-                        "\n" +
-                        "HTTP OK: " +
+                        "\nHTTP OK: " +
                         response.ok +
-                        "\n" +
-                        "ENDPOINT: " +
+                        "\nENDPOINT: " +
                         ENDPOINT +
-                        "\n" +
-                        "AUDIO TYPE: " +
-                        audioBlob.type +
-                        "\n" +
-                        "AUDIO SIZE: " +
-                        audioBlob.size +
+                        "\nAUDIO TYPE: " +
+                        wavBlob.type +
+                        "\nAUDIO SIZE: " +
+                        wavBlob.size +
                         " bytes" +
-                        "\n\n" +
-                        "SERVER RESPONSE:\n";
+                        "\n\nSERVER RESPONSE:\n";
 
                     if (parsedResponse !== null) {
-
                         setResult(
                             diagnostics +
                             JSON.stringify(
@@ -581,9 +884,7 @@
                                 2
                             )
                         );
-
                     } else {
-
                         setResult(
                             diagnostics +
                             rawResponse
@@ -591,7 +892,6 @@
                     }
 
                     if (!response.ok) {
-
                         setStatus(
                             "Server returned an error: " +
                             response.status
@@ -601,7 +901,6 @@
                     }
 
                     if (parsedResponse === null) {
-
                         setStatus(
                             "Server responded, but not in JSON format."
                         );
@@ -612,7 +911,6 @@
                     if (
                         parsedResponse.success === false
                     ) {
-
                         setStatus(
                             "Pronunciation service returned an error."
                         );
@@ -621,11 +919,10 @@
                     }
 
                     setStatus(
-                        "Server responded successfully. Check the result below."
+                        "Pronunciation assessment successful!"
                     );
 
                 } catch (error) {
-
                     setStatus(
                         "Could not connect to the server."
                     );
@@ -633,21 +930,19 @@
                     setResult(
                         "ERROR NAME: " +
                         error.name +
-                        "\n\n" +
-                        "ERROR MESSAGE:\n" +
+                        "\n\nERROR MESSAGE:\n" +
                         error.message +
-                        "\n\n" +
-                        "ENDPOINT:\n" +
+                        "\n\nENDPOINT:\n" +
                         ENDPOINT
                     );
 
                 } finally {
-
                     startButton.disabled = false;
                     stopButton.disabled = true;
+                    referenceText.disabled = false;
 
                     sendButton.disabled =
-                        !audioBlob;
+                        !wavBlob;
                 }
             }
         );
