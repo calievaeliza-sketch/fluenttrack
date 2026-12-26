@@ -3,6 +3,7 @@ const client = window.supabaseClient;
 const AI_URL =
   "https://fluenttrack-ai.calievaeliza.workers.dev/";
 
+const TRANSCRIBE_URL = "https://fluenttrack-ai.calievaeliza.workers.dev/transcribe";
 const PRONUNCIATION_URL =
   "https://fluenttrack-ai.calievaeliza.workers.dev/pronunciation";
 
@@ -13,6 +14,8 @@ let speakingAudio = null;
 let speakingAudioReady = Promise.resolve(null);
 let pronunciationBusy = false;
 let latestPronunciation = null;
+let transcriptionBusy = false;
+let transcriptionReady = Promise.resolve();
 
 const timer = document.getElementById("timer");
 const startBtn = document.getElementById("startBtn");
@@ -257,10 +260,10 @@ async function calculateDifficulty(userId) {
       0
     ) / scores.length;
 
-  if (average >= 90) return 5;
-  if (average >= 80) return 4;
-  if (average >= 70) return 3;
-  if (average >= 55) return 2;
+  if (average >= 9) return 5;
+  if (average >= 8) return 4;
+  if (average >= 7) return 3;
+  if (average >= 5.5) return 2;
 
   return 1;
 }
@@ -756,6 +759,7 @@ function countWords() {
     isRecording ||
     isAnalyzing ||
     pronunciationBusy ||
+    transcriptionBusy ||
     sessionSaved;
 }
 
@@ -769,76 +773,14 @@ transcript.addEventListener(
    ===================================== */
 
 function startSpeechRecognition() {
-  const SpeechRecognition =
-    window.SpeechRecognition ||
-    window.webkitSpeechRecognition;
-
-  if (!SpeechRecognition) {
-    result.textContent =
-      "Speech recognition is unavailable. You can type your answer manually.";
-
-    return;
-  }
-
-  recognition =
-    new SpeechRecognition();
-
-  recognition.lang = "en-US";
-  recognition.continuous = true;
-  recognition.interimResults = true;
-
-  recognition.onresult = event => {
-    let finalText = "";
-    let interimText = "";
-
-    for (
-      let i = 0;
-      i < event.results.length;
-      i++
-    ) {
-      const item = event.results[i];
-
-      if (item.isFinal) {
-        finalText +=
-          item[0].transcript + " ";
-      } else {
-        interimText +=
-          item[0].transcript;
-      }
-    }
-
-    transcript.value =
-      (
-        finalText +
-        interimText
-      ).trim();
-
-    countWords();
-  };
-
-  recognition.onerror = event => {
-    console.error(
-      "Speech recognition:",
-      event.error
-    );
-  };
-
-  try {
-    recognition.start();
-  } catch (error) {
-    console.error(
-      "Recognition start error:",
-      error
-    );
-  }
+  // Whisper replaces browser SpeechRecognition.
 }
-
 /* =====================================
    AUDIO RECORDING
    ===================================== */
 
 async function startRecording() {
-  if (isRecording || isAnalyzing) {
+  if (isRecording || isAnalyzing || transcriptionBusy) {
     return;
   }
 
@@ -982,66 +924,55 @@ async function startRecording() {
   }
 }
 
-function stopRecording() {
+async function stopRecording() {
   if (!isRecording) return;
-
   isRecording = false;
-
   clearInterval(timerInterval);
-
-  if (recognition) {
-    try {
-      recognition.stop();
-    } catch (error) {
-      console.error(error);
-    }
-
-    recognition = null;
-  }
-
-  if (
-    mediaRecorder &&
-    mediaRecorder.state !== "inactive"
-  ) {
-    try {
-      mediaRecorder.stop();
-    } catch (error) {
-      console.error(
-        "Recorder stop error:",
-        error
-      );
-
-      if (audioStream) {
-        audioStream.getTracks().forEach(
-          track => track.stop()
-        );
-      }
-    }
-  }
-
-  audioStream = null;
-
   startBtn.disabled = true;
   stopBtn.disabled = true;
   resetBtn.disabled = true;
-
-  status.textContent = "Completed";
-
-  result.textContent =
-    transcript.value.trim()
-      ? "Recording finished. Preparing your answer..."
-      : "Recording finished. No speech was recognized. You can type your answer.";
-
-  speakingAudioReady.finally(() => {
-    if (!isAnalyzing && !isRecording) {
-      startBtn.disabled = false;
+  analyzeBtn.disabled = true;
+  status.textContent = "Transcribing";
+  result.textContent = "Recording finished. Converting your speech to text...";
+  transcriptionBusy = true;
+  countWords();
+  const pending = (async () => {
+    try {
+      if (mediaRecorder && mediaRecorder.state !== "inactive") {
+        mediaRecorder.stop();
+      }
+      const audio = await speakingAudioReady;
+      if (!audio) throw new Error("No audio was recorded.");
+      const wav = await speakingWav(audio);
+      const form = new FormData();
+      form.append("audio", wav, "recording.wav");
+      const response = await fetch(TRANSCRIBE_URL, {method:"POST",body:form});
+      let data;
+      try { data = await response.json(); }
+      catch { throw new Error("Transcription server returned an invalid response."); }
+      if (!response.ok || !data.success || typeof data.transcript !== "string" || !data.transcript.trim()) {
+        throw new Error(data.error || "No speech was recognized.");
+      }
+      transcript.value = data.transcript.trim();
+      result.textContent = "Transcript ready. Check and edit it if needed, then analyze your answer.";
+      status.textContent = "Ready to analyze";
+    } catch (error) {
+      console.error("Whisper transcription error:", error);
+      result.textContent = "Transcription failed: " + error.message + " You can type your answer manually.";
+      status.textContent = "Transcription unavailable";
+    } finally {
+      transcriptionBusy = false;
+      if (audioStream) audioStream.getTracks().forEach(t=>t.stop());
+      audioStream = null;
+      mediaRecorder = null;
+      startBtn.disabled = !dailyChallenge;
       resetBtn.disabled = false;
-
       countWords();
     }
-  });
+  })();
+  transcriptionReady = pending;
+  await pending;
 }
-
 /* =====================================
    WAV CONVERSION
    ===================================== */
@@ -1712,7 +1643,7 @@ function displayAIAnalysis(
     scoreCard,
     "div",
     Number.isFinite(score)
-      ? `${score}/100`
+      ? `${score}/10`
       : "N/A",
     "overall-score"
   );
@@ -2147,6 +2078,7 @@ async function requestTextAnalysis(
    ===================================== */
 
 async function analyzeAnswer() {
+  if (transcriptionBusy) await transcriptionReady;
   if (
     sessionSaved ||
     isAnalyzing ||
@@ -2363,7 +2295,7 @@ async function analyzeAnswer() {
 function resetSession() {
   if (
     isAnalyzing ||
-    pronunciationBusy
+    pronunciationBusy || transcriptionBusy
   ) {
     return;
   }
