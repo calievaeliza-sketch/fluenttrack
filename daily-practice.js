@@ -1,304 +1,310 @@
 "use strict";
 
 /* =========================================
-   FLUENTTRACK — DAILY PRACTICE
-   Version 1.0
-   Exercise 1: Quick Response
+   FLUENTTRACK DAILY PRACTICE
+   QUICK RESPONSE — V2
    ========================================= */
 
 const WORKER_URL =
-    "https://fluenttrack-ai.calievaeliza.workers.dev";
+  "https://fluenttrack-ai.calievaeliza.workers.dev";
 
 const TRANSCRIBE_URL =
-    `${WORKER_URL}/transcribe`;
+  `${WORKER_URL}/transcribe`;
 
 const PRONUNCIATION_URL =
-    `${WORKER_URL}/pronunciation`;
+  `${WORKER_URL}/pronunciation`;
 
 const ANALYSIS_URL =
-    `${WORKER_URL}/`;
+  `${WORKER_URL}/`;
 
 const PREPARATION_TIME = 5;
 const RECORDING_TIME = 30;
+const TARGET_SAMPLE_RATE = 16000;
+const TOTAL_EXERCISES = 5;
 
 const LEVELS = [
-    "A1",
-    "A2",
-    "B1",
-    "B1+",
-    "B2",
-    "C1",
-    "C2"
+  "A1", "A2", "B1", "B1+",
+  "B2", "C1", "C2"
 ];
 
 const $ = id => document.getElementById(id);
 
-/* =========================================
-   APPLICATION STATE
-   ========================================= */
-
 let client = null;
 let currentUser = null;
 let currentLevel = null;
-
 let currentQuestion = "";
-let exerciseCompleted = false;
+let completedExercises = 0;
 
 let currentStream = null;
 let mediaRecorder = null;
 let audioChunks = [];
 let recordedAudio = null;
+let wavAudio = null;
 
-let timerInterval = null;
-let preparationInterval = null;
-
-let isRecording = false;
 let isPreparing = false;
+let isRecording = false;
 let isTranscribing = false;
 let isAnalyzing = false;
 
-let latestTextFeedback = null;
-let latestPronunciation = null;
-
-let audioContext = null;
-let analyser = null;
-let microphoneSource = null;
-let voiceDetectionFrame = null;
+let preparationTimer = null;
+let recordingTimer = null;
 
 let recordingStartedAt = 0;
 let firstSpeechAt = null;
-let measuredResponseDelay = null;
+let responseDelay = null;
+
+let detectionContext = null;
+let detectionSource = null;
+let detectionAnalyser = null;
+let detectionFrame = null;
 
 let operationId = 0;
+let latestFeedback = null;
+let latestPronunciation = null;
 
 /* =========================================
    QUESTIONS BY LEVEL
    ========================================= */
 
 const QUICK_QUESTIONS = {
-    A1: [
-        "What do you usually eat for breakfast?",
-        "Tell me about your favourite day of the week.",
-        "What do you like doing after school?",
-        "Describe your favourite room.",
-        "What is your favourite season and why?",
-        "Tell me about a person you like.",
-        "What do you usually do in the evening?",
-        "Describe your favourite food."
-    ],
 
-    A2: [
-        "What would you like to do next weekend?",
-        "Describe a place you enjoy visiting.",
-        "What makes a good friend?",
-        "Tell me about something new you want to learn.",
-        "Would you rather live in a city or a village?",
-        "What do you usually do when you feel bored?",
-        "Describe a perfect school day.",
-        "What would you buy with fifty dollars?"
-    ],
+  A1: [
+    "What is your favourite food?",
+    "What do you usually do after school?",
+    "Who is your best friend?",
+    "What is your favourite day of the week?",
+    "What do you like doing at home?",
+    "What is your favourite school subject?",
+    "Do you prefer summer or winter?",
+    "What makes you happy?"
+  ],
 
-    B1: [
-        "Is it better to study alone or with other people?",
-        "What skill would you like to develop this year?",
-        "Should students have less homework?",
-        "What makes someone a good leader?",
-        "Would you prefer to travel alone or with friends?",
-        "Is technology making everyday life easier?",
-        "What is more important: talent or hard work?",
-        "Describe one thing you would change about your school."
-    ],
+  A2: [
+    "Would you rather live in a city or a village?",
+    "What would you do on a perfect weekend?",
+    "Do you prefer studying alone or with friends?",
+    "What new skill would you like to learn?",
+    "Describe a place you enjoy visiting.",
+    "Do you prefer reading books or watching films?",
+    "What makes a good friend?",
+    "Would you rather travel by train or plane?"
+  ],
 
-    "B1+": [
-        "Is failure necessary for success?",
-        "Should teenagers start learning about business at school?",
-        "Would you rather have more free time or more money?",
-        "Can social media be useful for education?",
-        "What makes a person independent?",
-        "Is it better to plan everything or be spontaneous?",
-        "Should people always follow their dreams?",
-        "How can students become more confident?"
-    ],
+  B1: [
+    "Would you prefer to travel alone or with friends?",
+    "Do you think students should have less homework?",
+    "Is it better to live alone or with family?",
+    "Would you prefer to work from home or in an office?",
+    "What is more important: talent or hard work?",
+    "Do you think teenagers spend too much time online?",
+    "Would you rather save money or spend it on experiences?",
+    "Should students learn practical skills at school?"
+  ],
 
-    B2: [
-        "Is discipline more important than motivation?",
-        "Should schools teach practical life skills?",
-        "Can artificial intelligence improve education?",
-        "Is success mainly determined by individual effort?",
-        "Would you choose a secure career or a risky opportunity?",
-        "Does competition help people perform better?",
-        "Should teenagers be encouraged to start businesses?",
-        "Is being busy the same as being productive?"
-    ],
+  "B1+": [
+    "Can failure teach us more than success?",
+    "Should people always follow their passions?",
+    "Is social media more helpful or harmful?",
+    "Does technology make people less independent?",
+    "Should everyone learn a foreign language?",
+    "Is it important to leave your comfort zone?",
+    "Should students choose subjects based on their interests?",
+    "Can money make life easier without making people happier?"
+  ],
 
-    C1: [
-        "Does modern education reward creativity sufficiently?",
-        "Is uncertainty necessary for personal development?",
-        "Should society value ambition more than stability?",
-        "Can technological progress reduce inequality?",
-        "Is adaptability more valuable than specialised knowledge?",
-        "Does individual success depend on collective support?",
-        "Should people prioritise meaningful work over financial security?",
-        "Can failure be more educational than success?"
-    ],
+  B2: [
+    "Is discipline more important than motivation?",
+    "Should success be measured by personal growth?",
+    "Does competition bring out the best in people?",
+    "Should people prioritise stability over freedom?",
+    "Can artificial intelligence improve education?",
+    "Is independence always a positive thing?",
+    "Should people sacrifice free time to achieve their goals?",
+    "Does modern life give people too many choices?"
+  ],
 
-    C2: [
-        "Does convenience gradually undermine human independence?",
-        "Can ambition become counterproductive?",
-        "Is knowledge valuable without practical application?",
-        "Does innovation necessarily improve quality of life?",
-        "Should uncertainty be embraced rather than eliminated?",
-        "Can objectivity exist without acknowledging personal bias?",
-        "Is freedom possible without responsibility?",
-        "Does technological efficiency come at a social cost?"
-    ]
+  C1: [
+    "Can ambition become harmful?",
+    "Should society redefine the meaning of success?",
+    "Does technological progress necessarily improve our lives?",
+    "Can uncertainty be an advantage?",
+    "Is personal freedom compatible with responsibility?",
+    "Should education prioritise creativity over standardisation?",
+    "Can comfort prevent personal development?",
+    "Are people responsible for the consequences of innovation?"
+  ],
+
+  C2: [
+    "Is progress possible without discomfort?",
+    "Can objective success exist independently of social expectations?",
+    "Does freedom require limitations?",
+    "Should efficiency be valued above human experience?",
+    "Can rational decisions be entirely free of emotion?",
+    "Is adaptability more valuable than expertise?",
+    "Does modern society discourage independent thought?",
+    "Can individual responsibility compensate for systemic inequality?"
+  ]
 };
 
 /* =========================================
-   UTILITIES
+   BASIC HELPERS
    ========================================= */
 
 function setText(id, value) {
-    const element = $(id);
+  const element = $(id);
 
-    if (element) {
-        element.textContent = value;
-    }
+  if (element) {
+    element.textContent = String(value);
+  }
 }
 
 function show(id) {
-    const element = $(id);
+  const element = $(id);
 
-    if (element) {
-        element.hidden = false;
-    }
+  if (element) {
+    element.hidden = false;
+  }
 }
 
 function hide(id) {
-    const element = $(id);
+  const element = $(id);
 
-    if (element) {
-        element.hidden = true;
-    }
+  if (element) {
+    element.hidden = true;
+  }
 }
 
 function disable(id, value = true) {
-    const element = $(id);
+  const element = $(id);
 
-    if (element) {
-        element.disabled = value;
-    }
-}
-
-function wait(milliseconds) {
-    return new Promise(resolve => {
-        setTimeout(resolve, milliseconds);
-    });
-}
-
-function setMessage(message, type = "normal") {
-    const element = $("quickMessage");
-
-    if (!element) return;
-
-    element.textContent = message;
-
-    if (type === "error") {
-        element.style.color = "#b85e5e";
-    } else if (type === "success") {
-        element.style.color = "#568466";
-    } else {
-        element.style.color = "";
-    }
+  if (element) {
+    element.disabled = value;
+  }
 }
 
 function setStatus(message) {
-    setText("practiceStatus", message);
+  setText("practiceStatus", message);
 }
 
-function normalizeLevel(value) {
-    const level = String(value || "")
-        .toUpperCase()
-        .replace(/\s+/g, "");
+function setMessage(message, type = "normal") {
+  const element = $("quickMessage");
 
-    return LEVELS.includes(level) ? level : null;
+  if (!element) return;
+
+  element.textContent = message;
+  element.dataset.type = type;
 }
 
-function getTodayKey() {
-    const date = new Date();
-
-    const year = date.getFullYear();
-
-    const month = String(date.getMonth() + 1)
-        .padStart(2, "0");
-
-    const day = String(date.getDate())
-        .padStart(2, "0");
-
-    return `${year}-${month}-${day}`;
-}
-
-function hashString(value) {
-    let hash = 0;
-
-    for (let i = 0; i < value.length; i++) {
-        hash =
-            (hash * 31 + value.charCodeAt(i)) >>> 0;
-    }
-
-    return hash;
+function wait(ms) {
+  return new Promise(resolve =>
+    setTimeout(resolve, ms)
+  );
 }
 
 function formatTimer(seconds) {
-    const safe = Math.max(0, Math.ceil(seconds));
+  const safeSeconds = Math.max(
+    0,
+    Math.ceil(seconds)
+  );
 
-    const minutes = String(
-        Math.floor(safe / 60)
-    ).padStart(2, "0");
+  const minutes = Math.floor(
+    safeSeconds / 60
+  );
 
-    const remaining = String(
-        safe % 60
-    ).padStart(2, "0");
+  const remaining = safeSeconds % 60;
 
-    return `${minutes}:${remaining}`;
-}
-
-function formatPercent(value) {
-    const number = Number(value);
-
-    if (!Number.isFinite(number)) {
-        return "—";
-    }
-
-    return `${Math.round(number)}%`;
+  return (
+    String(minutes).padStart(2, "0") +
+    ":" +
+    String(remaining).padStart(2, "0")
+  );
 }
 
 function formatTenScore(value) {
-    const number = Number(value);
+  if (
+    value === null ||
+    value === undefined ||
+    value === "" ||
+    !Number.isFinite(Number(value))
+  ) {
+    return "—";
+  }
 
-    if (!Number.isFinite(number)) {
-        return "—";
-    }
-
-    return `${number.toFixed(1)}/10`;
+  return (
+    Math.max(
+      0,
+      Math.min(10, Number(value))
+    ).toFixed(1) + "/10"
+  );
 }
 
-function getPronunciationPercent(value) {
-    const number = Number(value);
+function formatPercent(value) {
+  if (
+    value === null ||
+    value === undefined ||
+    value === "" ||
+    !Number.isFinite(Number(value))
+  ) {
+    return "—";
+  }
 
-    if (!Number.isFinite(number)) {
-        return null;
-    }
+  const number = Number(value);
 
-    if (number >= 0 && number <= 1) {
-        return Math.round(number * 100);
-    }
+  const percentage =
+    number <= 1
+      ? number * 100
+      : number;
 
-    if (number >= 0 && number <= 100) {
-        return Math.round(number);
-    }
+  return Math.round(
+    Math.max(0, Math.min(100, percentage))
+  ) + "%";
+}
 
-    return null;
+function normalizeLevel(value) {
+  const level = String(value || "")
+    .trim()
+    .toUpperCase()
+    .replace(/\s+/g, "");
+
+  return LEVELS.includes(level)
+    ? level
+    : null;
+}
+
+function getTodayKey() {
+  const now = new Date();
+
+  return [
+    now.getFullYear(),
+    String(now.getMonth() + 1)
+      .padStart(2, "0"),
+    String(now.getDate())
+      .padStart(2, "0")
+  ].join("-");
+}
+
+function hashString(value) {
+  let hash = 2166136261;
+
+  for (let i = 0; i < value.length; i++) {
+    hash ^= value.charCodeAt(i);
+
+    hash = Math.imul(
+      hash,
+      16777619
+    );
+  }
+
+  return hash >>> 0;
+}
+
+function escapeHTML(value) {
+  const element =
+    document.createElement("div");
+
+  element.textContent = String(value);
+
+  return element.innerHTML;
 }
 
 /* =========================================
@@ -306,87 +312,53 @@ function getPronunciationPercent(value) {
    ========================================= */
 
 async function connectSupabase() {
-    for (let attempt = 0; attempt < 50; attempt++) {
-        if (
-            window.supabaseClient &&
-            window.supabaseClient.auth
-        ) {
-            client = window.supabaseClient;
-            return client;
-        }
-
-        await wait(100);
+  for (let i = 0; i < 50; i++) {
+    if (
+      window.supabaseClient &&
+      window.supabaseClient.auth
+    ) {
+      client = window.supabaseClient;
+      return client;
     }
 
-    throw new Error(
-        "Supabase connection is unavailable."
-    );
-}
+    await wait(100);
+  }
 
-async function loadCurrentUser() {
-    await connectSupabase();
-
-    const {
-        data,
-        error
-    } = await client.auth.getUser();
-
-    if (error) {
-        throw error;
-    }
-
-    if (!data?.user) {
-        throw new Error(
-            "Please sign in to start daily practice."
-        );
-    }
-
-    currentUser = data.user;
-
-    return currentUser;
+  throw new Error(
+    "Supabase connection is unavailable."
+  );
 }
 
 async function loadLearningLevel() {
-    const {
-        data,
-        error
-    } = await client
-        .from("user_goals")
-        .select("current_level, target_level, learning_path_active")
-        .eq("user_id", currentUser.id)
-        .maybeSingle();
+  const { data, error } =
+    await client
+      .from("user_goals")
+      .select(
+        "current_level,target_level,learning_path_active"
+      )
+      .eq("user_id", currentUser.id)
+      .maybeSingle();
 
-    if (error) {
-        throw error;
-    }
+  if (error) {
+    throw error;
+  }
 
-    if (!data) {
-        throw new Error(
-            "Complete your diagnostic test and set up your learning path first."
-        );
-    }
-
-    if (!data.learning_path_active) {
-        throw new Error(
-            "Your learning path is not active."
-        );
-    }
-
-    const level = normalizeLevel(
-        data.current_level
+  if (!data) {
+    throw new Error(
+      "Complete your diagnostic and learning path first."
     );
+  }
 
-    if (!level) {
-        throw new Error(
-            "Your current English level could not be loaded."
-        );
-    }
+  const level =
+    normalizeLevel(data.current_level);
 
-    currentLevel = level;
+  if (!level) {
+    throw new Error(
+      "Your current English level is unavailable."
+    );
+  }
 
-    setText("currentLevel", currentLevel);
-
-    return currentLevel;
+  return level;
 }
 
 /* =========================================
@@ -394,412 +366,385 @@ async function loadLearningLevel() {
    ========================================= */
 
 function chooseDailyQuestion() {
-    const questions =
-        QUICK_QUESTIONS[currentLevel];
+  const questions =
+    QUICK_QUESTIONS[currentLevel];
 
-    if (!questions?.length) {
-        throw new Error(
-            "No questions are available for this level."
-        );
-    }
+  const seed = [
+    currentUser.id,
+    currentLevel,
+    getTodayKey()
+  ].join("|");
 
-    const seed = hashString(
-        `${currentUser.id}-${currentLevel}-${getTodayKey()}`
-    );
+  const index =
+    hashString(seed) % questions.length;
 
-    const index = seed % questions.length;
+  currentQuestion = questions[index];
 
-    currentQuestion = questions[index];
+  setText(
+    "questionText",
+    currentQuestion
+  );
+}
 
-    setText("questionText", currentQuestion);
+function updateProgress() {
+  const count = Math.min(
+    TOTAL_EXERCISES,
+    completedExercises
+  );
 
-    return currentQuestion;
+  const percentage = Math.round(
+    count / TOTAL_EXERCISES * 100
+  );
+
+  setText(
+    "completedCount",
+    `${count}/${TOTAL_EXERCISES}`
+  );
+
+  setText(
+    "progressPercent",
+    `${percentage}%`
+  );
+
+  const fill = $("progressFill");
+
+  if (fill) {
+    fill.style.width = `${percentage}%`;
+  }
 }
 
 /* =========================================
-   DAILY PROGRESS
-   VERSION 1: CURRENT PAGE SESSION ONLY
+   AUDIO UTILITIES
    ========================================= */
 
-function updateDailyProgress() {
-    const completed = exerciseCompleted ? 1 : 0;
-    const total = 5;
+function chooseRecordingMimeType() {
+  const supported = [
+    "audio/webm;codecs=opus",
+    "audio/ogg;codecs=opus",
+    "audio/webm",
+    "audio/mp4"
+  ];
 
-    const percent = Math.round(
-        (completed / total) * 100
-    );
-
-    setText(
-        "completedCount",
-        `${completed}/${total}`
-    );
-
-    setText(
-        "progressPercent",
-        `${percent}%`
-    );
-
-    const fill = $("progressFill");
-
-    if (fill) {
-        fill.style.width = `${percent}%`;
-    }
-
-    const card = $("exercise-quick");
-
-    if (card) {
-        card.classList.toggle(
-            "completed",
-            exerciseCompleted
-        );
-    }
+  return supported.find(type =>
+    MediaRecorder.isTypeSupported(type)
+  ) || "";
 }
 
-function renderPracticeDate() {
-    const formatted = new Date()
-        .toLocaleDateString("en-GB", {
-            weekday: "long",
-            day: "numeric",
-            month: "short"
-        });
+function stopTracks() {
+  if (!currentStream) return;
 
-    setText("practiceDate", formatted);
+  currentStream
+    .getTracks()
+    .forEach(track => track.stop());
+
+  currentStream = null;
+}
+
+function clearTimers() {
+  clearInterval(preparationTimer);
+  clearInterval(recordingTimer);
+
+  preparationTimer = null;
+  recordingTimer = null;
 }
 
 /* =========================================
-   AUDIO CLEANUP
+   WAV CONVERSION
+   16 kHz / MONO / PCM 16-BIT
    ========================================= */
 
-function clearAllTimers() {
-    if (timerInterval) {
-        clearInterval(timerInterval);
-        timerInterval = null;
-    }
+async function convertToWav(audioBlob) {
+  const AudioContextClass =
+    window.AudioContext ||
+    window.webkitAudioContext;
 
-    if (preparationInterval) {
-        clearInterval(preparationInterval);
-        preparationInterval = null;
-    }
-}
+  if (!AudioContextClass) {
+    throw new Error(
+      "Audio conversion is not supported."
+    );
+  }
 
-async function stopVoiceDetection() {
-    if (voiceDetectionFrame) {
-        cancelAnimationFrame(
-            voiceDetectionFrame
+  const context = new AudioContextClass();
+
+  try {
+    const arrayBuffer =
+      await audioBlob.arrayBuffer();
+
+    const decoded =
+      await context.decodeAudioData(
+        arrayBuffer
+      );
+
+    const targetLength = Math.max(
+      1,
+      Math.ceil(
+        decoded.duration *
+        TARGET_SAMPLE_RATE
+      )
+    );
+
+    const offline =
+      new OfflineAudioContext(
+        1,
+        targetLength,
+        TARGET_SAMPLE_RATE
+      );
+
+    const source =
+      offline.createBufferSource();
+
+    source.buffer = decoded;
+
+    source.connect(
+      offline.destination
+    );
+
+    source.start(0);
+
+    const rendered =
+      await offline.startRendering();
+
+    const samples =
+      rendered.getChannelData(0);
+
+    const dataSize =
+      samples.length * 2;
+
+    const buffer =
+      new ArrayBuffer(44 + dataSize);
+
+    const view =
+      new DataView(buffer);
+
+    function writeString(offset, text) {
+      for (let i = 0; i < text.length; i++) {
+        view.setUint8(
+          offset + i,
+          text.charCodeAt(i)
         );
-
-        voiceDetectionFrame = null;
+      }
     }
 
-    try {
-        microphoneSource?.disconnect();
-    } catch (_) {}
+    writeString(0, "RIFF");
 
-    microphoneSource = null;
-    analyser = null;
+    view.setUint32(
+      4,
+      36 + dataSize,
+      true
+    );
 
-    if (audioContext) {
-        try {
-            await audioContext.close();
-        } catch (_) {}
+    writeString(8, "WAVE");
+    writeString(12, "fmt ");
+
+    view.setUint32(16, 16, true);
+    view.setUint16(20, 1, true);
+    view.setUint16(22, 1, true);
+
+    view.setUint32(
+      24,
+      TARGET_SAMPLE_RATE,
+      true
+    );
+
+    view.setUint32(
+      28,
+      TARGET_SAMPLE_RATE * 2,
+      true
+    );
+
+    view.setUint16(32, 2, true);
+    view.setUint16(34, 16, true);
+
+    writeString(36, "data");
+
+    view.setUint32(
+      40,
+      dataSize,
+      true
+    );
+
+    for (
+      let i = 0, offset = 44;
+      i < samples.length;
+      i++, offset += 2
+    ) {
+      const sample = Math.max(
+        -1,
+        Math.min(1, samples[i])
+      );
+
+      view.setInt16(
+        offset,
+        sample < 0
+          ? sample * 32768
+          : sample * 32767,
+        true
+      );
     }
 
-    audioContext = null;
-}
+    const wav = new Blob(
+      [buffer],
+      { type: "audio/wav" }
+    );
 
-function stopMicrophoneTracks() {
-    if (!currentStream) return;
+    console.log(
+      "FluentTrack optimized audio:",
+      {
+        originalSampleRate:
+          decoded.sampleRate,
 
-    currentStream
-        .getTracks()
-        .forEach(track => track.stop());
+        sampleRate:
+          TARGET_SAMPLE_RATE,
 
-    currentStream = null;
-}
+        channels: 1,
 
-async function releaseAudio() {
-    await stopVoiceDetection();
-    stopMicrophoneTracks();
+        duration:
+          rendered.duration,
+
+        originalSize:
+          audioBlob.size,
+
+        wavSize:
+          wav.size
+      }
+    );
+
+    return wav;
+
+  } finally {
+    await context
+      .close()
+      .catch(() => {});
+  }
 }
 
 /* =========================================
-   AUDIO FORMAT
-   ========================================= */
-
-function getSupportedMimeType() {
-    const formats = [
-        "audio/webm;codecs=opus",
-        "audio/ogg;codecs=opus",
-        "audio/mp4",
-        "audio/webm"
-    ];
-
-    for (const format of formats) {
-        if (
-            typeof MediaRecorder !== "undefined" &&
-            MediaRecorder.isTypeSupported(format)
-        ) {
-            return format;
-        }
-    }
-
-    return "";
-}
-
-/* =========================================
-   VOICE ONSET DETECTION
-
-   Estimates how quickly the user begins
-   speaking after recording starts.
-
-   This is a simple microphone-energy estimate,
-   not a professional voice activity detector.
+   APPROXIMATE RESPONSE DELAY
    ========================================= */
 
 async function startVoiceDetection(stream) {
-    try {
-        const AudioContextClass =
-            window.AudioContext ||
-            window.webkitAudioContext;
+  stopVoiceDetection();
 
-        if (!AudioContextClass) {
-            return;
-        }
+  const AudioContextClass =
+    window.AudioContext ||
+    window.webkitAudioContext;
 
-        audioContext = new AudioContextClass();
+  if (!AudioContextClass) return;
 
-        if (audioContext.state === "suspended") {
-            await audioContext.resume();
-        }
+  try {
+    detectionContext =
+      new AudioContextClass();
 
-        microphoneSource =
-            audioContext.createMediaStreamSource(
-                stream
-            );
+    detectionSource =
+      detectionContext
+        .createMediaStreamSource(stream);
 
-        analyser = audioContext.createAnalyser();
+    detectionAnalyser =
+      detectionContext.createAnalyser();
 
-        analyser.fftSize = 1024;
+    detectionAnalyser.fftSize = 2048;
 
-        microphoneSource.connect(analyser);
+    detectionSource.connect(
+      detectionAnalyser
+    );
 
-        const samples = new Float32Array(
-            analyser.fftSize
-        );
-
-        let consecutiveFrames = 0;
-
-        function detect() {
-            if (
-                !isRecording ||
-                !analyser ||
-                firstSpeechAt !== null
-            ) {
-                return;
-            }
-
-            analyser.getFloatTimeDomainData(
-                samples
-            );
-
-            let sum = 0;
-
-            for (const sample of samples) {
-                sum += sample * sample;
-            }
-
-            const rms = Math.sqrt(
-                sum / samples.length
-            );
-
-            if (rms > 0.025) {
-                consecutiveFrames++;
-            } else {
-                consecutiveFrames = 0;
-            }
-
-            if (consecutiveFrames >= 3) {
-                firstSpeechAt = performance.now();
-
-                measuredResponseDelay = Math.max(
-                    0,
-                    (firstSpeechAt -
-                        recordingStartedAt) /
-                        1000
-                );
-
-                return;
-            }
-
-            voiceDetectionFrame =
-                requestAnimationFrame(detect);
-        }
-
-        detect();
-    } catch (error) {
-        console.warn(
-            "Response delay measurement unavailable:",
-            error
-        );
-
-        measuredResponseDelay = null;
+    if (
+      detectionContext.state ===
+      "suspended"
+    ) {
+      await detectionContext.resume();
     }
+
+    const values =
+      new Float32Array(
+        detectionAnalyser.fftSize
+      );
+
+    let consecutiveFrames = 0;
+
+    function detect() {
+      if (
+        !isRecording ||
+        !detectionAnalyser
+      ) {
+        return;
+      }
+
+      detectionAnalyser
+        .getFloatTimeDomainData(values);
+
+      let sum = 0;
+
+      for (const value of values) {
+        sum += value * value;
+      }
+
+      const rms = Math.sqrt(
+        sum / values.length
+      );
+
+      if (rms > 0.025) {
+        consecutiveFrames++;
+      } else {
+        consecutiveFrames = 0;
+      }
+
+      if (
+        consecutiveFrames >= 3 &&
+        firstSpeechAt === null
+      ) {
+        firstSpeechAt =
+          performance.now();
+
+        responseDelay = Math.max(
+          0,
+          (
+            firstSpeechAt -
+            recordingStartedAt
+          ) / 1000
+        );
+      }
+
+      detectionFrame =
+        requestAnimationFrame(detect);
+    }
+
+    detectionFrame =
+      requestAnimationFrame(detect);
+
+  } catch (error) {
+    console.warn(
+      "Voice detection unavailable:",
+      error
+    );
+
+    stopVoiceDetection();
+  }
 }
 
-/* =========================================
-   CONVERT RECORDING TO WAV PCM16
+function stopVoiceDetection() {
+  if (detectionFrame !== null) {
+    cancelAnimationFrame(
+      detectionFrame
+    );
+  }
 
-   Browser recording:
-   WebM / Ogg / MP4
+  detectionFrame = null;
 
-   Server recording:
-   Mono WAV PCM16
-   ========================================= */
+  try {
+    detectionSource?.disconnect();
+    detectionAnalyser?.disconnect();
+  } catch {}
 
-async function convertToWav(blob) {
-    const AudioContextClass =
-        window.AudioContext ||
-        window.webkitAudioContext;
+  if (detectionContext) {
+    detectionContext
+      .close()
+      .catch(() => {});
+  }
 
-    if (!AudioContextClass) {
-        throw new Error(
-            "Audio conversion is not supported."
-        );
-    }
-
-    const context = new AudioContextClass();
-
-    try {
-        const arrayBuffer =
-            await blob.arrayBuffer();
-
-        const decoded =
-            await context.decodeAudioData(
-                arrayBuffer.slice(0)
-            );
-
-        const channelCount =
-            decoded.numberOfChannels;
-
-        const sampleRate =
-            decoded.sampleRate;
-
-        const sampleCount =
-            decoded.length;
-
-        const mono =
-            new Float32Array(sampleCount);
-
-        for (
-            let channel = 0;
-            channel < channelCount;
-            channel++
-        ) {
-            const channelData =
-                decoded.getChannelData(channel);
-
-            for (
-                let i = 0;
-                i < sampleCount;
-                i++
-            ) {
-                mono[i] +=
-                    channelData[i] / channelCount;
-            }
-        }
-
-        const bytesPerSample = 2;
-
-        const dataSize =
-            sampleCount * bytesPerSample;
-
-        const buffer =
-            new ArrayBuffer(44 + dataSize);
-
-        const view =
-            new DataView(buffer);
-
-        function writeString(offset, value) {
-            for (
-                let i = 0;
-                i < value.length;
-                i++
-            ) {
-                view.setUint8(
-                    offset + i,
-                    value.charCodeAt(i)
-                );
-            }
-        }
-
-        writeString(0, "RIFF");
-
-        view.setUint32(
-            4,
-            36 + dataSize,
-            true
-        );
-
-        writeString(8, "WAVE");
-        writeString(12, "fmt ");
-
-        view.setUint32(16, 16, true);
-        view.setUint16(20, 1, true);
-        view.setUint16(22, 1, true);
-
-        view.setUint32(
-            24,
-            sampleRate,
-            true
-        );
-
-        view.setUint32(
-            28,
-            sampleRate * 2,
-            true
-        );
-
-        view.setUint16(32, 2, true);
-        view.setUint16(34, 16, true);
-
-        writeString(36, "data");
-
-        view.setUint32(
-            40,
-            dataSize,
-            true
-        );
-
-        let offset = 44;
-
-        for (let i = 0; i < mono.length; i++) {
-            const sample = Math.max(
-                -1,
-                Math.min(1, mono[i])
-            );
-
-            const pcm = sample < 0
-                ? sample * 32768
-                : sample * 32767;
-
-            view.setInt16(
-                offset,
-                pcm,
-                true
-            );
-
-            offset += 2;
-        }
-
-        return new Blob(
-            [buffer],
-            { type: "audio/wav" }
-        );
-    } finally {
-        try {
-            await context.close();
-        } catch (_) {}
-    }
+  detectionContext = null;
+  detectionSource = null;
+  detectionAnalyser = null;
 }
 
 /* =========================================
@@ -807,1366 +752,1627 @@ async function convertToWav(blob) {
    ========================================= */
 
 async function readWorkerResponse(response) {
-    const raw = await response.text();
+  const raw = await response.text();
 
-    let data;
+  let data;
 
-    try {
-        data = JSON.parse(raw);
-    } catch (_) {
-        throw new Error(
-            `Server returned an invalid response (HTTP ${response.status}).`
-        );
-    }
+  try {
+    data = JSON.parse(raw);
+  } catch {
+    const error = new Error(
+      "Server returned an invalid response."
+    );
 
-    if (!response.ok || !data?.success) {
-        throw new Error(
-            data?.error ||
-            data?.message ||
-            `Request failed (HTTP ${response.status}).`
-        );
-    }
+    error.status = response.status;
+    error.responseText =
+      raw.slice(0, 1500);
 
-    return data;
+    throw error;
+  }
+
+  if (!response.ok || data.success === false) {
+    const error = new Error(
+      data.error ||
+      `Request failed (${response.status}).`
+    );
+
+    error.status = response.status;
+    error.details = data;
+
+    throw error;
+  }
+
+  return data;
+}
+
+function isRetryable(error) {
+  return (
+    error instanceof TypeError ||
+    [429, 502, 503, 504]
+      .includes(error.status)
+  );
 }
 
 async function postAudio(
-    endpoint,
-    audio,
-    referenceText = null
+  endpoint,
+  audio,
+  referenceText = "",
+  attempts = 3
 ) {
-    const maximumAttempts = 2;
+  let lastError = null;
 
-    for (
-        let attempt = 1;
-        attempt <= maximumAttempts;
-        attempt++
-    ) {
-        const form = new FormData();
+  for (
+    let attempt = 1;
+    attempt <= attempts;
+    attempt++
+  ) {
+    try {
+      const form = new FormData();
 
+      form.append(
+        "audio",
+        audio,
+        "recording.wav"
+      );
+
+      if (referenceText) {
         form.append(
-            "audio",
-            audio,
-            "recording.wav"
+          "text",
+          referenceText
         );
+      }
 
-        if (referenceText !== null) {
-            form.append(
-                "text",
-                referenceText
-            );
+      const response = await fetch(
+        endpoint,
+        {
+          method: "POST",
+          body: form
         }
+      );
 
-        try {
-            const response = await fetch(
-                endpoint,
-                {
-                    method: "POST",
-                    body: form
-                }
-            );
+      return await readWorkerResponse(
+        response
+      );
 
-            if (
-                [502, 503, 504].includes(
-                    response.status
-                ) &&
-                attempt < maximumAttempts
-            ) {
-                await wait(3000);
-                continue;
-            }
+    } catch (error) {
+      lastError = error;
 
-            return await readWorkerResponse(
-                response
-            );
-        } catch (error) {
-            if (
-                error instanceof TypeError &&
-                attempt < maximumAttempts
-            ) {
-                await wait(3000);
-                continue;
-            }
-
-            throw error;
+      console.warn(
+        "FluentTrack audio request:",
+        {
+          endpoint,
+          attempt,
+          status: error.status,
+          message: error.message,
+          details: error.details || null
         }
+      );
+
+      if (
+        attempt >= attempts ||
+        !isRetryable(error)
+      ) {
+        throw error;
+      }
+
+      setMessage(
+        `Audio service is retrying (${attempt + 1}/${attempts})...`
+      );
+
+      await wait(
+        attempt * 3000
+      );
     }
+  }
 
+  throw lastError;
+}
+
+async function transcribeRecording(audio) {
+  const data = await postAudio(
+    TRANSCRIBE_URL,
+    audio,
+    "",
+    2
+  );
+
+  const transcript =
+    data.transcript ??
+    data.text ??
+    data.result?.text;
+
+  if (
+    typeof transcript !== "string" ||
+    !transcript.trim()
+  ) {
     throw new Error(
-        "The audio service is temporarily unavailable."
+      "No speech was recognised."
     );
+  }
+
+  return transcript.trim();
 }
-
-/* =========================================
-   WHISPER TRANSCRIPTION
-   ========================================= */
-
-async function transcribeRecording() {
-    if (!recordedAudio) {
-        throw new Error(
-            "No recorded audio is available."
-        );
-    }
-
-    const data = await postAudio(
-        TRANSCRIBE_URL,
-        recordedAudio
-    );
-
-    const transcript =
-        typeof data.transcript === "string"
-            ? data.transcript.trim()
-            : "";
-
-    if (!transcript) {
-        throw new Error(
-            "No speech was detected. Please try again."
-        );
-    }
-
-    return transcript;
-}
-
-/* =========================================
-   TEXT-BASED SPEAKING ANALYSIS
-   ========================================= */
 
 async function requestSpeakingAnalysis(
-    transcript
+  transcript
 ) {
-    const response = await fetch(
-        ANALYSIS_URL,
-        {
-            method: "POST",
+  const response = await fetch(
+    ANALYSIS_URL,
+    {
+      method: "POST",
 
-            headers: {
-                "Content-Type": "application/json"
-            },
+      headers: {
+        "Content-Type":
+          "application/json"
+      },
 
-            body: JSON.stringify({
-                transcript,
-                topic: currentQuestion,
-                duration_seconds: RECORDING_TIME
-            })
-        }
-    );
-
-    const data =
-        await readWorkerResponse(response);
-
-    if (!data.feedback) {
-        throw new Error(
-            "Speaking feedback is missing."
-        );
+      body: JSON.stringify({
+        transcript,
+        topic: currentQuestion,
+        duration_seconds: RECORDING_TIME
+      })
     }
+  );
 
-    return data.feedback;
+  const data =
+    await readWorkerResponse(response);
+
+  return (
+    data.feedback ??
+    data.analysis ??
+    data.result
+  );
 }
-
-/* =========================================
-   PRONUNCIATION ANALYSIS
-   ========================================= */
 
 async function requestPronunciation(
-    transcript
+  audio,
+  transcript
 ) {
-    if (!recordedAudio) {
-        throw new Error(
-            "Recorded audio is unavailable."
-        );
-    }
+  const data = await postAudio(
+    PRONUNCIATION_URL,
+    audio,
+    transcript,
+    3
+  );
 
-    const data = await postAudio(
-        PRONUNCIATION_URL,
-        recordedAudio,
-        transcript
+  const pronunciation =
+    data.pronunciation ??
+    data.result?.pronunciation;
+
+  if (
+    !pronunciation ||
+    typeof pronunciation !== "object"
+  ) {
+    throw new Error(
+      "Pronunciation scores were not returned."
     );
+  }
 
-    if (
-        !data.pronunciationEvaluated ||
-        !data.pronunciation
-    ) {
-        throw new Error(
-            "Pronunciation could not be evaluated."
-        );
-    }
-
-    return data.pronunciation;
+  return pronunciation;
 }
 
 /* =========================================
-   OPEN QUICK RESPONSE
+   QUICK RESPONSE INTERFACE
    ========================================= */
 
-function openQuickResponse() {
-    if (!currentLevel) return;
+function openQuickExercise() {
+  if (!currentLevel) return;
 
-    if (exerciseCompleted) {
-        setStatus(
-            "You have already completed Quick Response in this session."
-        );
-
-        return;
-    }
-
-    hide("exerciseList");
-    show("quickWorkspace");
-
-    hide("transcriptSection");
-    hide("quickFeedback");
-    hide("stopQuickBtn");
-    hide("recordingIndicator");
-
-    show("startQuickBtn");
-
-    disable("startQuickBtn", false);
-    disable("closeExercise", false);
-
-    setText(
-        "exerciseTimer",
-        formatTimer(RECORDING_TIME)
+  if (completedExercises >= 1) {
+    setStatus(
+      "Quick Response is already completed for this session."
     );
 
-    setText(
-        "timerLabel",
-        "SPEAKING TIME"
+    return;
+  }
+
+  show("quickWorkspace");
+
+  setText(
+    "questionText",
+    currentQuestion
+  );
+
+  setText(
+    "exerciseTimer",
+    formatTimer(RECORDING_TIME)
+  );
+
+  setText(
+    "timerLabel",
+    "SPEAKING TIME"
+  );
+
+  $("quickWorkspace")?.scrollIntoView({
+    behavior: "smooth",
+    block: "start"
+  });
+}
+
+function closeQuickExercise() {
+  if (
+    isPreparing ||
+    isRecording ||
+    isTranscribing ||
+    isAnalyzing
+  ) {
+    setMessage(
+      "Please finish the current operation first."
     );
 
-    setText(
-        "questionText",
-        currentQuestion
-    );
+    return;
+  }
 
-    setMessage("");
-
-    $("quickWorkspace")?.scrollIntoView({
-        behavior: "smooth",
-        block: "start"
-    });
+  hide("quickWorkspace");
 }
 
 /* =========================================
-   PREPARATION: 5 SECONDS
+   PREPARATION
    ========================================= */
 
 async function startQuickExercise() {
-    if (
-        isPreparing ||
-        isRecording ||
-        isTranscribing ||
-        isAnalyzing
-    ) {
-        return;
+  if (
+    isPreparing ||
+    isRecording ||
+    isTranscribing ||
+    isAnalyzing
+  ) {
+    return;
+  }
+
+  const thisOperation = ++operationId;
+
+  recordedAudio = null;
+  wavAudio = null;
+
+  audioChunks = [];
+
+  latestFeedback = null;
+  latestPronunciation = null;
+
+  firstSpeechAt = null;
+  responseDelay = null;
+
+  hide("transcriptSection");
+  hide("quickFeedback");
+  hide("recordingIndicator");
+  hide("stopQuickBtn");
+
+  disable("startQuickBtn", true);
+
+  setMessage(
+    "Allow microphone access to begin."
+  );
+
+  try {
+    currentStream =
+      await navigator.mediaDevices
+        .getUserMedia({
+          audio: {
+            echoCancellation: true,
+            noiseSuppression: true,
+            autoGainControl: true
+          }
+        });
+
+    if (thisOperation !== operationId) {
+      stopTracks();
+      return;
     }
 
-    if (
-        !navigator.mediaDevices?.getUserMedia ||
-        typeof MediaRecorder === "undefined"
-    ) {
-        setMessage(
-            "Audio recording is not supported in this browser.",
-            "error"
-        );
+    isPreparing = true;
 
-        return;
-    }
+    let remaining =
+      PREPARATION_TIME;
 
-    operationId++;
-
-    const thisOperation = operationId;
-
-    recordedAudio = null;
-    audioChunks = [];
-
-    latestTextFeedback = null;
-    latestPronunciation = null;
-
-    firstSpeechAt = null;
-    measuredResponseDelay = null;
-
-    hide("transcriptSection");
-    hide("quickFeedback");
-
-    disable("startQuickBtn");
-    disable("closeExercise");
-
-    setMessage(
-        "Allow microphone access to continue."
+    setText(
+      "timerLabel",
+      "PREPARATION"
     );
 
-    try {
-        currentStream =
-            await navigator.mediaDevices.getUserMedia({
-                audio: {
-                    echoCancellation: true,
-                    noiseSuppression: true,
-                    autoGainControl: true
-                }
-            });
+    setText(
+      "exerciseTimer",
+      formatTimer(remaining)
+    );
 
-        if (thisOperation !== operationId) {
-            await releaseAudio();
-            return;
+    setMessage(
+      "Read the question and prepare your answer."
+    );
+
+    preparationTimer =
+      setInterval(() => {
+        remaining--;
+
+        setText(
+          "exerciseTimer",
+          formatTimer(remaining)
+        );
+
+        if (remaining <= 0) {
+          clearInterval(
+            preparationTimer
+          );
+
+          preparationTimer = null;
+
+          beginQuickRecording(
+            thisOperation
+          );
         }
+      }, 1000);
 
-        isPreparing = true;
+  } catch (error) {
+    console.error(
+      "Microphone error:",
+      error
+    );
 
-        let remaining = PREPARATION_TIME;
+    stopTracks();
 
-        setText(
-            "timerLabel",
-            "PREPARE"
-        );
+    isPreparing = false;
 
-        setText(
-            "exerciseTimer",
-            `00:0${remaining}`
-        );
+    disable(
+      "startQuickBtn",
+      false
+    );
 
-        setMessage(
-            "Read the question and prepare your answer."
-        );
-
-        preparationInterval = setInterval(
-            async () => {
-                if (
-                    thisOperation !== operationId
-                ) {
-                    clearAllTimers();
-                    return;
-                }
-
-                remaining--;
-
-                setText(
-                    "exerciseTimer",
-                    `00:0${Math.max(0, remaining)}`
-                );
-
-                if (remaining <= 0) {
-                    clearInterval(
-                        preparationInterval
-                    );
-
-                    preparationInterval = null;
-
-                    isPreparing = false;
-
-                    await beginRecording(
-                        thisOperation
-                    );
-                }
-            },
-            1000
-        );
-    } catch (error) {
-        console.error(
-            "Microphone error:",
-            error
-        );
-
-        isPreparing = false;
-
-        await releaseAudio();
-
-        disable("startQuickBtn", false);
-        disable("closeExercise", false);
-
-        setMessage(
-            "Microphone access was not available. Check your browser permissions and try again.",
-            "error"
-        );
-    }
+    setMessage(
+      "Microphone access failed. Check your browser permissions.",
+      "error"
+    );
+  }
 }
 
 /* =========================================
-   RECORDING: 30 SECONDS
+   RECORDING
    ========================================= */
 
-async function beginRecording(thisOperation) {
-    if (
-        !currentStream ||
-        thisOperation !== operationId
-    ) {
-        return;
-    }
+async function beginQuickRecording(
+  thisOperation
+) {
+  if (
+    thisOperation !== operationId ||
+    !currentStream
+  ) {
+    return;
+  }
 
-    try {
-        const mimeType =
-            getSupportedMimeType();
+  try {
+    const mimeType =
+      chooseRecordingMimeType();
 
-        mediaRecorder = mimeType
-            ? new MediaRecorder(
-                currentStream,
-                { mimeType }
-            )
-            : new MediaRecorder(
-                currentStream
-            );
+    mediaRecorder = mimeType
+      ? new MediaRecorder(
+          currentStream,
+          { mimeType }
+        )
+      : new MediaRecorder(
+          currentStream
+        );
 
-        audioChunks = [];
+    audioChunks = [];
 
-        mediaRecorder.ondataavailable =
-            event => {
-                if (event.data?.size > 0) {
-                    audioChunks.push(
-                        event.data
-                    );
-                }
-            };
+    mediaRecorder.ondataavailable =
+      event => {
+        if (event.data.size > 0) {
+          audioChunks.push(
+            event.data
+          );
+        }
+      };
 
-        mediaRecorder.onerror = event => {
-            console.error(
-                "Recording error:",
-                event
-            );
-        };
+    isPreparing = false;
+    isRecording = true;
 
-        mediaRecorder.start(250);
+    firstSpeechAt = null;
+    responseDelay = null;
 
-        isRecording = true;
+    recordingStartedAt =
+      performance.now();
 
-        recordingStartedAt =
-            performance.now();
+    mediaRecorder.start(250);
 
-        firstSpeechAt = null;
-        measuredResponseDelay = null;
+    startVoiceDetection(
+      currentStream
+    );
 
-        hide("startQuickBtn");
-        show("stopQuickBtn");
-        show("recordingIndicator");
+    show("recordingIndicator");
+    show("stopQuickBtn");
 
-        disable("stopQuickBtn", false);
+    setText(
+      "timerLabel",
+      "SPEAKING TIME"
+    );
+
+    setText(
+      "exerciseTimer",
+      formatTimer(RECORDING_TIME)
+    );
+
+    setMessage(
+      "Speak naturally. Give your opinion and explain why."
+    );
+
+    recordingTimer =
+      setInterval(() => {
+        const elapsed =
+          (
+            performance.now() -
+            recordingStartedAt
+          ) / 1000;
+
+        const remaining =
+          Math.max(
+            0,
+            RECORDING_TIME - elapsed
+          );
 
         setText(
-            "timerLabel",
-            "SPEAKING"
+          "exerciseTimer",
+          formatTimer(remaining)
         );
 
-        setText(
-            "exerciseTimer",
-            formatTimer(RECORDING_TIME)
-        );
+        if (remaining <= 0) {
+          stopQuickRecording();
+        }
+      }, 100);
 
-        setMessage(
-            "Speak naturally. Give a reason or a short example."
-        );
+  } catch (error) {
+    console.error(
+      "Recording start error:",
+      error
+    );
 
-        startVoiceDetection(
-            currentStream
-        );
+    isPreparing = false;
+    isRecording = false;
 
-        timerInterval = setInterval(() => {
-            if (!isRecording) return;
+    stopVoiceDetection();
+    stopTracks();
 
-            const elapsed =
-                (performance.now() -
-                    recordingStartedAt) /
-                1000;
+    disable(
+      "startQuickBtn",
+      false
+    );
 
-            const remaining = Math.max(
-                0,
-                RECORDING_TIME - elapsed
-            );
-
-            setText(
-                "exerciseTimer",
-                formatTimer(remaining)
-            );
-
-            if (remaining <= 0) {
-                stopQuickRecording();
-            }
-        }, 200);
-    } catch (error) {
-        console.error(
-            "Could not start recording:",
-            error
-        );
-
-        isRecording = false;
-
-        await releaseAudio();
-
-        hide("recordingIndicator");
-        hide("stopQuickBtn");
-        show("startQuickBtn");
-
-        disable("startQuickBtn", false);
-        disable("closeExercise", false);
-
-        setMessage(
-            "Could not start recording. Please try again.",
-            "error"
-        );
-    }
+    setMessage(
+      "Recording could not start. Please try again.",
+      "error"
+    );
+  }
 }
 
 /* =========================================
-   WAIT FOR RECORDER TO FINISH
+   FINISH MEDIA RECORDER
    ========================================= */
 
 function finishMediaRecorder() {
-    return new Promise((resolve, reject) => {
-        if (
-            !mediaRecorder ||
-            mediaRecorder.state === "inactive"
-        ) {
-            resolve();
-            return;
-        }
+  return new Promise(
+    (resolve, reject) => {
+      const recorder = mediaRecorder;
 
-        const recorder = mediaRecorder;
+      if (!recorder) {
+        reject(
+          new Error(
+            "Recorder is unavailable."
+          )
+        );
 
-        recorder.onstop = () => {
-            resolve();
-        };
+        return;
+      }
 
-        recorder.onerror = event => {
-            reject(
-                event.error ||
-                new Error("Recording failed.")
-            );
-        };
+      if (recorder.state === "inactive") {
+        resolve(
+          new Blob(
+            audioChunks,
+            {
+              type:
+                recorder.mimeType ||
+                "audio/webm"
+            }
+          )
+        );
 
-        try {
-            recorder.stop();
-        } catch (error) {
-            reject(error);
-        }
-    });
+        return;
+      }
+
+      recorder.onstop = () => {
+        resolve(
+          new Blob(
+            audioChunks,
+            {
+              type:
+                recorder.mimeType ||
+                "audio/webm"
+            }
+          )
+        );
+      };
+
+      recorder.onerror = event => {
+        reject(
+          event.error ||
+          new Error(
+            "Recording failed."
+          )
+        );
+      };
+
+      try {
+        recorder.stop();
+      } catch (error) {
+        reject(error);
+      }
+    }
+  );
 }
 
 /* =========================================
-   STOP RECORDING + AUTOMATIC WHISPER
+   STOP + WHISPER
    ========================================= */
 
 async function stopQuickRecording() {
-    if (!isRecording) return;
+  if (!isRecording) return;
 
-    isRecording = false;
-    isTranscribing = true;
+  isRecording = false;
+  isTranscribing = true;
 
-    clearAllTimers();
+  clearTimers();
 
-    disable("stopQuickBtn");
-    disable("closeExercise");
+  disable("stopQuickBtn", true);
 
-    hide("recordingIndicator");
+  hide("recordingIndicator");
+  hide("stopQuickBtn");
+
+  stopVoiceDetection();
+
+  setText(
+    "timerLabel",
+    "PROCESSING"
+  );
+
+  setMessage(
+    "Recording finished. Preparing your transcript..."
+  );
+
+  try {
+    recordedAudio =
+      await finishMediaRecorder();
+
+    stopTracks();
+
+    mediaRecorder = null;
+
+    if (
+      !recordedAudio ||
+      recordedAudio.size === 0
+    ) {
+      throw new Error(
+        "No audio was recorded."
+      );
+    }
+
+    wavAudio =
+      await convertToWav(
+        recordedAudio
+      );
+
+    setMessage(
+      "Transcribing your speech with Whisper..."
+    );
+
+    const transcript =
+      await transcribeRecording(
+        wavAudio
+      );
+
+    $("quickTranscript").value =
+      transcript;
+
+    show("transcriptSection");
+
+    disable(
+      "analyzeQuickBtn",
+      false
+    );
 
     setText(
-        "timerLabel",
-        "PROCESSING"
+      "timerLabel",
+      "TRANSCRIPT READY"
     );
 
     setMessage(
-        "Processing your recording..."
+      "Check your transcript and edit any incorrectly recognised words."
     );
 
-    try {
-        await stopVoiceDetection();
+  } catch (error) {
+    console.error(
+      "Transcription error:",
+      error
+    );
 
-        await finishMediaRecorder();
+    show("transcriptSection");
 
-        stopMicrophoneTracks();
+    disable(
+      "analyzeQuickBtn",
+      false
+    );
 
-        const mimeType =
-            mediaRecorder?.mimeType ||
-            audioChunks[0]?.type ||
-            "audio/webm";
+    setMessage(
+      `Transcription failed: ${error.message}. You can type your answer manually or retry.`,
+      "error"
+    );
 
-        const rawAudio = new Blob(
-            audioChunks,
-            { type: mimeType }
-        );
+  } finally {
+    isTranscribing = false;
 
-        if (rawAudio.size === 0) {
-            throw new Error(
-                "The recording is empty."
-            );
-        }
+    stopTracks();
 
-        setMessage(
-            "Converting your recording..."
-        );
+    mediaRecorder = null;
 
-        recordedAudio =
-            await convertToWav(rawAudio);
-
-        console.log(
-            "Quick Response WAV:",
-            {
-                type: recordedAudio.type,
-                size: recordedAudio.size
-            }
-        );
-
-        setMessage(
-            "Transcribing your answer with Whisper..."
-        );
-
-        const transcript =
-            await transcribeRecording();
-
-        $("quickTranscript").value =
-            transcript;
-
-        show("transcriptSection");
-
-        hide("stopQuickBtn");
-        hide("startQuickBtn");
-
-        setText(
-            "timerLabel",
-            "COMPLETE"
-        );
-
-        setMessage(
-            "Your transcript is ready. Check it and correct any mistakes before analysis.",
-            "success"
-        );
-    } catch (error) {
-        console.error(
-            "Quick Response transcription error:",
-            error
-        );
-
-        await releaseAudio();
-
-        $("quickTranscript").value = "";
-
-        show("transcriptSection");
-        show("startQuickBtn");
-
-        hide("stopQuickBtn");
-
-        disable("startQuickBtn", false);
-
-        setMessage(
-            `Transcription failed: ${error.message} You can type your answer manually, but pronunciation requires a valid recording.`,
-            "error"
-        );
-    } finally {
-        isTranscribing = false;
-
-        disable("closeExercise", false);
-
-        mediaRecorder = null;
-    }
+    disable(
+      "startQuickBtn",
+      false
+    );
+  }
 }
 
 /* =========================================
-   FEEDBACK HELPERS
+   FEEDBACK NORMALISATION
    ========================================= */
 
-function getCriteria(feedback) {
+function firstDefined(...values) {
+  for (const value of values) {
     if (
-        feedback?.criteria &&
-        typeof feedback.criteria === "object"
+      value !== null &&
+      value !== undefined &&
+      value !== ""
     ) {
-        return feedback.criteria;
+      return value;
     }
+  }
 
-    if (
-        feedback?.scores &&
-        typeof feedback.scores === "object"
-    ) {
-        return feedback.scores;
-    }
+  return null;
+}
 
-    return feedback || {};
+function unwrapScore(value) {
+  if (
+    value &&
+    typeof value === "object"
+  ) {
+    return firstDefined(
+      value.score,
+      value.value,
+      value.rating
+    );
+  }
+
+  return value;
 }
 
 function getCriterion(
-    criteria,
-    names
+  feedback,
+  names
 ) {
+  const sources = [
+    feedback.criteria,
+    feedback.scores,
+    feedback.metrics,
+    feedback
+  ].filter(Boolean);
+
+  for (const source of sources) {
     for (const name of names) {
-        if (criteria[name] !== undefined) {
-            const value = criteria[name];
+      const value =
+        unwrapScore(source[name]);
 
-            if (
-                typeof value === "object" &&
-                value !== null
-            ) {
-                return (
-                    value.score ??
-                    value.value ??
-                    null
-                );
-            }
-
-            return value;
-        }
+      if (
+        value !== null &&
+        value !== undefined &&
+        value !== ""
+      ) {
+        return value;
+      }
     }
+  }
 
-    return null;
+  return null;
+}
+
+function getPronunciationPercent(
+  pronunciation
+) {
+  const scores =
+    pronunciation?.scores || {};
+
+  return firstDefined(
+    scores.total,
+    scores.accuracy,
+    pronunciation?.total,
+    pronunciation?.accuracy,
+    pronunciation?.score
+  );
 }
 
 function renderList(id, value) {
-    const container = $(id);
+  const container = $(id);
 
-    if (!container) return;
+  if (!container) return;
 
-    container.replaceChildren();
+  container.replaceChildren();
 
-    if (
-        Array.isArray(value) &&
-        value.length
-    ) {
-        const list =
-            document.createElement("ul");
+  const items = Array.isArray(value)
+    ? value
+    : typeof value === "string"
+      ? [value]
+      : [];
 
-        value.forEach(item => {
-            const li =
-                document.createElement("li");
-
-            if (typeof item === "string") {
-                li.textContent = item;
-            } else if (
-                item &&
-                typeof item === "object"
-            ) {
-                li.textContent =
-                    item.message ||
-                    item.feedback ||
-                    item.description ||
-                    JSON.stringify(item);
-            }
-
-            if (li.textContent) {
-                list.appendChild(li);
-            }
-        });
-
-        if (list.children.length) {
-            container.appendChild(list);
-            return;
-        }
-    }
-
-    if (typeof value === "string" && value) {
-        container.textContent = value;
-        return;
-    }
-
+  if (!items.length) {
     container.textContent =
-        "No specific feedback available.";
+      "No specific points were returned.";
+
+    return;
+  }
+
+  const list =
+    document.createElement("ul");
+
+  items.forEach(item => {
+    const li =
+      document.createElement("li");
+
+    if (typeof item === "string") {
+      li.textContent = item;
+    } else if (item && typeof item === "object") {
+      li.textContent = String(
+        firstDefined(
+          item.message,
+          item.feedback,
+          item.description,
+          item.explanation,
+          item.suggestion,
+          item.text,
+          ""
+        )
+      );
+    }
+
+    if (li.textContent) {
+      list.appendChild(li);
+    }
+  });
+
+  if (list.children.length) {
+    container.appendChild(list);
+  } else {
+    container.textContent =
+      "No specific points were returned.";
+  }
 }
 
-function renderBetterAnswer(feedback) {
-    const container =
-        $("quickBetterAnswer");
+function getBetterAnswer(feedback) {
+  const direct = firstDefined(
+    feedback.improved_answer,
+    feedback.better_answer,
+    feedback.model_answer,
+    feedback.improved_version,
+    feedback.example_answer,
+    feedback.corrected_answer,
+    feedback.example
+  );
 
-    if (!container) return;
+  if (typeof direct === "string") {
+    return direct;
+  }
 
-    container.replaceChildren();
+  const collections = [
+    feedback.example_answers,
+    feedback.examples,
+    feedback.model_answers,
+    feedback.suggestions
+  ];
 
-    const value =
-        feedback.improved_answer ??
-        feedback.better_answer ??
-        feedback.model_answer ??
-        feedback.improved_version ??
-        feedback.example_answer ??
-        feedback.example ??
-        null;
+  for (const collection of collections) {
+    if (
+      Array.isArray(collection) &&
+      collection.length
+    ) {
+      const first = collection[0];
 
-    if (typeof value === "string") {
-        container.textContent = value;
-        return;
-    }
+      if (typeof first === "string") {
+        return first;
+      }
 
-    if (Array.isArray(value)) {
-        renderList(
-            "quickBetterAnswer",
-            value
+      if (first && typeof first === "object") {
+        const text = firstDefined(
+          first.improved,
+          first.corrected,
+          first.answer,
+          first.text,
+          first.suggestion
         );
 
-        return;
+        if (typeof text === "string") {
+          return text;
+        }
+      }
     }
+  }
 
-    container.textContent =
-        "No alternative answer was returned.";
+  return "No alternative answer was returned.";
 }
-
-/* =========================================
-   RENDER TEXT FEEDBACK
-   ========================================= */
 
 function renderTextFeedback(feedback) {
-    const criteria =
-        getCriteria(feedback);
+  setText(
+    "quickScore",
+    formatTenScore(
+      firstDefined(
+        feedback.overall_score,
+        feedback.overall,
+        feedback.score,
+        feedback.total_score
+      )
+    )
+  );
 
-    const fluency = getCriterion(
-        criteria,
+  setText(
+    "quickFluency",
+    formatTenScore(
+      getCriterion(
+        feedback,
+        ["fluency"]
+      )
+    )
+  );
+
+  setText(
+    "quickGrammar",
+    formatTenScore(
+      getCriterion(
+        feedback,
         [
-            "fluency",
-            "coherence",
-            "coherence_fluency"
+          "grammar",
+          "grammatical_accuracy"
         ]
-    );
+      )
+    )
+  );
 
-    const grammar = getCriterion(
-        criteria,
+  setText(
+    "quickVocabulary",
+    formatTenScore(
+      getCriterion(
+        feedback,
         [
-            "grammar",
-            "grammar_accuracy"
+          "vocabulary",
+          "lexical_resource"
         ]
-    );
+      )
+    )
+  );
 
-    const vocabulary = getCriterion(
-        criteria,
+  setText(
+    "quickRelevance",
+    formatTenScore(
+      getCriterion(
+        feedback,
         [
-            "vocabulary",
-            "lexical_resource",
-            "vocab"
+          "relevance",
+          "task_achievement",
+          "task_response",
+          "topic_relevance"
         ]
-    );
+      )
+    )
+  );
 
-    const relevance = getCriterion(
-        criteria,
-        [
-            "relevance",
-            "task_response",
-            "arguments"
-        ]
-    );
+  renderList(
+    "quickStrengths",
+    firstDefined(
+      feedback.strengths,
+      feedback.what_went_well,
+      feedback.positive_feedback,
+      []
+    )
+  );
 
-    const overall =
-        feedback.overall_score ??
-        feedback.score ??
-        null;
+  renderList(
+    "quickImprovements",
+    firstDefined(
+      feedback.improvements,
+      feedback.areas_to_improve,
+      feedback.weaknesses,
+      feedback.feedback,
+      []
+    )
+  );
 
-    setText(
-        "quickScore",
-        formatTenScore(overall)
-    );
-
-    setText(
-        "quickFluency",
-        formatTenScore(fluency)
-    );
-
-    setText(
-        "quickGrammar",
-        formatTenScore(grammar)
-    );
-
-    setText(
-        "quickVocabulary",
-        formatTenScore(vocabulary)
-    );
-
-    setText(
-        "quickRelevance",
-        formatTenScore(relevance)
-    );
-
-    renderList(
-        "quickStrengths",
-        feedback.strengths ??
-        feedback.what_you_did_well ??
-        feedback.positive_feedback
-    );
-
-    renderList(
-        "quickImprovements",
-        feedback.improvements ??
-        feedback.areas_for_improvement ??
-        feedback.what_to_improve ??
-        feedback.weaknesses
-    );
-
-    renderBetterAnswer(feedback);
+  setText(
+    "quickBetterAnswer",
+    getBetterAnswer(feedback)
+  );
 }
 
-/* =========================================
-   RENDER PRONUNCIATION
-   ========================================= */
-
-function renderPronunciation(pronunciation) {
-    const scores =
-        pronunciation?.scores || {};
-
-    const accuracy =
-        getPronunciationPercent(
-            scores.accuracy
-        );
-
-    setText(
-        "quickPronunciation",
-        accuracy === null
-            ? "—"
-            : formatPercent(accuracy)
+function renderPronunciation(
+  pronunciation
+) {
+  const overall =
+    getPronunciationPercent(
+      pronunciation
     );
 
-    const pronunciationMetric =
-        $("quickPronunciation")?.parentElement;
+  setText(
+    "quickPronunciation",
+    formatPercent(overall)
+  );
 
-    if (!pronunciationMetric) return;
+  const existing =
+    $("quickPronunciationDetails");
 
-    const oldDetails =
-        $("quickPronunciationDetails");
+  if (existing) {
+    existing.remove();
+  }
 
-    oldDetails?.remove();
+  const container =
+    document.createElement("div");
 
-    const details =
-        document.createElement("small");
+  container.id =
+    "quickPronunciationDetails";
 
-    details.id =
-        "quickPronunciationDetails";
+  container.style.cssText =
+    "margin-top:12px;padding:14px;" +
+    "border:1px solid #dce7e1;" +
+    "border-radius:14px;";
 
-    details.style.fontSize = "11px";
-    details.style.lineHeight = "1.5";
-    details.style.color = "#6d756e";
+  const heading =
+    document.createElement("strong");
 
-    const overall =
-        getPronunciationPercent(
-            scores.total
-        );
+  heading.textContent =
+    "Pronunciation breakdown";
 
-    const fluency =
-        getPronunciationPercent(
-            scores.fluency
-        );
+  container.appendChild(heading);
 
-    const prosody =
-        getPronunciationPercent(
-            scores.prosodic
-        );
+  const scores =
+    pronunciation.scores || {};
 
-    details.textContent =
-        `Accuracy · Overall ${formatPercent(overall)} · ` +
-        `Speech fluency ${formatPercent(fluency)} · ` +
-        `Prosody ${formatPercent(prosody)}`;
+  const metrics = [
+    ["Accuracy", scores.accuracy],
+    ["Fluency", scores.fluency],
+    [
+      "Prosody",
+      firstDefined(
+        scores.prosodic,
+        scores.prosody
+      )
+    ],
+    [
+      "Completeness",
+      firstDefined(
+        scores.completeness,
+        pronunciation.completeness
+      )
+    ]
+  ];
 
-    pronunciationMetric.appendChild(
-        details
+  const grid =
+    document.createElement("div");
+
+  grid.style.cssText =
+    "display:grid;" +
+    "grid-template-columns:repeat(2,1fr);" +
+    "gap:10px;margin-top:12px;";
+
+  metrics.forEach(([label, value]) => {
+    const item =
+      document.createElement("div");
+
+    item.style.cssText =
+      "padding:10px;" +
+      "background:rgba(128,128,128,.07);" +
+      "border-radius:10px;";
+
+    const name =
+      document.createElement("div");
+
+    name.style.fontSize = "12px";
+    name.textContent = label;
+
+    const score =
+      document.createElement("strong");
+
+    score.style.fontSize = "19px";
+    score.textContent =
+      formatPercent(value);
+
+    item.append(name, score);
+    grid.appendChild(item);
+  });
+
+  container.appendChild(grid);
+
+  const words =
+    pronunciation.words ||
+    pronunciation.word_scores ||
+    [];
+
+  if (
+    Array.isArray(words) &&
+    words.length
+  ) {
+    const wordBox =
+      document.createElement("div");
+
+    wordBox.style.cssText =
+      "display:flex;flex-wrap:wrap;" +
+      "gap:6px;margin-top:14px;";
+
+    words.forEach(word => {
+      const text = firstDefined(
+        word.text,
+        word.word,
+        ""
+      );
+
+      if (!text) return;
+
+      const score = firstDefined(
+        word.score,
+        word.prob,
+        word.accuracy
+      );
+
+      const number = Number(score);
+
+      const percentage =
+        Number.isFinite(number)
+          ? number <= 1
+            ? number * 100
+            : number
+          : null;
+
+      const button =
+        document.createElement("button");
+
+      button.type = "button";
+
+      button.style.cssText =
+        "border:1px solid #dce7e1;" +
+        "border-radius:8px;" +
+        "padding:6px 9px;" +
+        "cursor:pointer;font:inherit;" +
+        "background:transparent;";
+
+      if (percentage !== null) {
+        button.style.color =
+          percentage >= 80
+            ? "#16834c"
+            : percentage >= 60
+              ? "#b77908"
+              : "#c24141";
+      }
+
+      button.textContent =
+        percentage === null
+          ? String(text)
+          : `${text} ${Math.round(percentage)}`;
+
+      button.addEventListener(
+        "click",
+        () => {
+          const phones =
+            Array.isArray(word.phones)
+              ? word.phones
+              : [];
+
+          const ipa = phones
+            .map(phone =>
+              phone.ipa || phone.text || ""
+            )
+            .join(" ");
+
+          const detail =
+            $("quickWordDetail");
+
+          if (detail) {
+            detail.textContent =
+              `${text} — ${formatPercent(score)}` +
+              (ipa ? ` · /${ipa}/` : "");
+          }
+        }
+      );
+
+      wordBox.appendChild(button);
+    });
+
+    container.appendChild(wordBox);
+
+    const detail =
+      document.createElement("p");
+
+    detail.id = "quickWordDetail";
+
+    detail.style.cssText =
+      "font-size:13px;opacity:.8;" +
+      "margin:10px 0 0;";
+
+    detail.textContent =
+      "Select a word to explore its sounds.";
+
+    container.appendChild(detail);
+
+    const weakWords = words
+      .map(word => ({
+        text: word.text || word.word,
+        score: Number(
+          firstDefined(
+            word.score,
+            word.prob,
+            word.accuracy
+          )
+        )
+      }))
+      .filter(word =>
+        word.text &&
+        Number.isFinite(word.score)
+      )
+      .map(word => ({
+        ...word,
+        percent:
+          word.score <= 1
+            ? word.score * 100
+            : word.score
+      }))
+      .filter(word =>
+        word.percent < 80
+      )
+      .sort((a, b) =>
+        a.percent - b.percent
+      )
+      .slice(0, 3);
+
+    const recommendation =
+      document.createElement("p");
+
+    recommendation.style.cssText =
+      "font-size:13px;margin:12px 0 0;";
+
+    recommendation.textContent =
+      weakWords.length
+        ? "Practise these words again: " +
+          weakWords
+            .map(word => word.text)
+            .join(", ")
+        : "No words were flagged below 80%.";
+
+    container.appendChild(
+      recommendation
     );
+  }
+
+  const metric =
+    $("quickPronunciation");
+
+  if (metric?.parentElement) {
+    metric.parentElement
+      .insertAdjacentElement(
+        "afterend",
+        container
+      );
+  }
 }
-
-/* =========================================
-   RESPONSE DELAY
-
-   Approximate microphone-energy measurement.
-   Not a validated hesitation metric.
-   ========================================= */
 
 function renderResponseDelay() {
-    if (
-        measuredResponseDelay === null ||
-        !Number.isFinite(
-            measuredResponseDelay
-        )
-    ) {
-        setText(
-            "quickResponseDelay",
-            "—"
-        );
-
-        return;
-    }
-
-    setText(
-        "quickResponseDelay",
-        `${measuredResponseDelay.toFixed(1)} s`
-    );
+  setText(
+    "quickResponseDelay",
+    responseDelay === null
+      ? "—"
+      : `${responseDelay.toFixed(1)} s`
+  );
 }
 
 /* =========================================
    AUTOMATIC ANALYSIS
-
-   Text feedback and pronunciation
-   run simultaneously.
    ========================================= */
 
 async function analyzeQuickAnswer() {
-    if (isAnalyzing) return;
+  if (
+    isAnalyzing ||
+    isTranscribing ||
+    isRecording
+  ) {
+    return;
+  }
 
-    const transcript =
-        $("quickTranscript")?.value.trim();
+  const transcript =
+    $("quickTranscript")
+      ?.value.trim();
 
-    if (!transcript) {
-        setMessage(
-            "Your transcript is empty.",
-            "error"
-        );
-
-        return;
-    }
-
-    isAnalyzing = true;
-
-    latestTextFeedback = null;
-    latestPronunciation = null;
-
-    disable("analyzeQuickBtn");
-    disable("closeExercise");
-
-    const transcriptInput =
-        $("quickTranscript");
-
-    if (transcriptInput) {
-        transcriptInput.disabled = true;
-    }
-
+  if (!transcript) {
     setMessage(
-        "Analyzing your speaking and pronunciation..."
+      "Enter or record your answer first.",
+      "error"
     );
 
-    try {
-        const textPromise =
-            requestSpeakingAnalysis(
-                transcript
-            );
+    return;
+  }
 
-        const pronunciationPromise =
-            recordedAudio
-                ? requestPronunciation(
-                    transcript
-                )
-                : Promise.resolve(null);
+  isAnalyzing = true;
 
-        const [
-            textResult,
-            pronunciationResult
-        ] = await Promise.allSettled([
-            textPromise,
-            pronunciationPromise
-        ]);
+  disable("analyzeQuickBtn", true);
+  disable("retryQuickBtn", true);
+  disable("finishQuickBtn", true);
+  disable("startQuickBtn", true);
 
-        if (
-            textResult.status === "fulfilled"
-        ) {
-            latestTextFeedback =
-                textResult.value;
-        } else {
-            console.error(
-                "Text feedback error:",
-                textResult.reason
-            );
-        }
+  hide("quickFeedback");
 
-        if (
-            pronunciationResult.status ===
-            "fulfilled"
-        ) {
-            latestPronunciation =
-                pronunciationResult.value;
-        } else {
-            console.error(
-                "Pronunciation error:",
-                pronunciationResult.reason
-            );
-        }
+  setMessage(
+    "Analyzing your answer and pronunciation automatically..."
+  );
 
-        if (!latestTextFeedback) {
-            throw new Error(
-                "Speaking feedback could not be generated."
-            );
-        }
+  try {
+    const textPromise =
+      requestSpeakingAnalysis(
+        transcript
+      );
 
-        renderTextFeedback(
-            latestTextFeedback
-        );
+    const pronunciationPromise =
+      wavAudio
+        ? requestPronunciation(
+            wavAudio,
+            transcript
+          )
+        : Promise.reject(
+            new Error(
+              "No recorded audio is available."
+            )
+          );
 
-        if (latestPronunciation) {
-            renderPronunciation(
-                latestPronunciation
-            );
-        } else {
-            setText(
-                "quickPronunciation",
-                "—"
-            );
+    const [
+      textResult,
+      pronunciationResult
+    ] = await Promise.allSettled([
+      textPromise,
+      pronunciationPromise
+    ]);
 
-            $("quickPronunciationDetails")
-                ?.remove();
-        }
-
-        renderResponseDelay();
-
-        show("quickFeedback");
-
-        hide("transcriptSection");
-
-        disable("finishQuickBtn", false);
-        disable("retryQuickBtn", false);
-
-        if (latestPronunciation) {
-            setMessage(
-                "Analysis complete.",
-                "success"
-            );
-        } else {
-            setMessage(
-                "Text feedback is ready. Pronunciation could not be assessed for this attempt.",
-                "normal"
-            );
-        }
-
-        $("quickFeedback")?.scrollIntoView({
-            behavior: "smooth",
-            block: "start"
-        });
-    } catch (error) {
-        console.error(
-            "Quick Response analysis error:",
-            error
-        );
-
-        setMessage(
-            `${error.message} Please try analyzing again.`,
-            "error"
-        );
-
-        show("transcriptSection");
-    } finally {
-        isAnalyzing = false;
-
-        disable("analyzeQuickBtn", false);
-        disable("closeExercise", false);
-
-        if (transcriptInput) {
-            transcriptInput.disabled = false;
-        }
+    if (
+      textResult.status === "rejected"
+    ) {
+      throw textResult.reason;
     }
+
+    const feedback =
+      textResult.value;
+
+    if (
+      !feedback ||
+      typeof feedback !== "object"
+    ) {
+      throw new Error(
+        "Speaking feedback was not returned."
+      );
+    }
+
+    latestFeedback = feedback;
+
+    renderTextFeedback(feedback);
+    renderResponseDelay();
+
+    if (
+      pronunciationResult.status ===
+      "fulfilled"
+    ) {
+      latestPronunciation =
+        pronunciationResult.value;
+
+      renderPronunciation(
+        latestPronunciation
+      );
+
+      setMessage(
+        "Your speaking and pronunciation feedback are ready.",
+        "success"
+      );
+
+    } else {
+      latestPronunciation = null;
+
+      setText(
+        "quickPronunciation",
+        "—"
+      );
+
+      const oldDetails =
+        $("quickPronunciationDetails");
+
+      if (oldDetails) {
+        oldDetails.remove();
+      }
+
+      console.error(
+        "Pronunciation error:",
+        pronunciationResult.reason
+      );
+
+      setMessage(
+        "Text feedback is ready. Pronunciation could not be assessed for this attempt.",
+        "warning"
+      );
+    }
+
+    show("quickFeedback");
+
+    $("quickFeedback")?.scrollIntoView({
+      behavior: "smooth",
+      block: "start"
+    });
+
+  } catch (error) {
+    console.error(
+      "Quick analysis error:",
+      error
+    );
+
+    setMessage(
+      `Analysis failed: ${error.message}. Please try again.`,
+      "error"
+    );
+
+  } finally {
+    isAnalyzing = false;
+
+    disable("analyzeQuickBtn", false);
+    disable("retryQuickBtn", false);
+    disable("finishQuickBtn", false);
+    disable("startQuickBtn", false);
+  }
 }
 
 /* =========================================
    RETRY EXERCISE
    ========================================= */
 
-async function retryQuickExercise() {
-    if (
-        isRecording ||
-        isPreparing ||
-        isTranscribing ||
-        isAnalyzing
-    ) {
-        return;
-    }
+function retryQuickExercise() {
+  if (
+    isPreparing ||
+    isRecording ||
+    isTranscribing ||
+    isAnalyzing
+  ) {
+    return;
+  }
 
-    operationId++;
+  operationId++;
 
-    clearAllTimers();
+  clearTimers();
+  stopVoiceDetection();
+  stopTracks();
 
-    await releaseAudio();
+  mediaRecorder = null;
+  audioChunks = [];
 
-    recordedAudio = null;
-    audioChunks = [];
+  recordedAudio = null;
+  wavAudio = null;
 
-    latestTextFeedback = null;
-    latestPronunciation = null;
+  latestFeedback = null;
+  latestPronunciation = null;
 
-    firstSpeechAt = null;
-    measuredResponseDelay = null;
+  firstSpeechAt = null;
+  responseDelay = null;
 
-    const transcript =
-        $("quickTranscript");
+  const transcript =
+    $("quickTranscript");
 
-    if (transcript) {
-        transcript.value = "";
-        transcript.disabled = false;
-    }
+  if (transcript) {
+    transcript.value = "";
+  }
 
-    hide("quickFeedback");
-    hide("transcriptSection");
-    hide("stopQuickBtn");
-    hide("recordingIndicator");
+  hide("quickFeedback");
+  hide("transcriptSection");
+  hide("recordingIndicator");
+  hide("stopQuickBtn");
 
-    show("startQuickBtn");
+  const details =
+    $("quickPronunciationDetails");
 
-    disable("startQuickBtn", false);
-    disable("analyzeQuickBtn", false);
+  if (details) {
+    details.remove();
+  }
 
-    setText(
-        "exerciseTimer",
-        formatTimer(RECORDING_TIME)
-    );
+  setText(
+    "exerciseTimer",
+    formatTimer(RECORDING_TIME)
+  );
 
-    setText(
-        "timerLabel",
-        "SPEAKING TIME"
-    );
+  setText(
+    "timerLabel",
+    "SPEAKING TIME"
+  );
 
-    setMessage(
-        "Ready for another attempt."
-    );
+  disable("startQuickBtn", false);
+
+  setMessage(
+    "Try the same question again. Focus on a clear answer and one supporting example."
+  );
+
+  $("quickWorkspace")?.scrollIntoView({
+    behavior: "smooth",
+    block: "start"
+  });
 }
 
 /* =========================================
-   COMPLETE EXERCISE
+   COMPLETE QUICK RESPONSE
    ========================================= */
 
 function completeQuickExercise() {
-    if (!latestTextFeedback) {
-        setMessage(
-            "Complete your speaking analysis first.",
-            "error"
-        );
-
-        return;
-    }
-
-    exerciseCompleted = true;
-
-    updateDailyProgress();
-
-    hide("quickWorkspace");
-    show("exerciseList");
-
-    disable("exercise-quick", true);
-
-    setStatus(
-        "Quick Response completed. 1 of 5 exercises finished in this session."
+  if (!latestFeedback) {
+    setMessage(
+      "Analyze your answer before completing the exercise."
     );
 
-    $("exerciseList")?.scrollIntoView({
-        behavior: "smooth",
-        block: "start"
-    });
+    return;
+  }
+
+  completedExercises = 1;
+
+  updateProgress();
+
+  disable("exercise-quick", true);
+  disable("finishQuickBtn", true);
+  disable("retryQuickBtn", true);
+  disable("startQuickBtn", true);
+  disable("analyzeQuickBtn", true);
+
+  setStatus(
+    "Quick Response completed — 1/5 exercises."
+  );
+
+  setMessage(
+    "Great work! Quick Response is completed.",
+    "success"
+  );
+
+  /*
+    Progress is currently stored only
+    during this browser session.
+    Persistent database storage will
+    be added with the remaining tasks.
+  */
 }
 
 /* =========================================
-   CLOSE EXERCISE
+   INITIALISE DAILY PRACTICE
    ========================================= */
 
-function closeQuickExercise() {
-    if (
-        isPreparing ||
-        isRecording ||
-        isTranscribing ||
-        isAnalyzing
-    ) {
-        return;
+async function initialiseDailyPractice() {
+  disable("exercise-quick", true);
+  disable("startQuickBtn", true);
+  disable("analyzeQuickBtn", true);
+
+  setText(
+    "practiceDate",
+    new Date().toLocaleDateString(
+      "en-US",
+      {
+        weekday: "long",
+        month: "long",
+        day: "numeric"
+      }
+    )
+  );
+
+  updateProgress();
+
+  try {
+    await connectSupabase();
+
+    const { data, error } =
+      await client.auth.getUser();
+
+    if (error) {
+      throw error;
     }
 
-    hide("quickWorkspace");
-    show("exerciseList");
+    if (!data?.user) {
+      throw new Error(
+        "Sign in to access your personalised practice."
+      );
+    }
 
-    setMessage("");
+    currentUser = data.user;
+
+    currentLevel =
+      await loadLearningLevel();
+
+    chooseDailyQuestion();
+
+    setText(
+      "currentLevel",
+      currentLevel
+    );
+
+    disable("exercise-quick", false);
+    disable("startQuickBtn", false);
+
+    setStatus(
+      "Your personalised practice is ready."
+    );
+
+  } catch (error) {
+    console.error(
+      "Daily practice initialization error:",
+      error
+    );
+
+    setStatus(
+      error.message ||
+      "Unable to load your practice."
+    );
+  }
 }
 
 /* =========================================
    EVENT LISTENERS
    ========================================= */
 
-function attachPracticeEvents() {
-    $("exercise-quick")
-        ?.addEventListener(
-            "click",
-            openQuickResponse
-        );
+$("exercise-quick")
+  ?.addEventListener(
+    "click",
+    openQuickExercise
+  );
 
-    $("startQuickBtn")
-        ?.addEventListener(
-            "click",
-            startQuickExercise
-        );
+$("closeExercise")
+  ?.addEventListener(
+    "click",
+    closeQuickExercise
+  );
 
-    $("stopQuickBtn")
-        ?.addEventListener(
-            "click",
-            stopQuickRecording
-        );
+$("startQuickBtn")
+  ?.addEventListener(
+    "click",
+    startQuickExercise
+  );
 
-    $("analyzeQuickBtn")
-        ?.addEventListener(
-            "click",
-            analyzeQuickAnswer
-        );
+$("stopQuickBtn")
+  ?.addEventListener(
+    "click",
+    stopQuickRecording
+  );
 
-    $("retryQuickBtn")
-        ?.addEventListener(
-            "click",
-            retryQuickExercise
-        );
+$("analyzeQuickBtn")
+  ?.addEventListener(
+    "click",
+    analyzeQuickAnswer
+  );
 
-    $("finishQuickBtn")
-        ?.addEventListener(
-            "click",
-            completeQuickExercise
-        );
+$("retryQuickBtn")
+  ?.addEventListener(
+    "click",
+    retryQuickExercise
+  );
 
-    $("closeExercise")
-        ?.addEventListener(
-            "click",
-            closeQuickExercise
-        );
-}
+$("finishQuickBtn")
+  ?.addEventListener(
+    "click",
+    completeQuickExercise
+  );
 
-/* =========================================
-   PAGE INITIALIZATION
-   ========================================= */
+window.addEventListener(
+  "beforeunload",
+  () => {
+    clearTimers();
+    stopVoiceDetection();
+    stopTracks();
+  }
+);
 
-async function initializeDailyPractice() {
-    attachPracticeEvents();
-
-    renderPracticeDate();
-
-    updateDailyProgress();
-
-    disable("exercise-quick", true);
-
-    try {
-        setStatus(
-            "Loading your personalised practice..."
-        );
-
-        await loadCurrentUser();
-
-        await loadLearningLevel();
-
-        chooseDailyQuestion();
-
-        disable("exercise-quick", false);
-
-        setStatus(
-            `Today's Quick Response is ready for your ${currentLevel} level.`
-        );
-
-        console.log(
-            "FluentTrack Daily Practice initialized:",
-            {
-                user: currentUser.id,
-                level: currentLevel,
-                date: getTodayKey(),
-                question: currentQuestion
-            }
-        );
-    } catch (error) {
-        console.error(
-            "Daily Practice initialization error:",
-            error
-        );
-
-        setText(
-            "currentLevel",
-            "—"
-        );
-
-        setStatus(error.message);
-
-        const status =
-            $("practiceStatus");
-
-        if (status) {
-            status.style.color =
-                "#b85e5e";
-        }
-    }
-}
-
-/* =========================================
-   START
-   ========================================= */
-
-if (document.readyState === "loading") {
-    document.addEventListener(
-        "DOMContentLoaded",
-        initializeDailyPractice
-    );
+if (
+  document.readyState === "loading"
+) {
+  document.addEventListener(
+    "DOMContentLoaded",
+    initialiseDailyPractice
+  );
 } else {
-    initializeDailyPractice();
+  initialiseDailyPractice();
 }
