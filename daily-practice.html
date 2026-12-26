@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+  >
+
+  <title>Daily Practice | FluentTrack</title>
+
+  <link rel="stylesheet" href="daily-practice.css">
+
+  <script
+    src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2">
+  </script>
+
+  <script src="supabase.js" defer></script>
+  <script src="daily-practice.js" defer></script>
+</head>
+
+<body>
+
+  <main class="practice-container">
+
+    <!-- HEADER -->
+
+    <header class="practice-header">
+
+      <a href="index.html" class="back-link">
+        ← Dashboard
+      </a>
+
+      <span class="brand">
+        Fluent<span>Track</span>
+      </span>
+
+    </header>
+
+
+    <!-- MAIN CONTENT -->
+
+    <section class="practice-main">
+
+      <div class="eyebrow">
+        YOUR DAILY SPEAKING ROUTINE
+      </div>
+
+      <h1>
+        Small steps.<br>
+        <span>Real progress.</span>
+      </h1>
+
+      <p class="subtitle">
+        Train your English speaking every day with five
+        personalised exercises.
+      </p>
+
+
+      <!-- LEVEL AND PROGRESS -->
+
+      <div class="practice-summary">
+
+        <div class="summary-top">
+
+          <div>
+
+            <span class="summary-label">
+              YOUR CURRENT LEVEL
+            </span>
+
+            <h2 id="currentLevel">—</h2>
+
+          </div>
+
+          <div class="progress-count">
+
+            <strong id="completedCount">0/5</strong>
+
+            <span>completed</span>
+
+          </div>
+
+        </div>
+
+        <div class="progress-track">
+
+          <div
+            id="progressFill"
+            class="progress-fill">
+          </div>
+
+        </div>
+
+        <div class="summary-bottom">
+
+          <span id="practiceDate">
+            Today's practice
+          </span>
+
+          <span id="progressPercent">
+            0%
+          </span>
+
+        </div>
+
+      </div>
+
+
+      <!-- STATUS -->
+
+      <p id="practiceStatus" class="practice-status">
+        Loading your personalised practice...
+      </p>
+
+
+      <!-- EXERCISE LIST -->
+
+      <div
+        id="exerciseList"
+        class="exercise-list">
+
+        <button
+          class="exercise-card"
+          id="exercise-quick"
+          disabled>
+
+          <span class="exercise-number">
+            01
+          </span>
+
+          <span class="exercise-info">
+
+            <strong>Quick Response</strong>
+
+            <small>
+              Think faster in English
+            </small>
+
+          </span>
+
+          <span class="exercise-duration">
+            30 sec
+          </span>
+
+          <span class="exercise-arrow">
+            →
+          </span>
+
+        </button>
+
+
+        <button
+          class="exercise-card"
+          id="exercise-challenge"
+          disabled>
+
+          <span class="exercise-number">
+            02
+          </span>
+
+          <span class="exercise-info">
+
+            <strong>2-Minute Challenge</strong>
+
+            <small>
+              Build speaking fluency
+            </small>
+
+          </span>
+
+          <span class="exercise-duration">
+            2 min
+          </span>
+
+          <span class="exercise-arrow">
+            →
+          </span>
+
+        </button>
+
+
+        <button
+          class="exercise-card"
+          id="exercise-shadowing"
+          disabled>
+
+          <span class="exercise-number">
+            03
+          </span>
+
+          <span class="exercise-info">
+
+            <strong>Shadowing</strong>
+
+            <small>
+              Improve rhythm and pronunciation
+            </small>
+
+          </span>
+
+          <span class="exercise-duration">
+            1 min
+          </span>
+
+          <span class="exercise-arrow">
+            →
+          </span>
+
+        </button>
+
+
+        <button
+          class="exercise-card"
+          id="exercise-conversation"
+          disabled>
+
+          <span class="exercise-number">
+            04
+          </span>
+
+          <span class="exercise-info">
+
+            <strong>Real-Life Conversation</strong>
+
+            <small>
+              Speak naturally in everyday situations
+            </small>
+
+          </span>
+
+          <span class="exercise-duration">
+            1 min
+          </span>
+
+          <span class="exercise-arrow">
+            →
+          </span>
+
+        </button>
+
+
+        <button
+          class="exercise-card"
+          id="exercise-repeat"
+          disabled>
+
+          <span class="exercise-number">
+            05
+          </span>
+
+          <span class="exercise-info">
+
+            <strong>Speak Again</strong>
+
+            <small>
+              Learn from your mistakes
+            </small>
+
+          </span>
+
+          <span class="exercise-duration">
+            1 min
+          </span>
+
+          <span class="exercise-arrow">
+            →
+          </span>
+
+        </button>
+
+      </div>
+
+
+      <!-- QUICK RESPONSE WORKSPACE -->
+
+      <section
+        id="quickWorkspace"
+        class="workspace"
+        hidden>
+
+        <button
+          id="closeExercise"
+          class="close-exercise"
+          type="button">
+
+          ← Back to exercises
+
+        </button>
+
+        <div class="workspace-label">
+          EXERCISE 01 / QUICK RESPONSE
+        </div>
+
+        <h2 id="questionText">
+          Your question will appear here.
+        </h2>
+
+        <p class="workspace-description">
+          Think in English and answer naturally.
+          Don't worry about being perfect.
+        </p>
+
+
+        <!-- TIMER -->
+
+        <div class="timer-container">
+
+          <div
+            id="timerRing"
+            class="timer-ring">
+
+            <span
+              id="exerciseTimer"
+              class="timer-value">
+
+              00:30
+
+            </span>
+
+            <span
+              id="timerLabel"
+              class="timer-label">
+
+              SPEAKING TIME
+
+            </span>
+
+          </div>
+
+        </div>
+
+
+        <!-- RECORDING STATUS -->
+
+        <div
+          id="recordingIndicator"
+          class="recording-indicator"
+          hidden>
+
+          <span></span>
+
+          Recording your answer...
+
+        </div>
+
+
+        <!-- ACTION BUTTONS -->
+
+        <button
+          id="startQuickBtn"
+          class="primary-button"
+          type="button">
+
+          Start exercise
+
+        </button>
+
+        <button
+          id="stopQuickBtn"
+          class="secondary-button"
+          type="button"
+          hidden>
+
+          Finish answer
+
+        </button>
+
+
+        <!-- TRANSCRIPT -->
+
+        <div
+          id="transcriptSection"
+          class="transcript-section"
+          hidden>
+
+          <label for="quickTranscript">
+            Your transcript
+          </label>
+
+          <textarea
+            id="quickTranscript"
+            rows="5"
+            placeholder="Your spoken answer will appear here.">
+          </textarea>
+
+          <small>
+            Check the transcript before analysing your answer.
+          </small>
+
+          <button
+            id="analyzeQuickBtn"
+            class="primary-button"
+            type="button">
+
+            Analyze my answer
+
+          </button>
+
+        </div>
+
+
+        <!-- FEEDBACK -->
+
+        <div
+          id="quickFeedback"
+          class="feedback-section"
+          hidden>
+
+          <div class="feedback-heading">
+
+            <div>
+
+              <span class="workspace-label">
+                YOUR RESULT
+              </span>
+
+              <h2>Speaking feedback</h2>
+
+            </div>
+
+            <strong id="quickScore">
+              —
+            </strong>
+
+          </div>
+
+          <div class="feedback-metrics">
+
+            <div class="metric">
+
+              <span>Fluency</span>
+
+              <strong id="quickFluency">
+                —
+              </strong>
+
+            </div>
+
+            <div class="metric">
+
+              <span>Pronunciation</span>
+
+              <strong id="quickPronunciation">
+                —
+              </strong>
+
+            </div>
+
+            <div class="metric">
+
+              <span>Grammar</span>
+
+              <strong id="quickGrammar">
+                —
+              </strong>
+
+            </div>
+
+            <div class="metric">
+
+              <span>Vocabulary</span>
+
+              <strong id="quickVocabulary">
+                —
+              </strong>
+
+            </div>
+
+            <div class="metric">
+
+              <span>Relevance</span>
+
+              <strong id="quickRelevance">
+                —
+              </strong>
+
+            </div>
+
+            <div class="metric">
+
+              <span>Response delay</span>
+
+              <strong id="quickResponseDelay">
+                —
+              </strong>
+
+            </div>
+
+          </div>
+
+
+          <div class="feedback-block">
+
+            <h3>What you did well</h3>
+
+            <div id="quickStrengths"></div>
+
+          </div>
+
+
+          <div class="feedback-block">
+
+            <h3>What to improve</h3>
+
+            <div id="quickImprovements"></div>
+
+          </div>
+
+
+          <div class="feedback-block">
+
+            <h3>Better way to express your idea</h3>
+
+            <div id="quickBetterAnswer"></div>
+
+          </div>
+
+
+          <button
+            id="finishQuickBtn"
+            class="primary-button"
+            type="button">
+
+            Complete exercise →
+
+          </button>
+
+          <button
+            id="retryQuickBtn"
+            class="secondary-button"
+            type="button">
+
+            Try again
+
+          </button>
+
+        </div>
+
+
+        <!-- ERROR / LOADING MESSAGE -->
+
+        <p
+          id="quickMessage"
+          class="exercise-message"
+          aria-live="polite">
+
+        </p>
+
+      </section>
+
+
+      <!-- FOOTER -->
+
+      <footer class="practice-footer">
+
+        <p>
+          Consistency creates confidence.
+        </p>
+
+        <span>
+          FluentTrack · Speak better every day.
+        </span>
+
+      </footer>
+
+    </section>
+
+  </main>
+
+</body>
+</html>
